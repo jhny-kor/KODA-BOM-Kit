@@ -152,7 +152,7 @@ sudo sha256sum "$archive"
 
 ## Yükleme ve sonraki analiz
 
-Uyumlu Tracker'a `sbom.cdx.json` veya `sbom.spdx.json` gönderin. Konteyner/imajların kendi SBOM'ları vardır. collection, context ve Syft'i ek kanıt olarak saklayın. Yükleme süresi bağımsız ayarlanır. Toplama sonraki bildirim analizini besler. Güncel yama etkisi ve CVE giderimi kendi kanıtını ister. Sürüm/VM kapsamları için doğrulama kayıtlarına bakın.
+Uyumlu Tracker'a tek bir `sbom.cdx.json` (önerilir) veya `sbom.spdx.json` gönderin. Sonuç dizininin tamamını içeren arşiv kabul edilmez; bkz. [Tracker kayıt sınırları](collector-guide.tr.md#trackera-kaydetme). Konteyner/imajların kendi SBOM'ları vardır. collection, context ve Syft'i ek kanıt olarak saklayın. Yükleme süresi bağımsız ayarlanır. Toplama sonraki bildirim analizini besler. Güncel yama etkisi ve CVE giderimi kendi kanıtını ister. Sürüm/VM kapsamları için doğrulama kayıtlarına bakın.
 
 ## Belgeler
 

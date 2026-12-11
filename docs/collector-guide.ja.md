@@ -102,6 +102,17 @@ python3 scripts/compare-sbom-inventory.py \
   --expected /data/qa/expected.json --require-complete
 ```
 
+## Tracker に登録する
+
+KODA SBOM Tracker は 1 回の登録につき SBOM ファイルを 1 つ受け付けます。以下の上限は Tracker の既定値です。
+
+- SBOM ファイルを **1 つ**だけアップロードします。結果ディレクトリ全体をまとめたアーカイブは拒否されます。アーカイブにする場合は、その SBOM ファイルだけを ZIP・TAR・TAR.GZ・7Z に入れます。`sbom.cdx.json.gz` のように gzip だけで圧縮したファイルには対応していません。
+- **CycloneDX を推奨します。** Tracker は SPDX を CycloneDX に変換します。SPDX のファイル項目、`koda:host:*`・`koda:container:*` 注釈、ハードウェアの上下関係（`CONTAINS`）は保存された原本文書のプロパティにだけ残ります。
+- 1 回の登録で扱える構成要素は 50,000 個（`TRACKER_MAX_SBOM_COMPONENTS`）までです。128 MiB を超える CycloneDX 1.6/1.7 JSON は大容量処理の経路で扱います。
+- SPDX は空白を除いた後で 128 MiB、JSON 項目 400 万個（`TRACKER_MAX_SBOM_JSON_ITEMS`）、パッケージ 50,000 個までです。ファイル項目が多いホスト全体の収集結果は、ファイルが小さくてもこの上限を超えることがあります。128 MiB を超える SPDX は受け付けないため、大規模ホストは CycloneDX で登録します。
+- 大規模ホストの CycloneDX は、Tracker 管理者が **설정 > 처리 한도**（設定 > 処理上限）画面またはサーバーの `.env`（`TRACKER_MAX_SBOM_*`）で構成要素・依存関係・参照数の上限を上げれば 1 回で登録できます。画面にはサーバーのメモリから計算した推奨最大値も表示されます。設定値と例は Tracker のトラブルシューティング文書の大容量 SBOM の項にあります。上限を上げられない場合は、`containers/<名前>/` のコンテナー別 SBOM を個別に登録するか、アプリケーションのディレクトリごとに分けて収集します。
+- `inventory.syft.json`、`assets.json`、`collection.json`、`context.json`、`SHA256SUMS` は登録せず証跡として保管します。収集の要約は SBOM 内のプロパティとして一緒に渡されます。
+
 ## 結果を読む
 
 `run_dir` に収集結果のパスを設定します。終了コードは 0 が完了、3 が部分収集、2 が失敗です。上限・欠落・エラーは `collection.json`、稼働時の関係は `context.json`、機器や証明書の証跡は `assets.json` を確認します。各コンテナとイメージにも個別のチェックサムがあります。バージョンと日付だけでは脆弱性は判定できません。

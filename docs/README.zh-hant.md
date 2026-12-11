@@ -61,7 +61,7 @@
 | `boms/saasbom.cdx.json` | OpenAPI 文件或服務清單所描述的服務，以及代理配置中聲明的後端 |
 | `boms/mbom.cdx.json` | 由輸入證據描述的製造與建置流程 |
 
-若無對應證據，個別清單的項目可能為空。請查看該清單的證據狀態與 `collection.json` 瞭解原因。可將頂層的 `sbom.cdx.json` 或 `sbom.spdx.json` 提交至 Tracker。 預設輸出 CycloneDX 1.6 與 SPDX 2.3。加入 `--cyclonedx-17` 即可同時輸出 CycloneDX 1.7。
+若無對應證據，個別清單的項目可能為空。請查看該清單的證據狀態與 `collection.json` 瞭解原因。請將頂層的一個 `sbom.cdx.json`（建議）或 `sbom.spdx.json` 提交至 Tracker；參見 [Tracker 登錄上限](collector-guide.zh-hant.md#登錄到-tracker)。 預設輸出 CycloneDX 1.6 與 SPDX 2.3。加入 `--cyclonedx-17` 即可同時輸出 CycloneDX 1.7。
 
 重新合併時請複製整個 `boms/` 目錄，保留資訊清單、關係檔及校驗和。將 `run_dir` 設為收集結束時顯示的路徑。
 

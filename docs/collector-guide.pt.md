@@ -102,6 +102,17 @@ python3 scripts/compare-sbom-inventory.py \
   --expected /data/qa/expected.json --require-complete
 ```
 
+## Registrar no Tracker
+
+O KODA SBOM Tracker aceita um arquivo SBOM por execução. Os limites abaixo são os padrões do Tracker.
+
+- Envie **um único** arquivo SBOM. Um arquivo compactado com todo o diretório de resultados é rejeitado; o arquivo compactado deve conter apenas esse arquivo (ZIP, TAR, TAR.GZ ou 7Z). Um arquivo compactado só com gzip, como `sbom.cdx.json.gz`, não é suportado.
+- **Prefira CycloneDX.** O Tracker converte SPDX em CycloneDX; as entradas de arquivo do SPDX, as anotações `koda:host:*`/`koda:container:*` e as relações de hardware `CONTAINS` ficam apenas nas propriedades do documento armazenado.
+- Uma execução comporta até 50.000 componentes (`TRACKER_MAX_SBOM_COMPONENTS`). O JSON CycloneDX 1.6/1.7 acima de 128 MiB usa o caminho de documentos grandes.
+- O SPDX é limitado a 128 MiB após a remoção de espaços, 4 milhões de itens JSON (`TRACKER_MAX_SBOM_JSON_ITEMS`) e 50.000 pacotes. O resultado de um host inteiro com muitas entradas de arquivo pode ultrapassar esses limites mesmo quando o arquivo é pequeno. SPDX acima de 128 MiB não é aceito, portanto registre hosts grandes em CycloneDX.
+- O resultado CycloneDX de um host grande é registrado como uma única execução quando o administrador do Tracker aumenta os limites de componentes, dependências e referências em **설정 > 처리 한도** (Configurações > Limites de processamento) ou no `.env` do servidor (`TRACKER_MAX_SBOM_*`). A tela também mostra um máximo recomendado calculado a partir da memória do servidor; as configurações e um exemplo estão na seção de SBOM grandes do guia de solução de problemas do Tracker. Se os limites não puderem ser aumentados, registre separadamente os SBOM de cada contêiner em `containers/<nome>/` ou colete os diretórios de aplicação separadamente.
+- Guarde `inventory.syft.json`, `assets.json`, `collection.json`, `context.json` e `SHA256SUMS` como evidências; o resumo da coleta segue dentro do SBOM como propriedades.
+
 ## Interpretar os resultados
 
 Defina `run_dir` como o caminho exibido pelo coletor. Os códigos de saída são 0 para coleta completa, 3 para parcial e 2 para falha. Veja limites, omissões e erros em `collection.json`, relações em execução em `context.json` e evidências de dispositivos ou certificados em `assets.json`. Cada contêiner ou imagem tem suas próprias somas de verificação. A versão e a data não bastam para determinar a presença de uma vulnerabilidade.

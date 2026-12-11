@@ -152,7 +152,7 @@ sudo sha256sum "$archive"
 
 ## Importer et analyser
 
-Envoyez `sbom.cdx.json` ou `sbom.spdx.json` à un Tracker compatible. Chaque conteneur/image possède son SBOM. Gardez collection, context et Syft comme preuves jointes. Le délai d’import est indépendant. La collecte alimente l’analyse ultérieure. Efficacité des correctifs et remédiation CVE nécessitent leurs preuves. Consultez les comptes rendus pour le périmètre exact des versions et VM.
+Envoyez un seul `sbom.cdx.json` (recommandé) ou `sbom.spdx.json` à un Tracker compatible. Une archive de tout le répertoire de résultats n’est pas acceptée ; voir les [limites d’enregistrement dans Tracker](collector-guide.fr.md#enregistrer-dans-tracker). Chaque conteneur/image possède son SBOM. Gardez collection, context et Syft comme preuves jointes. Le délai d’import est indépendant. La collecte alimente l’analyse ultérieure. Efficacité des correctifs et remédiation CVE nécessitent leurs preuves. Consultez les comptes rendus pour le périmètre exact des versions et VM.
 
 ## Documentation
 

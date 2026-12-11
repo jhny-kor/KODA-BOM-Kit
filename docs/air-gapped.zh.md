@@ -152,7 +152,7 @@ sudo sha256sum "$archive"
 
 ## 上传与后续分析
 
-向兼容 Tracker 提交 `sbom.cdx.json` 或 `sbom.spdx.json`。容器/镜像各有自己的标准 SBOM。collection、context、Syft 清单作为附件证据保存。上传超时单独配置。采集为公告分析提供输入，当前补丁效果和 CVE 修复需独立证据。历史 VM 和各发行版测试范围见验证记录。
+向兼容 Tracker 提交一个 `sbom.cdx.json`（推荐）或 `sbom.spdx.json`。不接受包含整个结果目录的压缩包；参见 [Tracker 登记上限](collector-guide.zh.md#登记到-tracker)。容器/镜像各有自己的标准 SBOM。collection、context、Syft 清单作为附件证据保存。上传超时单独配置。采集为公告分析提供输入，当前补丁效果和 CVE 修复需独立证据。历史 VM 和各发行版测试范围见验证记录。
 
 ## 相关文档
 

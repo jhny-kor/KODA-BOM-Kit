@@ -152,7 +152,7 @@ sudo sha256sum "$archive"
 
 ## アップロードと後続分析
 
-対応 Tracker には `sbom.cdx.json` または `sbom.spdx.json` を渡します。コンテナー・イメージは個別 SBOM を持ちます。collection、context、Syft は付属証拠として保存します。アップロード時間制限は別設定です。収集結果は勧告との後続分析に使用し、現パッチ効果や CVE 対処は独自の証拠で確認します。過去 VM と各版の検証範囲は検証記録を参照してください。
+対応 Tracker には `sbom.cdx.json`（推奨）または `sbom.spdx.json` を 1 つ渡します。結果ディレクトリ全体のアーカイブは受け付けられません。[Tracker の登録上限](collector-guide.ja.md#tracker-に登録する)を参照してください。コンテナー・イメージは個別 SBOM を持ちます。collection、context、Syft は付属証拠として保存します。アップロード時間制限は別設定です。収集結果は勧告との後続分析に使用し、現パッチ効果や CVE 対処は独自の証拠で確認します。過去 VM と各版の検証範囲は検証記録を参照してください。
 
 ## 関連文書
 

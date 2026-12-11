@@ -61,7 +61,7 @@ Son satırda `bom-output/` altında oluşturulan dizin gösterilir. Birleşik en
 | `boms/saasbom.cdx.json` | OpenAPI belgesinde veya hizmet bildiriminde tanımlanan hizmetler ile vekil yapılandırmasında beyan edilen arka uçlar |
 | `boms/mbom.cdx.json` | Sağlanan kanıtların tanımladığı üretim ve derleme süreçleri |
 
-İlgili kanıt bulunmadığında bir liste boş kalabilir. Nedeni için listenin kanıt durumuna ve `collection.json` dosyasına bakın. Tracker, üst dizindeki `sbom.cdx.json` veya `sbom.spdx.json` dosyasını kabul eder. Varsayılan biçimler CycloneDX 1.6 ve SPDX 2.3’tür. CycloneDX 1.7 çıktısını da almak için `--cyclonedx-17` ekleyin.
+İlgili kanıt bulunmadığında bir liste boş kalabilir. Nedeni için listenin kanıt durumuna ve `collection.json` dosyasına bakın. Tracker'a üst dizindeki tek bir `sbom.cdx.json` (önerilir) veya `sbom.spdx.json` dosyasını gönderin; bkz. [Tracker kayıt sınırları](collector-guide.tr.md#trackera-kaydetme). Varsayılan biçimler CycloneDX 1.6 ve SPDX 2.3’tür. CycloneDX 1.7 çıktısını da almak için `--cyclonedx-17` ekleyin.
 
 Listeleri yeniden birleştirmek için bildirim, ilişki ve sağlama toplamı dosyalarıyla birlikte `boms/` dizininin tamamını kopyalayın. `run_dir` değerini toplayıcının gösterdiği dizin yoluna ayarlayın.
 

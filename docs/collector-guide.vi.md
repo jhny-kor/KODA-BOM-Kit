@@ -102,6 +102,17 @@ python3 scripts/compare-sbom-inventory.py \
   --expected /data/qa/expected.json --require-complete
 ```
 
+## Đăng ký vào Tracker
+
+KODA SBOM Tracker nhận một tệp SBOM cho mỗi lần đăng ký. Các giới hạn dưới đây là giá trị mặc định của Tracker.
+
+- Chỉ tải lên **một** tệp SBOM. Tệp nén chứa toàn bộ thư mục kết quả sẽ bị từ chối; tệp nén chỉ được chứa đúng tệp đó (ZIP, TAR, TAR.GZ hoặc 7Z). Không hỗ trợ tệp chỉ nén bằng gzip như `sbom.cdx.json.gz`.
+- **Nên dùng CycloneDX.** Tracker chuyển SPDX sang CycloneDX; các mục tệp của SPDX, chú thích `koda:host:*`/`koda:container:*` và quan hệ phần cứng `CONTAINS` chỉ còn trong thuộc tính của tài liệu gốc đã lưu.
+- Mỗi lần đăng ký chứa tối đa 50.000 thành phần (`TRACKER_MAX_SBOM_COMPONENTS`). JSON CycloneDX 1.6/1.7 lớn hơn 128 MiB được xử lý theo luồng tài liệu lớn.
+- SPDX bị giới hạn ở 128 MiB sau khi bỏ khoảng trắng, 4 triệu mục JSON (`TRACKER_MAX_SBOM_JSON_ITEMS`) và 50.000 gói. Kết quả thu thập toàn máy chủ có nhiều mục tệp có thể vượt các giới hạn này dù tệp nhỏ. SPDX lớn hơn 128 MiB không được chấp nhận, vì vậy hãy đăng ký máy chủ lớn bằng CycloneDX.
+- Kết quả CycloneDX của máy chủ lớn được đăng ký trong một lần khi quản trị viên Tracker nâng giới hạn thành phần, quan hệ phụ thuộc và số tham chiếu trong **설정 > 처리 한도** (Cài đặt > Giới hạn xử lý) hoặc trong `.env` của máy chủ (`TRACKER_MAX_SBOM_*`). Màn hình cũng hiển thị giá trị tối đa khuyến nghị tính từ bộ nhớ máy chủ; các thiết lập và ví dụ nằm trong mục SBOM lớn của tài liệu khắc phục sự cố Tracker. Nếu không thể nâng giới hạn, hãy đăng ký riêng SBOM của từng container trong `containers/<tên>/` hoặc thu thập riêng theo thư mục ứng dụng.
+- Giữ `inventory.syft.json`, `assets.json`, `collection.json`, `context.json` và `SHA256SUMS` làm bằng chứng; bản tóm tắt thu thập đi kèm trong SBOM dưới dạng thuộc tính.
+
 ## Đọc kết quả
 
 Đặt `run_dir` thành đường dẫn công cụ vừa in ra. Mã thoát 0 là hoàn tất, 3 là kết quả một phần và 2 là thất bại. Đọc `collection.json` để xem giới hạn, phần thiếu và lỗi, `context.json` để xem quan hệ lúc chạy, `assets.json` để xem bằng chứng về thiết bị hoặc chứng thư. Mỗi thư mục container hoặc ảnh có bộ giá trị kiểm tra riêng. Chỉ dựa vào phiên bản và ngày tháng thì chưa thể kết luận về lỗ hổng.

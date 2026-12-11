@@ -102,6 +102,17 @@ python3 scripts/compare-sbom-inventory.py \
   --expected /data/qa/expected.json --require-complete
 ```
 
+## 登錄到 Tracker
+
+KODA SBOM Tracker 每次登錄只接受一個 SBOM 檔案。以下上限為 Tracker 預設值。
+
+- 只上傳**一個** SBOM 檔案。包含整個結果目錄的壓縮檔會被拒絕；壓縮檔只能放入該 SBOM 檔案（ZIP、TAR、TAR.GZ 或 7Z）。不支援 `sbom.cdx.json.gz` 這類僅以 gzip 壓縮的檔案。
+- **建議使用 CycloneDX。** Tracker 會將 SPDX 轉換為 CycloneDX；SPDX 的檔案項目、`koda:host:*`/`koda:container:*` 註記與硬體上下關係（`CONTAINS`）只保留在已儲存原始文件的屬性中。
+- 每次登錄最多 50,000 個元件（`TRACKER_MAX_SBOM_COMPONENTS`）。超過 128 MiB 的 CycloneDX 1.6/1.7 JSON 會走大型文件處理路徑。
+- SPDX 在移除空白後上限為 128 MiB、JSON 項目 400 萬個（`TRACKER_MAX_SBOM_JSON_ITEMS`）與套件 50,000 個。檔案項目眾多的整台主機收集結果，即使檔案不大也可能超過上限。不接受超過 128 MiB 的 SPDX，大型主機請以 CycloneDX 登錄。
+- 大型主機的 CycloneDX 結果，在 Tracker 管理員於 **설정 > 처리 한도**（設定 > 處理上限）畫面或伺服器 `.env`（`TRACKER_MAX_SBOM_*`）提高元件、相依關係與參照數上限後，即可一次登錄。畫面也會顯示依伺服器記憶體計算的建議最大值；設定值與範例見 Tracker 疑難排解文件的大型 SBOM 章節。若無法提高上限，請分別登錄 `containers/<名稱>/` 下各容器的 SBOM，或依應用程式目錄分開收集。
+- `inventory.syft.json`、`assets.json`、`collection.json`、`context.json` 與 `SHA256SUMS` 不登錄，作為證據保存；收集摘要會以屬性形式隨 SBOM 一併傳遞。
+
 ## 解讀收集結果
 
 將 `run_dir` 設為收集器輸出的路徑。結束碼 0 表示完成、3 表示部分結果、2 表示失敗。在 `collection.json` 查看上限、遺漏與錯誤，在 `context.json` 查看執行時關係，在 `assets.json` 查看裝置或憑證證據。每個容器或映像目錄均有獨立校驗和。僅憑版本與日期無法判斷弱點狀態。

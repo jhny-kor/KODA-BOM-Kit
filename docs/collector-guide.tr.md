@@ -102,6 +102,17 @@ python3 scripts/compare-sbom-inventory.py \
   --expected /data/qa/expected.json --require-complete
 ```
 
+## Tracker'a kaydetme
+
+KODA SBOM Tracker her kayıtta bir SBOM dosyası kabul eder. Aşağıdaki sınırlar Tracker varsayılanlarıdır.
+
+- **Yalnızca bir** SBOM dosyası yükleyin. Sonuç dizininin tamamını içeren arşiv reddedilir; arşiv yalnızca o dosyayı içermelidir (ZIP, TAR, TAR.GZ veya 7Z). `sbom.cdx.json.gz` gibi yalnızca gzip ile sıkıştırılmış dosya desteklenmez.
+- **CycloneDX'i tercih edin.** Tracker SPDX'i CycloneDX'e dönüştürür; SPDX dosya girdileri, `koda:host:*`/`koda:container:*` açıklamaları ve donanım `CONTAINS` ilişkileri yalnızca saklanan belgenin özelliklerinde kalır.
+- Bir kayıt en fazla 50.000 bileşen içerir (`TRACKER_MAX_SBOM_COMPONENTS`). 128 MiB'ı aşan CycloneDX 1.6/1.7 JSON büyük belge yolundan işlenir.
+- SPDX, boşluklar kaldırıldıktan sonra 128 MiB, 4 milyon JSON öğesi (`TRACKER_MAX_SBOM_JSON_ITEMS`) ve 50.000 paketle sınırlıdır. Çok sayıda dosya girdisi olan tüm ana makine sonucu, dosya küçük olsa bile bu sınırları aşabilir. 128 MiB'ı aşan SPDX kabul edilmez; büyük ana makineleri CycloneDX ile kaydedin.
+- Büyük bir ana makinenin CycloneDX sonucu, Tracker yöneticisi bileşen, bağımlılık ve referans sınırlarını **설정 > 처리 한도** (Ayarlar > İşleme sınırları) ekranında veya sunucunun `.env` dosyasında (`TRACKER_MAX_SBOM_*`) yükselttiğinde tek kayıt olarak eklenir. Ekran, sunucu belleğinden hesaplanan önerilen üst değeri de gösterir; ayarlar ve bir örnek Tracker sorun giderme kılavuzunun büyük SBOM bölümündedir. Sınırlar yükseltilemiyorsa `containers/<ad>/` altındaki konteyner SBOM'larını ayrı ayrı kaydedin veya uygulama dizinlerini ayrı ayrı toplayın.
+- `inventory.syft.json`, `assets.json`, `collection.json`, `context.json` ve `SHA256SUMS` dosyalarını kanıt olarak saklayın; toplama özeti SBOM içinde özellik olarak taşınır.
+
 ## Toplama sonuçlarını yorumlama
 
 `run_dir` değerini toplayıcının yazdırdığı yola ayarlayın. Çıkış kodu 0 tamamlandı, 3 kısmi sonuç, 2 hata anlamına gelir. Sınırlar, eksikler ve hatalar için `collection.json`, çalışma zamanı ilişkileri için `context.json`, aygıt veya sertifika kanıtları için `assets.json` dosyasını inceleyin. Her konteyner veya imaj dizininin kendi sağlama toplamları vardır. Yalnızca sürüm ve tarihe bakarak güvenlik açığı durumu belirlenemez.

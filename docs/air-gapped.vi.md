@@ -152,7 +152,7 @@ sudo sha256sum "$archive"
 
 ## Tải lên và phân tích
 
-Gửi `sbom.cdx.json` hoặc `sbom.spdx.json` tới Tracker tương thích. Container/image có SBOM riêng. Giữ collection, context và Syft làm bằng chứng kèm theo. Timeout tải lên độc lập. Kết quả là đầu vào cho phân tích thông báo. Hiệu lực bản vá và khắc phục CVE cần chứng cứ riêng. Xem lịch sử để biết phạm vi từng phiên bản và VM.
+Gửi một tệp `sbom.cdx.json` (khuyến nghị) hoặc `sbom.spdx.json` tới Tracker tương thích. Tệp nén chứa toàn bộ thư mục kết quả không được chấp nhận; xem [giới hạn đăng ký vào Tracker](collector-guide.vi.md#đăng-ký-vào-tracker). Container/image có SBOM riêng. Giữ collection, context và Syft làm bằng chứng kèm theo. Timeout tải lên độc lập. Kết quả là đầu vào cho phân tích thông báo. Hiệu lực bản vá và khắc phục CVE cần chứng cứ riêng. Xem lịch sử để biết phạm vi từng phiên bản và VM.
 
 ## Tài liệu
 

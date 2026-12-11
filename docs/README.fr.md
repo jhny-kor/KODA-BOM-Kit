@@ -61,7 +61,7 @@ La dernière ligne indique le répertoire créé dans `bom-output/`. Ouvrez `bom
 | `boms/saasbom.cdx.json` | Services décrits par un document OpenAPI ou un manifeste de service, et backends déclarés dans la configuration des proxys |
 | `boms/mbom.cdx.json` | Processus de fabrication et de compilation décrits par les éléments fournis |
 
-Une nomenclature peut rester vide en l’absence d’éléments observables. Consultez son état et `collection.json` pour en connaître la raison. Tracker accepte `sbom.cdx.json` ou `sbom.spdx.json` à la racine du résultat. Les formats par défaut sont CycloneDX 1.6 et SPDX 2.3. Ajoutez `--cyclonedx-17` pour produire également CycloneDX 1.7.
+Une nomenclature peut rester vide en l’absence d’éléments observables. Consultez son état et `collection.json` pour en connaître la raison. Envoyez à Tracker un seul `sbom.cdx.json` (recommandé) ou `sbom.spdx.json` à la racine du résultat ; voir les [limites d’enregistrement dans Tracker](collector-guide.fr.md#enregistrer-dans-tracker). Les formats par défaut sont CycloneDX 1.6 et SPDX 2.3. Ajoutez `--cyclonedx-17` pour produire également CycloneDX 1.7.
 
 Pour relancer la fusion, copiez le répertoire `boms/` entier avec son manifeste, ses relations et ses sommes de contrôle. Affectez à `run_dir` le chemin affiché par le collecteur.
 

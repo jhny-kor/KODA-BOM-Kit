@@ -61,7 +61,7 @@ Dòng cuối hiển thị đường dẫn đến thư mục vừa tạo trong `b
 | `boms/saasbom.cdx.json` | Dịch vụ được mô tả trong tài liệu OpenAPI hoặc bản kê dịch vụ, và backend khai báo trong cấu hình proxy |
 | `boms/mbom.cdx.json` | Quy trình sản xuất và biên dịch có bằng chứng đi kèm |
 
-Một bảng kê có thể trống nếu máy chủ không có bằng chứng tương ứng. Xem trạng thái bằng chứng và `collection.json` để biết lý do. Tracker nhận `sbom.cdx.json` hoặc `sbom.spdx.json` ở cấp cao nhất. Định dạng mặc định là CycloneDX 1.6 và SPDX 2.3. Thêm `--cyclonedx-17` để tạo cả CycloneDX 1.7.
+Một bảng kê có thể trống nếu máy chủ không có bằng chứng tương ứng. Xem trạng thái bằng chứng và `collection.json` để biết lý do. Gửi một tệp `sbom.cdx.json` (khuyến nghị) hoặc `sbom.spdx.json` ở cấp cao nhất tới Tracker; xem [giới hạn đăng ký vào Tracker](collector-guide.vi.md#đăng-ký-vào-tracker). Định dạng mặc định là CycloneDX 1.6 và SPDX 2.3. Thêm `--cyclonedx-17` để tạo cả CycloneDX 1.7.
 
 Để hợp nhất lại, hãy sao chép toàn bộ thư mục `boms/`, gồm bản kê, dữ liệu quan hệ và các giá trị kiểm tra. Đặt `run_dir` thành đường dẫn mà công cụ vừa in ra.
 

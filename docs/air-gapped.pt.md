@@ -152,7 +152,7 @@ sudo sha256sum "$archive"
 
 ## Enviar e analisar
 
-Envie `sbom.cdx.json` ou `sbom.spdx.json` ao Tracker compatível. Cada contêiner/imagem possui SBOM próprio. Preserve collection, context e Syft como evidências anexas. O timeout de upload é independente. A coleta alimenta análises posteriores. Eficácia dos patches e correção CVE exigem evidência própria. Consulte o histórico para o escopo exato de versões e VM.
+Envie um único `sbom.cdx.json` (recomendado) ou `sbom.spdx.json` ao Tracker compatível. Um arquivo compactado com todo o diretório de resultados não é aceito; veja os [limites de registro no Tracker](collector-guide.pt.md#registrar-no-tracker). Cada contêiner/imagem possui SBOM próprio. Preserve collection, context e Syft como evidências anexas. O timeout de upload é independente. A coleta alimenta análises posteriores. Eficácia dos patches e correção CVE exigem evidência própria. Consulte o histórico para o escopo exato de versões e VM.
 
 ## Documentação
 

@@ -61,7 +61,7 @@ La última línea muestra el directorio creado dentro de `bom-output/`. Abre `bo
 | `boms/saasbom.cdx.json` | Servicios descritos en un documento OpenAPI o un manifiesto de servicio, y backends declarados en la configuración de proxies |
 | `boms/mbom.cdx.json` | Procesos de fabricación y compilación descritos por las evidencias aportadas |
 
-Una lista puede quedar vacía si no se encuentran evidencias. Consulta su estado y `collection.json` para conocer la causa. Tracker admite los archivos `sbom.cdx.json` y `sbom.spdx.json` del directorio principal. Los formatos predeterminados son CycloneDX 1.6 y SPDX 2.3. Añade `--cyclonedx-17` para generar también CycloneDX 1.7.
+Una lista puede quedar vacía si no se encuentran evidencias. Consulta su estado y `collection.json` para conocer la causa. Envía a Tracker un solo `sbom.cdx.json` (recomendado) o `sbom.spdx.json` del directorio principal; consulta los [límites de registro en Tracker](collector-guide.es.md#registrar-en-tracker). Los formatos predeterminados son CycloneDX 1.6 y SPDX 2.3. Añade `--cyclonedx-17` para generar también CycloneDX 1.7.
 
 Para volver a combinar las listas, copia el directorio `boms/` completo, con su manifiesto, relaciones y sumas de verificación. Asigna a `run_dir` la ruta que mostró el recopilador.
 
