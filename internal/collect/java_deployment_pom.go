@@ -142,8 +142,7 @@ func (p javaPOM) localDependencies(observed javaCoordinate) []javaDependency {
 		if scope != "compile" && scope != "runtime" {
 			continue
 		}
-		dependency := javaDependency{coordinate: coordinate,
-			expanded: strings.Contains(dep.Group, "${") || strings.Contains(dep.Artifact, "${") || strings.Contains(dep.Version, "${")}
+		dependency := javaDependency{coordinate: coordinate}
 		if !javaCoordinatePart.MatchString(coordinate.Version) {
 			dependency.ranges = parseJavaVersionRanges(coordinate.Version)
 			if len(dependency.ranges) == 0 {

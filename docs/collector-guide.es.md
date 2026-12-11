@@ -80,7 +80,7 @@ Ejecuta el script en AIX y después el importador en el equipo Linux de análisi
 
 ## Identificar dependencias desplegadas
 
-Para npm y pnpm se comprueban las ubicaciones instaladas, la resolución de dependencias pares y las versiones. La identificación de JavaScript estático cubre jQuery, jQuery UI y Fancytree. Go necesita información de compilación integrada y Rust ELF necesita datos cargo-auditable. Para .NET se contrasta .deps.json con DLL administradas desplegadas y para Ruby se leen gemspecs instalados. Java conserva las rutas dentro de WAR, EAR y Spring Boot. Las coordenadas desconocidas quedan sin resolver.
+Para npm y pnpm se comprueban las ubicaciones instaladas, la resolución de dependencias pares y las versiones. La identificación de JavaScript estático cubre jQuery, jQuery UI y Fancytree. Go necesita información de compilación integrada y Rust ELF necesita datos cargo-auditable. Para .NET se contrasta .deps.json con DLL administradas desplegadas y para Ruby se leen gemspecs instalados. Java conserva las rutas dentro de WAR, EAR y Spring Boot. Los JAR de un `WEB-INF/lib` desempaquetado se relacionan por sus POM integrados igual que dentro de un WAR. Una declaración cuyas coordenadas y versión coinciden exactamente con un JAR desplegado se relaciona aunque ese JAR no tenga metadatos Maven, como Spring 5. Las coordenadas desconocidas quedan sin resolver.
 
 ## Comparar un despliegue con la lista del proveedor
 

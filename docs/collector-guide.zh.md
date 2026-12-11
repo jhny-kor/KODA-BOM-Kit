@@ -80,7 +80,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## 识别已部署的依赖
 
-npm 和 pnpm 通过实际安装位置、peer 解析结果及版本确定依赖。静态 JavaScript 识别覆盖 jQuery、jQuery UI 和 Fancytree。Go 使用内嵌构建信息，Rust ELF 读取 cargo-auditable 数据。.NET 将 .deps.json 与已部署的托管 DLL 对照，Ruby 使用已安装的 gemspec。Java 保留嵌套 WAR、EAR 和 Spring Boot 库的路径。坐标不明的条目保持未解析。
+npm 和 pnpm 通过实际安装位置、peer 解析结果及版本确定依赖。静态 JavaScript 识别覆盖 jQuery、jQuery UI 和 Fancytree。Go 使用内嵌构建信息，Rust ELF 读取 cargo-auditable 数据。.NET 将 .deps.json 与已部署的托管 DLL 对照，Ruby 使用已安装的 gemspec。Java 保留嵌套 WAR、EAR 和 Spring Boot 库的路径。已解压的 `WEB-INF/lib` 中的 JAR 也与 WAR 内相同，按内嵌 POM 建立关系。声明的坐标和版本与已部署的 JAR 完全一致时，即使该 JAR 没有 Maven 元数据（如 Spring 5）也会建立关系。坐标不明的条目保持未解析。
 
 ## 对照部署包与供应商清单
 

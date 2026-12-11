@@ -80,7 +80,7 @@ AI モデルの配置ディレクトリを指定します。SaaS や製造工程
 
 ## 配備済みの依存関係を調べる
 
-npm と pnpm は配置場所、peer の解決先、バージョンを照合します。静的 JavaScript は jQuery、jQuery UI、Fancytree が対象です。Go は埋め込みビルド情報、Rust ELF は cargo-auditable、.NET は .deps.json と配備済みのマネージド DLL、Ruby はインストール済み gemspec を使用します。Java は WAR、EAR、Spring Boot の入れ子アーカイブ内の位置を保持します。座標が不明な項目は未確定のままです。
+npm と pnpm は配置場所、peer の解決先、バージョンを照合します。静的 JavaScript は jQuery、jQuery UI、Fancytree が対象です。Go は埋め込みビルド情報、Rust ELF は cargo-auditable、.NET は .deps.json と配備済みのマネージド DLL、Ruby はインストール済み gemspec を使用します。Java は WAR、EAR、Spring Boot の入れ子アーカイブ内の位置を保持します。展開済みの `WEB-INF/lib` にある JAR も、WAR 内と同じく内蔵 POM で関連付けます。宣言した座標とバージョンが配備済み JAR と完全に一致すれば、Spring 5 のように Maven メタデータのない JAR にも関連付けます。座標が不明な項目は未確定のままです。
 
 ## 配備物と供給元の SBOM を比較する
 

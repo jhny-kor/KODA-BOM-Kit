@@ -13,7 +13,6 @@ var javaNumericVersion = regexp.MustCompile(`^[0-9]+(\.[0-9]+)*$`)
 type javaDependency struct {
 	coordinate javaCoordinate
 	ranges     []javaVersionRange
-	expanded   bool
 }
 
 type javaVersionRange struct {
@@ -137,7 +136,10 @@ func (d javaDependency) uniqueTarget(candidates []javaClasspathPackage) *pkg.Pac
 			}
 		}
 		if matches {
-			if target != nil || (d.expanded || len(d.ranges) != 0) && !candidate.confirmed {
+			// An exact match needs no embedded identity: the declared and the
+			// deployed coordinates agree. A range does, since a renamed file
+			// can fall inside it.
+			if target != nil || len(d.ranges) != 0 && !candidate.confirmed {
 				return nil
 			}
 			target = &candidate.item

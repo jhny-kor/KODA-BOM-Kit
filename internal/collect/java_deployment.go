@@ -188,6 +188,14 @@ func (c *javaDeployment) scanRoot(root *os.Root, plan localfs.Plan, name, kind s
 		return
 	}
 	defer f.Close()
+	// JARs of an unpacked web application share its classpath, as they do
+	// inside a WAR, so their POM declarations resolve against each other.
+	lib := path.Dir(name)
+	if web := path.Dir(lib); kind == ".jar" && path.Base(web) == "WEB-INF" &&
+		(path.Base(lib) == "lib" || path.Base(lib) == "lib-provided") {
+		c.scan(f, info.Size(), name, kind, path.Dir(web)+"/", true, 1)
+		return
+	}
 	c.scan(f, info.Size(), name, kind, "", false, 1)
 }
 
@@ -481,12 +489,14 @@ func (c *javaDeployment) finish() {
 	classpaths := map[string]map[[2]string][]javaClasspathPackage{}
 	for _, name := range paths {
 		child := c.observed[name]
-		parent, ok := c.observed[child.parent]
-		if !ok || !child.onClasspath {
+		if !child.onClasspath {
 			continue
 		}
-		add(artifact.Relationship{From: child.item, To: parent.item, Type: artifact.DependencyOfRelationship})
-		add(artifact.Relationship{From: parent.item, To: child.item, Type: artifact.ContainsRelationship})
+		// An unpacked web application directory is a classpath, not a package.
+		if parent, ok := c.observed[child.parent]; ok {
+			add(artifact.Relationship{From: child.item, To: parent.item, Type: artifact.DependencyOfRelationship})
+			add(artifact.Relationship{From: parent.item, To: child.item, Type: artifact.ContainsRelationship})
+		}
 		if !strings.EqualFold(path.Ext(name), ".jar") || child.item.PURL == "" {
 			continue
 		}

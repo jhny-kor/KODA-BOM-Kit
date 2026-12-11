@@ -80,7 +80,7 @@ Chạy script trên AIX, sau đó chạy lệnh nhập trên máy Linux dùng đ
 
 ## Nhận diện các thành phần phụ thuộc đã triển khai
 
-Với npm và pnpm, quan hệ dựa trên vị trí cài đặt, cách phân giải peer và phiên bản. Việc nhận diện JavaScript tĩnh hỗ trợ jQuery, jQuery UI và Fancytree. Go cần thông tin biên dịch nhúng và Rust ELF cần dữ liệu cargo-auditable. Với .NET, đối chiếu .deps.json cùng các DLL được quản lý đã triển khai. Ruby sử dụng gemspec đã cài. Java giữ đường dẫn bên trong WAR, EAR và Spring Boot. Tọa độ chưa xác định được giữ ở trạng thái chưa phân giải.
+Với npm và pnpm, quan hệ dựa trên vị trí cài đặt, cách phân giải peer và phiên bản. Việc nhận diện JavaScript tĩnh hỗ trợ jQuery, jQuery UI và Fancytree. Go cần thông tin biên dịch nhúng và Rust ELF cần dữ liệu cargo-auditable. Với .NET, đối chiếu .deps.json cùng các DLL được quản lý đã triển khai. Ruby sử dụng gemspec đã cài. Java giữ đường dẫn bên trong WAR, EAR và Spring Boot. Các JAR trong `WEB-INF/lib` đã giải nén được liên kết qua POM nhúng giống như bên trong WAR. Khai báo có tọa độ và phiên bản khớp chính xác với JAR đã triển khai sẽ được liên kết kể cả khi JAR đó không có siêu dữ liệu Maven, như Spring 5. Tọa độ chưa xác định được giữ ở trạng thái chưa phân giải.
 
 ## So sánh bản triển khai với bảng kê của nhà cung cấp
 

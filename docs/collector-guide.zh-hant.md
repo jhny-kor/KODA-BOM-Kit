@@ -80,7 +80,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## 辨識已部署的相依項目
 
-npm 與 pnpm 依實際安裝位置、peer 解析結果及版本判定相依關係。靜態 JavaScript 涵蓋 jQuery、jQuery UI 與 Fancytree。Go 使用內嵌建置資訊，Rust ELF 讀取 cargo-auditable 資料。.NET 將 .deps.json 與部署的受控 DLL 比對，Ruby 使用已安裝的 gemspec。Java 保留巢狀 WAR、EAR 與 Spring Boot 函式庫的路徑。座標不明的項目維持未解析狀態。
+npm 與 pnpm 依實際安裝位置、peer 解析結果及版本判定相依關係。靜態 JavaScript 涵蓋 jQuery、jQuery UI 與 Fancytree。Go 使用內嵌建置資訊，Rust ELF 讀取 cargo-auditable 資料。.NET 將 .deps.json 與部署的受控 DLL 比對，Ruby 使用已安裝的 gemspec。Java 保留巢狀 WAR、EAR 與 Spring Boot 函式庫的路徑。已解開的 `WEB-INF/lib` 中的 JAR 也與 WAR 內相同，依內嵌 POM 建立關係。宣告的座標與版本和已部署的 JAR 完全一致時，即使該 JAR 沒有 Maven 中繼資料（如 Spring 5）也會建立關係。座標不明的項目維持未解析狀態。
 
 ## 比對部署檔與供應商清單
 

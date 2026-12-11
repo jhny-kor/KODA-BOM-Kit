@@ -80,7 +80,7 @@ Exécutez le script sur AIX, puis l’importateur sur l’hôte d’analyse Linu
 
 ## Identifier les dépendances déployées
 
-Pour npm et pnpm, les liens dépendent des emplacements installés, de la résolution des pairs et des versions. La détection du JavaScript statique couvre jQuery, jQuery UI et Fancytree. Go utilise les données de compilation intégrées, Rust ELF les données cargo-auditable. Pour .NET, comparez .deps.json aux DLL managées déployées. Ruby utilise les gemspec installées. Java conserve les chemins des bibliothèques imbriquées dans WAR, EAR et Spring Boot. Les coordonnées inconnues restent indéterminées.
+Pour npm et pnpm, les liens dépendent des emplacements installés, de la résolution des pairs et des versions. La détection du JavaScript statique couvre jQuery, jQuery UI et Fancytree. Go utilise les données de compilation intégrées, Rust ELF les données cargo-auditable. Pour .NET, comparez .deps.json aux DLL managées déployées. Ruby utilise les gemspec installées. Java conserve les chemins des bibliothèques imbriquées dans WAR, EAR et Spring Boot. Les JAR d’un `WEB-INF/lib` décompressé sont reliés par leurs POM intégrés comme dans un WAR. Une déclaration dont les coordonnées et la version correspondent exactement à un JAR déployé est reliée même si ce JAR n’a pas de métadonnées Maven, comme Spring 5. Les coordonnées inconnues restent indéterminées.
 
 ## Comparer un déploiement à la nomenclature du fournisseur
 

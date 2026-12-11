@@ -80,7 +80,7 @@ Betiği AIX’te, içe aktarma komutunu Linux analiz makinesinde çalıştırın
 
 ## Dağıtılmış bağımlılıkları belirleme
 
-npm ve pnpm ilişkileri kurulu konumlara, eş bağımlılık çözümlemesine ve sürümlere dayanır. Statik JavaScript tanıma jQuery, jQuery UI ve Fancytree’yi kapsar. Go gömülü derleme bilgilerini, Rust ELF cargo-auditable verilerini kullanır. .NET için .deps.json dağıtılmış yönetilen DLL’lerle karşılaştırılır, Ruby için kurulu gemspec dosyaları kullanılır. Java taraması WAR, EAR ve Spring Boot içindeki arşiv yollarını korur. Bilinmeyen koordinatlar çözümlenmeden kalır.
+npm ve pnpm ilişkileri kurulu konumlara, eş bağımlılık çözümlemesine ve sürümlere dayanır. Statik JavaScript tanıma jQuery, jQuery UI ve Fancytree’yi kapsar. Go gömülü derleme bilgilerini, Rust ELF cargo-auditable verilerini kullanır. .NET için .deps.json dağıtılmış yönetilen DLL’lerle karşılaştırılır, Ruby için kurulu gemspec dosyaları kullanılır. Java taraması WAR, EAR ve Spring Boot içindeki arşiv yollarını korur. Açılmış bir `WEB-INF/lib` içindeki JAR’lar, WAR içinde olduğu gibi gömülü POM’larla ilişkilendirilir. Koordinatı ve sürümü dağıtılmış bir JAR ile tam eşleşen bildirim, Spring 5’te olduğu gibi Maven meta verisi olmayan JAR’a da bağlanır. Bilinmeyen koordinatlar çözümlenmeden kalır.
 
 ## Dağıtımı tedarikçi listesiyle karşılaştırma
 

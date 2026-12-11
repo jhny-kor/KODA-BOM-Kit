@@ -80,7 +80,7 @@ Run the shell helper on AIX, then run the importer on the Linux analysis host. S
 
 ## Identify deployed dependencies
 
-For npm and pnpm, installed locations, peer resolution and versions determine the edges. Static JavaScript detection covers jQuery, jQuery UI and Fancytree. Go binaries require embedded build information and Rust ELF binaries require cargo-auditable data. For .NET, pair .deps.json records with deployed managed DLLs. Ruby uses installed gemspecs. Java scans nested WAR, EAR and Spring Boot libraries and preserves archive paths. Missing coordinates remain unresolved.
+For npm and pnpm, installed locations, peer resolution and versions determine the edges. Static JavaScript detection covers jQuery, jQuery UI and Fancytree. Go binaries require embedded build information and Rust ELF binaries require cargo-auditable data. For .NET, pair .deps.json records with deployed managed DLLs. Ruby uses installed gemspecs. Java scans nested WAR, EAR and Spring Boot libraries and preserves archive paths. The JARs in an unpacked `WEB-INF/lib` are linked by their embedded POMs as inside a WAR. A declaration whose coordinate and version exactly match a deployed JAR links even when that JAR has no Maven metadata, as with Spring 5. Missing coordinates remain unresolved.
 
 ## Compare a deployment with its supplier SBOM
 

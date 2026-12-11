@@ -80,7 +80,7 @@ Execute o script no AIX e o importador no host Linux de análise. Forneça a sa�
 
 ## Identificar dependências implantadas
 
-Para npm e pnpm, as relações dependem dos locais de instalação, da resolução dos pares e das versões. A detecção de JavaScript estático cobre jQuery, jQuery UI e Fancytree. Go usa dados de compilação embutidos e Rust ELF, dados cargo-auditable. Para .NET, confronte .deps.json com as DLLs gerenciadas implantadas. Ruby usa gemspecs instaladas. Java preserva caminhos em WAR, EAR e Spring Boot aninhados. Coordenadas desconhecidas ficam sem resolução.
+Para npm e pnpm, as relações dependem dos locais de instalação, da resolução dos pares e das versões. A detecção de JavaScript estático cobre jQuery, jQuery UI e Fancytree. Go usa dados de compilação embutidos e Rust ELF, dados cargo-auditable. Para .NET, confronte .deps.json com as DLLs gerenciadas implantadas. Ruby usa gemspecs instaladas. Java preserva caminhos em WAR, EAR e Spring Boot aninhados. Os JARs de um `WEB-INF/lib` descompactado são relacionados pelos POMs embutidos, como dentro de um WAR. Uma declaração cujas coordenadas e versão coincidem exatamente com um JAR implantado é relacionada mesmo que esse JAR não tenha metadados Maven, como no Spring 5. Coordenadas desconhecidas ficam sem resolução.
 
 ## Comparar a implantação com a lista do fornecedor
 
