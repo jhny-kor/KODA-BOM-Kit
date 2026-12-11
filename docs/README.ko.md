@@ -61,7 +61,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 | `boms/saasbom.cdx.json` | OpenAPI 문서나 서비스 명세에 정의된 서비스와 프록시 설정에 선언된 백엔드 |
 | `boms/mbom.cdx.json` | 입력한 증적으로 확인되는 제조·빌드 공정 |
 
-해당 호스트에서 증거를 찾지 못한 BOM은 항목이 비어 있을 수 있습니다. 개별 BOM의 증거 상태와 `collection.json`에서 사유를 확인하세요. Tracker에는 최상위의 `sbom.cdx.json` 또는 `sbom.spdx.json`을 제출합니다. 기본 출력 형식은 CycloneDX 1.6과 SPDX 2.3입니다. `--cyclonedx-17`을 추가하면 CycloneDX 1.7도 함께 생성합니다.
+해당 호스트에서 증거를 찾지 못한 BOM은 항목이 비어 있을 수 있습니다. 개별 BOM의 증거 상태와 `collection.json`에서 사유를 확인하세요. Tracker에는 최상위의 `sbom.cdx.json`(권장) 또는 `sbom.spdx.json` 하나를 제출합니다. 크기·구성요소 한도는 [Tracker 등록 한도](collector-guide.ko.md#tracker-등록-한도)를 확인하세요. 기본 출력 형식은 CycloneDX 1.6과 SPDX 2.3입니다. `--cyclonedx-17`을 추가하면 CycloneDX 1.7도 함께 생성합니다.
 
 재병합하려면 매니페스트·관계·체크섬을 포함한 `boms/` 디렉터리 전체를 복사하세요. 아래 `run_dir`에는 수집기가 마지막에 출력한 경로를 넣습니다.
 

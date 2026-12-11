@@ -152,7 +152,7 @@ sudo sha256sum "$archive"
 
 ## Upload and follow-up
 
-Submit `sbom.cdx.json` or `sbom.spdx.json` to a compatible Tracker. Container/image results have their own standard SBOMs. Keep `collection.json`, `context.json` and Syft inventory as accompanying evidence. Tracker upload time limits are configured independently. This collection provides inputs for subsequent advisory analysis. Current patch effectiveness and specific CVE remediation require their own evidence. Historical kernel VM results and each release's exact test scope are documented in the verification records.
+Submit one `sbom.cdx.json` (preferred) or `sbom.spdx.json` to a compatible Tracker. An archive of the whole result directory is not accepted; see [Tracker registration limits](collector-guide.md#register-in-tracker). Container/image results have their own standard SBOMs. Keep `collection.json`, `context.json` and Syft inventory as accompanying evidence. Tracker upload time limits are configured independently. This collection provides inputs for subsequent advisory analysis. Current patch effectiveness and specific CVE remediation require their own evidence. Historical kernel VM results and each release's exact test scope are documented in the verification records.
 
 ## Documentation
 

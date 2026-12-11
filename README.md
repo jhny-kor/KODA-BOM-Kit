@@ -61,7 +61,7 @@ The last line gives the new directory under `bom-output/`. Open `bom.cdx.json` f
 | `boms/saasbom.cdx.json` | Services described by an OpenAPI document or service manifest, and backends declared in proxy configuration |
 | `boms/mbom.cdx.json` | Manufacturing and build workflows described by supplied evidence |
 
-A host can produce a BOM with no entries. Check its evidence status and `collection.json` for the reason. Tracker accepts the top-level `sbom.cdx.json` or `sbom.spdx.json`. The default formats are CycloneDX 1.6 and SPDX 2.3. Add `--cyclonedx-17` to generate CycloneDX 1.7 alongside 1.6.
+A host can produce a BOM with no entries. Check its evidence status and `collection.json` for the reason. Submit one top-level `sbom.cdx.json` (preferred) or `sbom.spdx.json` to Tracker; see [Tracker registration limits](docs/collector-guide.md#register-in-tracker). The default formats are CycloneDX 1.6 and SPDX 2.3. Add `--cyclonedx-17` to generate CycloneDX 1.7 alongside 1.6.
 
 To merge again, copy the entire `boms/` directory, including its manifest, relationships and checksums. Set `run_dir` to the path printed by the collector.
 

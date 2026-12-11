@@ -152,7 +152,7 @@ sudo sha256sum "$archive"
 
 ## 업로드와 후속 분석
 
-호환 Tracker에는 `sbom.cdx.json` 또는 `sbom.spdx.json`을 제출합니다. 컨테이너·이미지는 각각의 표준 SBOM이 있습니다. collection·context·Syft 인벤토리는 부가 증적으로 보관합니다. 업로드 시간 제한은 별도 설정입니다. 수집 결과는 권고와 후속 대조할 입력이며 현재 패치 효과·특정 CVE 조치 완료는 별도 증거로 확인합니다. 각 릴리스와 과거 VM 시험 범위는 검증 기록을 참고합니다.
+호환 Tracker에는 `sbom.cdx.json`(권장) 또는 `sbom.spdx.json` 하나를 제출합니다. 결과 디렉터리 전체를 묶은 압축은 등록되지 않으며, 크기·구성요소 한도는 [Tracker 등록 한도](collector-guide.ko.md#tracker-등록-한도)를 확인합니다. 컨테이너·이미지는 각각의 표준 SBOM이 있습니다. collection·context·Syft 인벤토리는 부가 증적으로 보관합니다. 업로드 시간 제한은 별도 설정입니다. 수집 결과는 권고와 후속 대조할 입력이며 현재 패치 효과·특정 CVE 조치 완료는 별도 증거로 확인합니다. 각 릴리스와 과거 VM 시험 범위는 검증 기록을 참고합니다.
 
 ## 관련 문서
 
