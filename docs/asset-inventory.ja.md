@@ -184,7 +184,7 @@ PKCS#12/HSM/KMSの公開メタデータは `--asset-evidence` で取り込みま
   --output ./nis-sbom.csv
 ```
 
-`--organization`と`--sequence`(既定値1)でSBOM ID `EXAMPLE-YYYYMMDD-000001`を作ります。`--product`、`--product-version`、`--author`は、スキャン対象名と収集ツール名を置き換えます。供給者はSBOMに記録された値を使い、なければPURLの名前空間を使います。ハッシュはSHA-256以上だけを記載します。`SBOM Type`はSBOMに記録されたライフサイクル段階に従い、記録がなければ`Deployed`です。`SPDX Doc. ID`と`Component Alias`は空のままです。収集ツールは脆弱性を照合しないため、`Vul. DB`と`Vul. Info`も空のままです。表計算ソフトが数式として実行しうる値には、先頭に`'`を付けます。
+`--organization`と`--sequence`(既定値1)でSBOM ID `EXAMPLE-YYYYMMDD-000001`を作ります。`--product`、`--product-version`、`--author`は、スキャン対象名と収集ツール名を置き換えます。供給者はSBOMに記録された値を使い、なければPURLの名前空間を使います。ハッシュはSHA-256以上だけを記載します。`SBOM Type`はSBOMに記録されたライフサイクル段階に従い、記録がなければ`Deployed`です。`SPDX Doc. ID`には`sbom.cdx.json`と同じ場所にある`sbom.spdx.json`、または`--spdx`で指定したSPDX JSONの`documentNamespace`を入れます。SPDX文書がなければ空のままです。`Component Alias`は空のままです。収集ツールは脆弱性を照合しないため、`Vul. DB`と`Vul. Info`も空のままです。表計算ソフトが数式として実行しうる値には、先頭に`'`を付けます。
 
 ## TCP到達性の観測
 

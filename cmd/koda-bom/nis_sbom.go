@@ -5,7 +5,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
+	"path/filepath"
 
 	"koda.local/security-sbom-linux/internal/evidencefile"
 	"koda.local/security-sbom-linux/internal/nissbom"
@@ -24,21 +26,40 @@ func exportNISSBOM(args []string) int {
 	flags.StringVar(&o.Product, "product", "", "product name, by default the scanned target recorded in the SBOM")
 	flags.StringVar(&o.ProductVersion, "product-version", "", "product version")
 	flags.StringVar(&o.Author, "author", "", "SBOM author name, by default the collector and its version")
+	spdx := flags.String("spdx", "", "SPDX JSON of the same SBOM for the SPDX Doc. ID; sbom.spdx.json beside sbom.cdx.json by default")
 	if flags.Parse(args) != nil || flags.NArg() != 0 || *sbom == "" || *output == "" {
 		return 2
 	}
 	err := func() error {
-		in, err := evidencefile.Open(*sbom)
+		in, err := openRegular(*sbom)
 		if err != nil {
-			return fmt.Errorf("cannot open the SBOM: %w", err)
+			return err
 		}
 		defer in.Close()
-		if st, err := in.Stat(); err != nil || !st.Mode().IsRegular() {
-			return errors.New("the SBOM must be a regular file")
-		}
 		raw, err := io.ReadAll(io.LimitReader(in, maxNISInput+1))
 		if err != nil || len(raw) > maxNISInput {
 			return errors.New("SBOM read failed or exceeded 64 MiB")
+		}
+		// A collection writes both formats of one SBOM side by side. The
+		// field is optional, so a default sibling never blocks the export.
+		spdxPath := *spdx
+		if spdxPath == "" && filepath.Base(*sbom) == "sbom.cdx.json" {
+			sibling := filepath.Join(filepath.Dir(*sbom), "sbom.spdx.json")
+			if _, err := os.Lstat(sibling); !errors.Is(err, fs.ErrNotExist) {
+				spdxPath = sibling
+			}
+		}
+		if spdxPath != "" {
+			doc, err := openRegular(spdxPath)
+			if err == nil {
+				o.SPDXDocID, err = nissbom.SPDXNamespace(io.LimitReader(doc, maxNISInput))
+				doc.Close()
+			}
+			if err != nil && *spdx != "" {
+				return fmt.Errorf("SPDX document: %w", err)
+			} else if err != nil {
+				fmt.Fprintf(os.Stderr, "SPDX Doc. ID left empty: %v\n", err)
+			}
 		}
 		rows, err := nissbom.Rows(raw, o)
 		if err != nil {
@@ -64,4 +85,16 @@ func exportNISSBOM(args []string) int {
 	}
 	fmt.Println(*output)
 	return 0
+}
+
+func openRegular(name string) (*os.File, error) {
+	f, err := evidencefile.Open(name)
+	if err != nil {
+		return nil, fmt.Errorf("cannot open %s: %w", name, err)
+	}
+	if st, err := f.Stat(); err != nil || !st.Mode().IsRegular() {
+		f.Close()
+		return nil, fmt.Errorf("%s must be a regular file", name)
+	}
+	return f, nil
 }

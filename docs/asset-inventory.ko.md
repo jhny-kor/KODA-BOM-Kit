@@ -189,7 +189,7 @@ Linux 물리 서버와 Windows 운영 장비에서는 장비 권고 및 각 제�
   --output ./nis-sbom.csv
 ```
 
-`--organization`과 `--sequence`(기본값 1)로 SBOM ID `EXAMPLE-YYYYMMDD-000001`을 만듭니다. `--product`, `--product-version`, `--author`는 스캔 대상 이름과 수집기 이름을 대신합니다. 공급자는 SBOM에 기록된 값을 쓰고, 없으면 PURL 네임스페이스를 씁니다. 해시는 SHA-256 이상만 적습니다. `SBOM Type`은 SBOM에 기록된 수명주기 단계를 따르고, 기록이 없으면 `Deployed`입니다. `SPDX Doc. ID`와 `Component Alias`는 비워 둡니다. 수집기는 취약점을 대조하지 않으므로 `Vul. DB`와 `Vul. Info`도 비워 둡니다. 스프레드시트가 수식으로 실행할 수 있는 값은 앞에 `'`를 붙입니다.
+`--organization`과 `--sequence`(기본값 1)로 SBOM ID `EXAMPLE-YYYYMMDD-000001`을 만듭니다. `--product`, `--product-version`, `--author`는 스캔 대상 이름과 수집기 이름을 대신합니다. 공급자는 SBOM에 기록된 값을 쓰고, 없으면 PURL 네임스페이스를 씁니다. 해시는 SHA-256 이상만 적습니다. `SBOM Type`은 SBOM에 기록된 수명주기 단계를 따르고, 기록이 없으면 `Deployed`입니다. `SPDX Doc. ID`에는 `sbom.cdx.json` 옆의 `sbom.spdx.json` 또는 `--spdx`로 지정한 SPDX JSON의 `documentNamespace`를 넣고, SPDX 문서가 없으면 비워 둡니다. `Component Alias`는 비워 둡니다. 수집기는 취약점을 대조하지 않으므로 `Vul. DB`와 `Vul. Info`도 비워 둡니다. 스프레드시트가 수식으로 실행할 수 있는 값은 앞에 `'`를 붙입니다.
 
 ## TCP 접속 관측
 

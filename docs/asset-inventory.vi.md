@@ -184,7 +184,7 @@ Mảng `risks` của báo cáo liệt kê các rủi ro mà bộ thu thập đã
   --output ./nis-sbom.csv
 ```
 
-`--organization` và `--sequence` (mặc định 1) tạo thành SBOM ID `EXAMPLE-YYYYMMDD-000001`. `--product`, `--product-version` và `--author` thay cho tên đích đã quét và tên công cụ thu thập. Nhà cung cấp là giá trị ghi trong SBOM, nếu không có thì dùng không gian tên của PURL. Chỉ liệt kê hàm băm SHA-256 trở lên. `SBOM Type` theo giai đoạn vòng đời ghi trong SBOM, nếu không có thì là `Deployed`. `SPDX Doc. ID` và `Component Alias` để trống. Công cụ thu thập không đối chiếu lỗ hổng, nên `Vul. DB` và `Vul. Info` cũng để trống. Giá trị mà bảng tính có thể chạy như công thức sẽ được thêm `'` ở đầu.
+`--organization` và `--sequence` (mặc định 1) tạo thành SBOM ID `EXAMPLE-YYYYMMDD-000001`. `--product`, `--product-version` và `--author` thay cho tên đích đã quét và tên công cụ thu thập. Nhà cung cấp là giá trị ghi trong SBOM, nếu không có thì dùng không gian tên của PURL. Chỉ liệt kê hàm băm SHA-256 trở lên. `SBOM Type` theo giai đoạn vòng đời ghi trong SBOM, nếu không có thì là `Deployed`. `SPDX Doc. ID` là `documentNamespace` của `sbom.spdx.json` nằm cạnh `sbom.cdx.json`, hoặc của SPDX JSON chỉ định bằng `--spdx`, và để trống khi không có tài liệu SPDX. `Component Alias` để trống. Công cụ thu thập không đối chiếu lỗ hổng, nên `Vul. DB` và `Vul. Info` cũng để trống. Giá trị mà bảng tính có thể chạy như công thức sẽ được thêm `'` ở đầu.
 
 ## Quan sát khả năng kết nối TCP
 

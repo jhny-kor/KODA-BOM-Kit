@@ -184,7 +184,7 @@ Raporun `risks` dizisi, toplayıcının BOM'a kaydettiği riskleri `KODA collect
   --output ./nis-sbom.csv
 ```
 
-`--organization` ve `--sequence` (varsayılan 1), SBOM kimliğini `EXAMPLE-YYYYMMDD-000001` biçiminde oluşturur. `--product`, `--product-version` ve `--author`, taranan hedefin adının ve toplayıcı adının yerine geçer. Tedarikçi, SBOM'da kayıtlı değerdir; yoksa PURL ad alanı kullanılır. Yalnızca SHA-256 veya daha güçlü özetler listelenir. `SBOM Type`, SBOM'da kayıtlı yaşam döngüsü aşamasını izler; kayıt yoksa `Deployed` olur. `SPDX Doc. ID` ve `Component Alias` boş kalır. Toplayıcı zafiyet eşleştirmesi yapmadığı için `Vul. DB` ve `Vul. Info` da boş kalır. Bir elektronik tablonun formül olarak çalıştırabileceği değerin başına `'` eklenir.
+`--organization` ve `--sequence` (varsayılan 1), SBOM kimliğini `EXAMPLE-YYYYMMDD-000001` biçiminde oluşturur. `--product`, `--product-version` ve `--author`, taranan hedefin adının ve toplayıcı adının yerine geçer. Tedarikçi, SBOM'da kayıtlı değerdir; yoksa PURL ad alanı kullanılır. Yalnızca SHA-256 veya daha güçlü özetler listelenir. `SBOM Type`, SBOM'da kayıtlı yaşam döngüsü aşamasını izler; kayıt yoksa `Deployed` olur. `SPDX Doc. ID`, `sbom.cdx.json` yanındaki `sbom.spdx.json` dosyasının veya `--spdx` ile verilen SPDX JSON dosyasının `documentNamespace` değeridir; SPDX belgesi yoksa boş kalır. `Component Alias` boş kalır. Toplayıcı zafiyet eşleştirmesi yapmadığı için `Vul. DB` ve `Vul. Info` da boş kalır. Bir elektronik tablonun formül olarak çalıştırabileceği değerin başına `'` eklenir.
 
 ## TCP gözlemleri
 

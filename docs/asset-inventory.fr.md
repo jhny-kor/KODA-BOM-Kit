@@ -184,7 +184,7 @@ Le tableau `risks` du rapport liste les risques que le collecteur a enregistrés
   --output ./nis-sbom.csv
 ```
 
-`--organization` et `--sequence` (1 par défaut) forment l'identifiant du SBOM `EXAMPLE-YYYYMMDD-000001`. `--product`, `--product-version` et `--author` remplacent le nom de la cible analysée et celui du collecteur. Le fournisseur est celui enregistré dans le SBOM, sinon l'espace de noms du PURL. Seuls les hachages SHA-256 ou plus forts sont indiqués. `SBOM Type` suit la phase du cycle de vie enregistrée dans le SBOM et vaut `Deployed` en son absence. `SPDX Doc. ID` et `Component Alias` restent vides. `Vul. DB` et `Vul. Info` restent vides, car le collecteur ne compare pas les vulnérabilités. Une valeur qu'un tableur exécuterait comme formule reçoit un `'` initial.
+`--organization` et `--sequence` (1 par défaut) forment l'identifiant du SBOM `EXAMPLE-YYYYMMDD-000001`. `--product`, `--product-version` et `--author` remplacent le nom de la cible analysée et celui du collecteur. Le fournisseur est celui enregistré dans le SBOM, sinon l'espace de noms du PURL. Seuls les hachages SHA-256 ou plus forts sont indiqués. `SBOM Type` suit la phase du cycle de vie enregistrée dans le SBOM et vaut `Deployed` en son absence. `SPDX Doc. ID` est le `documentNamespace` de `sbom.spdx.json` placé à côté de `sbom.cdx.json`, ou du SPDX JSON indiqué par `--spdx`, et reste vide sans document SPDX. `Component Alias` reste vide. `Vul. DB` et `Vul. Info` restent vides, car le collecteur ne compare pas les vulnérabilités. Une valeur qu'un tableur exécuterait comme formule reçoit un `'` initial.
 
 ## Observations TCP
 

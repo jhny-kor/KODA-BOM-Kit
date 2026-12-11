@@ -109,3 +109,24 @@ func TestSupplierAndInert(t *testing.T) {
 		t.Error("plain text changed")
 	}
 }
+
+func TestSPDXNamespace(t *testing.T) {
+	// KODA writes members alphabetically: identity first, packages, then spdxVersion.
+	large := `{"SPDXID":"SPDXRef-DOCUMENT","creationInfo":{},"documentNamespace":"https://x/1","packages":[` +
+		strings.Repeat(`{"name":"a","tags":["b",{"c":1}]},`, 200000)
+	for doc, want := range map[string]string{
+		large: "https://x/1", // truncated, so stopping early is required
+		`{"spdxVersion":"SPDX-2.3","documentNamespace":"https://x/2","packages":[`:                                                            "https://x/2",
+		`{"bomFormat":"CycloneDX","documentNamespace":"https://x/3"}`:                                                                         "",
+		`{"SPDXID":"SPDXRef-Package","documentNamespace":"https://x/4"}`:                                                                      "",
+		`{"SPDXID":"SPDX-x","documentNamespace":"https://x/5"}`:                                                                               "",
+		`{"annotations":[` + strings.Repeat(`{"a":[1,{"b":"c"}]},`, 1000) + `{}],"spdxVersion":"SPDX-2.3","documentNamespace":"https://x/6"}`: "https://x/6",
+		`{"spdxVersion":"SPDX-2.3"}`: "",
+		`[]`:                         "",
+	} {
+		got, err := SPDXNamespace(strings.NewReader(doc))
+		if got != want || (err == nil) != (want != "") {
+			t.Errorf("%.60s: got %q, %v", doc, got, err)
+		}
+	}
+}

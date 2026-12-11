@@ -184,7 +184,7 @@ X.509、公開密鑰、算法生成 `cryptographic-asset`。候選簽發者關�
   --output ./nis-sbom.csv
 ```
 
-`--organization`和`--sequence`（預設值1）組成SBOM ID `EXAMPLE-YYYYMMDD-000001`。`--product`、`--product-version`和`--author`用來取代掃描目標名稱和收集器名稱。供應商使用SBOM中記錄的值，沒有時使用PURL命名空間。雜湊只列出SHA-256以上。`SBOM Type`採用SBOM中記錄的生命週期階段，沒有記錄時為`Deployed`。`SPDX Doc. ID`和`Component Alias`保持空白。收集器不比對漏洞，因此`Vul. DB`和`Vul. Info`也保持空白。試算表可能當作公式執行的值，前面會加上`'`。
+`--organization`和`--sequence`（預設值1）組成SBOM ID `EXAMPLE-YYYYMMDD-000001`。`--product`、`--product-version`和`--author`用來取代掃描目標名稱和收集器名稱。供應商使用SBOM中記錄的值，沒有時使用PURL命名空間。雜湊只列出SHA-256以上。`SBOM Type`採用SBOM中記錄的生命週期階段，沒有記錄時為`Deployed`。`SPDX Doc. ID`為SPDX文件的`documentNamespace`，該文件預設為`sbom.cdx.json`旁的`sbom.spdx.json`，也可以`--spdx`指定；沒有SPDX文件時保持空白。`Component Alias`保持空白。收集器不比對漏洞，因此`Vul. DB`和`Vul. Info`也保持空白。試算表可能當作公式執行的值，前面會加上`'`。
 
 ## TCP可達性觀察
 

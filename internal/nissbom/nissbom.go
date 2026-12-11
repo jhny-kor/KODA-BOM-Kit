@@ -18,8 +18,8 @@ import (
 	"unicode"
 )
 
-// Header holds the field names of Table 35 in their order.
-var Header = []string{"SBOM Standard", "SBOM Type", "CycloneDX No.", "SPDX Doc. ID", "SBOM ID", "Product Name",
+// Header holds the field names of Table 35 in their order and spelling.
+var Header = []string{"SBOM Standard", "SBOM Type", "CycloneDXNo.", "SPDX Doc. ID", "SBOM ID", "Product Name",
 	"Product Version", "Component Name", "Component Alias", "Component Version", "Component Supplier Name",
 	"Component Hash", "Component Path", "SBOM Author Name", "Unique Identifier", "Dependency Relationship",
 	"Timestamp", "License Name·Version", "Vul. DB", "Vul. Info"}
@@ -29,6 +29,67 @@ var Header = []string{"SBOM Standard", "SBOM Type", "CycloneDX No.", "SPDX Doc. 
 type Options struct {
 	Organization, Product, ProductVersion, Author string
 	Sequence                                      int
+	SPDXDocID                                     string // documentNamespace of the same SBOM in SPDX
+}
+
+// SPDXNamespace returns the documentNamespace of an SPDX JSON document.
+// Members are skipped token by token and reading stops as soon as the
+// document identity and its namespace are seen. KODA writes members in
+// alphabetical order, so both come before the package list.
+func SPDXNamespace(r io.Reader) (string, error) {
+	bad := errors.New("expected an SPDX JSON document with SPDXID and documentNamespace before its first 64 MiB")
+	dec := json.NewDecoder(r)
+	if t, err := dec.Token(); err != nil || t != json.Delim('{') {
+		return "", bad
+	}
+	var document bool
+	var namespace string
+	for dec.More() {
+		key, err := dec.Token()
+		if err != nil {
+			return "", bad
+		}
+		switch key {
+		case "SPDXID", "spdxVersion", "documentNamespace":
+			var v string
+			if dec.Decode(&v) != nil {
+				return "", bad
+			}
+			if key == "documentNamespace" {
+				namespace = v
+			} else if key == "SPDXID" && v == "SPDXRef-DOCUMENT" || key == "spdxVersion" && strings.HasPrefix(v, "SPDX-") {
+				document = true
+			}
+		default:
+			if skipValue(dec) != nil {
+				return "", bad
+			}
+		}
+		if document && namespace != "" {
+			return namespace, nil
+		}
+	}
+	return "", bad
+}
+
+// skipValue reads one JSON value without keeping it.
+func skipValue(dec *json.Decoder) error {
+	depth := 0
+	for {
+		t, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		switch t {
+		case json.Delim('{'), json.Delim('['):
+			depth++
+		case json.Delim('}'), json.Delim(']'):
+			depth--
+		}
+		if depth == 0 {
+			return nil
+		}
+	}
 }
 
 type entity struct {
@@ -204,7 +265,7 @@ func Rows(raw []byte, o Options) ([][]string, error) {
 		}
 		row := []string{"NIS 1.0",
 			sbomType,
-			d.SerialNumber, "", id, o.Product, o.ProductVersion, c.Name, "", c.Version, supplier(c),
+			d.SerialNumber, o.SPDXDocID, id, o.Product, o.ProductVersion, c.Name, "", c.Version, supplier(c),
 			strings.Join(hashes, "; "), strings.Join(paths, "; "), o.Author, identifier, strings.Join(up, "; "),
 			d.Metadata.Timestamp, strings.Join(licenses, "; "),
 			"", ""} // vulnerability matching is not the collector's job

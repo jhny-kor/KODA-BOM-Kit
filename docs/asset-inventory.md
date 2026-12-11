@@ -184,7 +184,7 @@ The report's `risks` array lists the risks that the collector recorded in the BO
   --output ./nis-sbom.csv
 ```
 
-`--organization` and `--sequence` (default 1) form the SBOM ID `EXAMPLE-YYYYMMDD-000001`. `--product`, `--product-version` and `--author` replace the scanned target name and the collector name. The supplier is the one recorded in the SBOM, otherwise the PURL namespace. Only SHA-256 or stronger hashes are listed. `SBOM Type` follows the lifecycle phase recorded in the SBOM and is `Deployed` without one. `SPDX Doc. ID` and `Component Alias` stay empty. `Vul. DB` and `Vul. Info` stay empty because the collector does not match vulnerabilities. A value that a spreadsheet would run as a formula gets a leading `'`.
+`--organization` and `--sequence` (default 1) form the SBOM ID `EXAMPLE-YYYYMMDD-000001`. `--product`, `--product-version` and `--author` replace the scanned target name and the collector name. The supplier is the one recorded in the SBOM, otherwise the PURL namespace. Only SHA-256 or stronger hashes are listed. `SBOM Type` follows the lifecycle phase recorded in the SBOM and is `Deployed` without one. `SPDX Doc. ID` is the `documentNamespace` of `sbom.spdx.json` beside `sbom.cdx.json`, or of the SPDX JSON given with `--spdx`, and stays empty when there is no SPDX document. `Component Alias` stays empty. `Vul. DB` and `Vul. Info` stay empty because the collector does not match vulnerabilities. A value that a spreadsheet would run as a formula gets a leading `'`.
 
 ## TCP reachability observations
 

@@ -184,7 +184,7 @@ El arreglo `risks` del informe lista los riesgos que el recolector registró en 
   --output ./nis-sbom.csv
 ```
 
-`--organization` y `--sequence` (1 por defecto) forman el ID del SBOM `EXAMPLE-YYYYMMDD-000001`. `--product`, `--product-version` y `--author` sustituyen el nombre del destino analizado y el del recopilador. El proveedor es el registrado en el SBOM o, si falta, el espacio de nombres del PURL. Solo se indican hashes SHA-256 o más fuertes. `SBOM Type` sigue la fase del ciclo de vida registrada en el SBOM y es `Deployed` si no hay ninguna. `SPDX Doc. ID` y `Component Alias` quedan vacíos. `Vul. DB` y `Vul. Info` quedan vacíos porque el recopilador no compara vulnerabilidades. Un valor que una hoja de cálculo ejecutaría como fórmula recibe un `'` inicial.
+`--organization` y `--sequence` (1 por defecto) forman el ID del SBOM `EXAMPLE-YYYYMMDD-000001`. `--product`, `--product-version` y `--author` sustituyen el nombre del destino analizado y el del recopilador. El proveedor es el registrado en el SBOM o, si falta, el espacio de nombres del PURL. Solo se indican hashes SHA-256 o más fuertes. `SBOM Type` sigue la fase del ciclo de vida registrada en el SBOM y es `Deployed` si no hay ninguna. `SPDX Doc. ID` es el `documentNamespace` de `sbom.spdx.json` junto a `sbom.cdx.json`, o del SPDX JSON indicado con `--spdx`, y queda vacío si no hay documento SPDX. `Component Alias` queda vacío. `Vul. DB` y `Vul. Info` quedan vacíos porque el recopilador no compara vulnerabilidades. Un valor que una hoja de cálculo ejecutaría como fórmula recibe un `'` inicial.
 
 ## Observaciones TCP
 
