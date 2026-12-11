@@ -104,7 +104,7 @@ def main():
 
     for lang, (label, width) in LANGUAGES.items():
         update(BADGES / f'{lang}.svg', badge_svg(label, width, '#294666'))
-    for name, label, width, color in [('release', f'v{version}', 63, '#166247'),
+    for name, label, width, color in [('release', f'v{version}', 7 * len(version) + 28, '#166247'),
                                        ('license', 'Apache-2.0', 88, '#654a86'),
                                        ('linux', 'Linux amd64', 95, '#405575')]:
         update(BADGES / f'{name}.svg', badge_svg(label, width, color))

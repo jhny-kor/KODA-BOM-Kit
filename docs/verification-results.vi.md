@@ -15,14 +15,14 @@
   <a href="verification-results.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.9"><img src="badges/release.svg" alt="v0.1.9"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.10"><img src="badges/release.svg" alt="v0.1.10"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-Bản ghi KODA BOM Kit và các phiên bản trước bao gồm ngày, hàm băm, môi trường, kết quả một phần và phạm vi chưa kiểm tra. Bản phát hành chính thức 0.1.9 xác định gói, checksum và phạm vi. Tệp mới cần bằng chứng thử riêng.
+Bản ghi KODA BOM Kit và các phiên bản trước bao gồm ngày, hàm băm, môi trường, kết quả một phần và phạm vi chưa kiểm tra. Bản phát hành chính thức 0.1.10 xác định gói, checksum và phạm vi. Tệp mới cần bằng chứng thử riêng.
 
-[Phát hành 0.1.9](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.9)
+[Phát hành 0.1.10](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.10)
 
 ## 2026-11-21 — tách và hợp nhất
 
