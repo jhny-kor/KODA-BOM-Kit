@@ -87,8 +87,8 @@ KODA SBOM Tracker에 등록할 때는 다음을 확인합니다. 한도는 Track
 - 회차 하나에 SBOM 파일 **하나**를 올립니다. 결과 디렉터리 전체를 묶은 압축은 거부됩니다. 압축해서 올리려면 SBOM 파일 하나만 ZIP·TAR·TAR.GZ·7Z에 넣습니다. `sbom.cdx.json.gz`처럼 gzip으로만 압축한 파일은 지원하지 않습니다.
 - **CycloneDX를 권장합니다.** SPDX는 Tracker에서 CycloneDX로 변환되며, SPDX의 파일 항목·`koda:host:*`·`koda:container:*` 주석과 하드웨어 상하 관계(`CONTAINS`)는 원본 문서 속성에만 남습니다.
 - 구성요소는 회차당 50,000개(`TRACKER_MAX_SBOM_COMPONENTS`)까지입니다. 128 MiB를 넘는 CycloneDX 1.6/1.7 JSON은 대용량 경로로 처리합니다.
-- SPDX는 공백 정리 후 128 MiB, JSON 항목 400만 개, 패키지 50,000개까지 반입합니다. 파일 항목이 많은 호스트 전체 수집 결과는 크기가 작아도 이 한도를 넘을 수 있습니다.
-- 한도를 넘는 호스트 결과는 한 회차로 등록할 수 없습니다. `containers/<이름>/`의 컨테이너별 SBOM을 따로 등록하거나, 애플리케이션 디렉터리 단위로 나눠 수집합니다.
+- SPDX는 공백 정리 후 128 MiB, JSON 항목 400만 개(`TRACKER_MAX_SBOM_JSON_ITEMS`), 패키지 50,000개까지 반입합니다. 파일 항목이 많은 호스트 전체 수집 결과는 크기가 작아도 이 한도를 넘을 수 있습니다. 128 MiB를 넘는 SPDX는 받지 않으므로 대형 호스트는 CycloneDX로 등록합니다.
+- 대형 호스트의 CycloneDX는 Tracker 관리자가 **설정 > 처리 한도** 화면이나 서버 `.env`(`TRACKER_MAX_SBOM_*`)에서 구성요소·의존 관계·참조 수 한도를 올리면 한 회차로 등록할 수 있습니다. 화면은 서버 메모리로 계산한 권장 최대값을 함께 보여 줍니다. 설정값과 예시는 Tracker 문제 해결 문서의 대용량 SBOM 항목에 있습니다. 한도를 올릴 수 없으면 `containers/<이름>/`의 컨테이너별 SBOM을 따로 등록하거나, 애플리케이션 디렉터리 단위로 나눠 수집합니다.
 - `inventory.syft.json`, `assets.json`, `collection.json`, `context.json`, `SHA256SUMS`는 등록하지 않고 증적으로 보관합니다. 수집 요약은 SBOM 안의 속성으로 함께 전달됩니다.
 
 ## Ksplice·Ubuntu Livepatch 상태

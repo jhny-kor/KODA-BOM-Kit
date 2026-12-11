@@ -109,8 +109,8 @@ KODA SBOM Tracker accepts one SBOM file per run. The limits below are Tracker de
 - Upload **one** SBOM file. An archive of the whole result directory is rejected; an archive must contain only that file (ZIP, TAR, TAR.GZ or 7Z). A gzip-only file such as `sbom.cdx.json.gz` is not supported.
 - **Prefer CycloneDX.** Tracker converts SPDX to CycloneDX; SPDX file entries, `koda:host:*`/`koda:container:*` annotations and hardware `CONTAINS` relationships remain only in the stored document properties.
 - A run holds up to 50,000 components (`TRACKER_MAX_SBOM_COMPONENTS`). CycloneDX 1.6/1.7 JSON over 128 MiB uses the large-document path.
-- SPDX is limited to 128 MiB after whitespace removal, 4 million JSON items and 50,000 packages. A whole-host result with many file entries can exceed this even when the file is small.
-- A host result over these limits cannot be registered as one run. Register the per-container SBOMs under `containers/<name>/` separately, or collect application directories separately.
+- SPDX is limited to 128 MiB after whitespace removal, 4 million JSON items (`TRACKER_MAX_SBOM_JSON_ITEMS`) and 50,000 packages. A whole-host result with many file entries can exceed this even when the file is small. SPDX over 128 MiB is not accepted, so register large hosts as CycloneDX.
+- A large-host CycloneDX result registers as one run once the Tracker administrator raises the component, dependency and reference limits in **Settings > 처리 한도** or the server `.env` (`TRACKER_MAX_SBOM_*`). The screen also shows a recommended maximum computed from server memory; the settings and an example are in the Tracker troubleshooting guide's large-SBOM section. If the limits cannot be raised, register the per-container SBOMs under `containers/<name>/` separately, or collect application directories separately.
 - Keep `inventory.syft.json`, `assets.json`, `collection.json`, `context.json` and `SHA256SUMS` as evidence; the collection summary travels inside the SBOM as properties.
 
 ## Interpret a collection
