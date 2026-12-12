@@ -23,6 +23,7 @@ import (
 // ModelDiscovery contains metadata observed only inside one admitted scan plan.
 type ModelDiscovery struct {
 	Scope        string // "" for the scanned root itself
+	HostPath     bool   // Scope is a root-relative host path (a named volume)
 	Components   []map[string]any
 	Dependencies []map[string]any
 	Issues       []model.Issue
@@ -601,13 +602,15 @@ func mergeDiscovered(ctx context.Context, documents map[string][]byte, kind, cov
 	return nil
 }
 
-// MarkServingModels annotates host-scope discovered models that a running model
+// MarkServingModels annotates host-path discovered models that a running model
 // server was started with: its path equals or contains the server's model
-// path, or its cache repository equals the server's repository ID. The process
-// reference shows intent at start-up; the server may since have loaded another model.
+// path, or its cache repository equals the server's repository ID. Named-volume
+// models match by repository ID only, because a containerized server names
+// paths inside its container. The process reference shows intent at start-up;
+// the server may since have loaded another model.
 func MarkServingModels(discoveries []ModelDiscovery, links []model.ProcessLink) {
 	for _, d := range discoveries {
-		if d.Scope != "" {
+		if d.Scope != "" && !d.HostPath {
 			continue // container and multi-target paths are not host paths
 		}
 		for _, c := range d.Components {

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/anchore/syft/syft/sbom"
+	"github.com/bmatcuk/doublestar/v4"
 
 	"koda.local/security-sbom-linux/internal/certs"
 	"koda.local/security-sbom-linux/internal/collect"
@@ -385,4 +386,68 @@ func linkContainerRuntime(processes []model.ProcessLink, inventory *sbom.SBOM, r
 			}
 		}
 	}
+}
+
+// scanVolumeModels finds models in named volumes, which neither the host scan
+// (it excludes runtime storage) nor container root filesystems include. The
+// scope is the volume's root-relative host path. User --exclude patterns under
+// a volume, and root-independent "**" patterns, apply inside it.
+func scanVolumeModels(ctx context.Context, maxFiles int64, excludes []string) ([]domainbom.ModelDiscovery, []model.Issue) {
+	var found []domainbom.ModelDiscovery
+	var issues []model.Issue
+	for _, dir := range containers.Volumes("/") {
+		if ctx.Err() != nil {
+			issues = append(issues, model.Issue{Collector: "ai-models", Status: "incomplete", Code: "time_limit", Message: "collection time limit reached before all named volumes were inspected for models"})
+			break
+		}
+		// A symlinked data root resolves outside the excludes; the host scan already reads it.
+		canonical, err := localfs.ResolveLocal(dir)
+		if err != nil || !slices.ContainsFunc(localfs.DefaultExcludes, func(ex string) bool { return localfs.Within(ex, canonical) }) {
+			continue
+		}
+		scope := strings.TrimPrefix(filepath.ToSlash(canonical), "/")
+		var patterns []string
+		skip := false
+		for _, p := range excludes {
+			p = "/" + strings.TrimPrefix(p, "/")
+			for _, whole := range []string{"/" + scope, path.Dir("/" + scope)} {
+				if ok, _ := doublestar.Match(p, whole); ok {
+					skip = true // the whole volume is excluded
+				}
+			}
+			if rest, ok := strings.CutPrefix(p, "/"+scope+"/"); ok {
+				patterns = append(patterns, "/"+rest)
+			} else if strings.HasPrefix(p, "**") {
+				patterns = append(patterns, p)
+			}
+		}
+		if skip {
+			continue
+		}
+		issue := model.Issue{Collector: "ai-models", Target: scope, Status: "incomplete", Code: "volume_unreadable", Message: "named volume could not be inspected for models"}
+		plan, err := localfs.BuildWithOptions(ctx, canonical, patterns, localfs.Options{MaxFiles: maxFiles})
+		var d domainbom.ModelDiscovery
+		if err == nil {
+			d, err = domainbom.DiscoverModels(ctx, plan, scope)
+		}
+		var limit *localfs.FileLimitError
+		switch {
+		case ctx.Err() != nil:
+			issue.Code, issue.Message = "time_limit", "collection time limit reached while named volumes were inspected for models"
+		case errors.As(err, &limit):
+			issue.Code, issue.Message = "file_limit", "named volume has more files than --max-files allows ("+strconv.FormatInt(limit.Limit, 10)+"); models in it were not inspected"
+		}
+		if err != nil {
+			issues = append(issues, issue)
+		}
+		d.HostPath = true
+		issues = append(issues, d.Issues...)
+		if len(d.Components) > 0 {
+			found = append(found, d)
+		}
+		if err != nil && ctx.Err() != nil {
+			break // the time_limit issue is already recorded
+		}
+	}
+	return found, issues
 }

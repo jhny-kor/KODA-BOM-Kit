@@ -86,6 +86,7 @@ OpenAPI也可以使用YAML。YAML只能包含一个文档，拒绝重复键，�
 - ONNX文件提供IR版本、生成工具、模型版本和算子集。`ai.onnx`、`ai.onnx.ml` 以外的算子域需要原生自定义算子库，因此列为 `onnx:custom-operator-domain`。
 - PyTorch检查点（`pytorch_model*.bin`、`.pt`、`.pth`、`.ckpt`，zip或旧格式）是加载时会执行其导入函数的pickle。KODA不执行文件，只遍历pickle操作码，并将 `pickle:safety` 记录为 `allowlisted-imports-only`、`unknown-imports` 或 `dangerous-imports`，`os.system` 等危险导入列为 `pickle:dangerous-import`。无法遍历到末尾的文件记为 `pickle:inspection=incomplete`，绝不判定为仅允许列表，并保留失败前找到的导入；协议0/1 pickle和旧版 `torch.save` 文件的全部五个流也会检查。非仅允许列表的文件建议改用safetensors。Hugging Face模型文件夹中的pickle和ONNX文件（如 `pytorch_model.bin`、`training_args.bin`、`optimizer.pt`）关联到该模型，模型以 `artifact-pickle-safety` 记录其中最不安全的结果。若有文件无法检查，模型至少标记为 `unknown-imports`，并记录 `artifact-inspection-status=incomplete`。
 - 在运行中的主机上，以模型路径或仓库ID启动的vLLM、TGI、llama.cpp、SGLang、Triton或LMDeploy进程会使匹配的模型记录 `runtime-state=referenced-by-running-process` 和 `serving-process`，OBOM进程带有 `model-reference`。这基于启动参数；按请求选择模型的Ollama不做匹配。
+- `/` 主机采集也会读取Docker与rootful Podman命名卷（`/var/lib/docker/volumes/<name>/_data`, `/var/lib/containers/storage/volumes/<name>/_data`，遵循Docker的 `data-root` 设置）中的模型，这些卷在文件系统采集和容器采集中都会被跳过。从其他位置挂载的卷（bind、NFS）会被跳过，本地bind来源由主机采集读取。容器内的服务器使用容器内部路径，因此卷中的模型只按Hugging Face仓库ID与服务进程匹配。容器root filesystem和镜像中的模型不做匹配。卷搜索随容器采集一起运行，因此指定 `--no-containers` 或 `--no-context` 会关闭它。
 
 ### Linux 上的 Qwen 与 NVIDIA GPU
 

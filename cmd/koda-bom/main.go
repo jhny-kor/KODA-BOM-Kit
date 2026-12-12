@@ -761,6 +761,11 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			options.modelDiscoveries = &discoveries
 		}
 		report.Containers, report.Images, discoveryIssues = scanContainers(ctx, options)
+		if *separateBOMs {
+			volumes, volumeIssues := scanVolumeModels(ctx, maxFiles, excludes)
+			discoveries = append(discoveries, volumes...)
+			discoveryIssues = append(discoveryIssues, volumeIssues...)
+		}
 		report.Issues = append(report.Issues, discoveryIssues...)
 		for _, c := range append(report.Containers, report.Images...) {
 			if c.Status != "completed" {

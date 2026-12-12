@@ -248,3 +248,37 @@ func containersStorage(ctx context.Context, root string, issue func(string, stri
 	}
 	return images, containers
 }
+
+// Volumes returns the data directories of Docker and containers-storage
+// (Podman) named volumes under root, sorted. A _data that is a mount point
+// (bind, NFS, tmpfs volume in use) is skipped before any stat, so a dead
+// remote server cannot block the scan; the host scan covers local bind
+// sources. Rootless volumes live in home directories, which the host scan reads.
+func Volumes(root string) []string {
+	mounted := map[string]bool{}
+	for _, m := range parseMountinfo(string(read(filepath.Join(root, "proc/self/mountinfo"), 16<<20))) {
+		mounted[m.point] = true
+	}
+	base := root
+	if resolved, err := filepath.EvalSymlinks(root); err == nil {
+		base = resolved
+	}
+	var out []string
+	for _, dir := range []string{filepath.Join(dockerDataRoot(root), "volumes"), filepath.Join(root, "var/lib/containers/storage/volumes")} {
+		if resolved, err := filepath.EvalSymlinks(dir); err == nil {
+			dir = resolved // mountinfo records canonical mount points
+		}
+		entries, _ := os.ReadDir(dir)
+		for _, e := range entries {
+			data := filepath.Join(dir, e.Name(), "_data")
+			if !e.IsDir() || mounted["/"+strings.TrimPrefix(filepath.ToSlash(strings.TrimPrefix(data, base)), "/")] {
+				continue
+			}
+			if st, err := os.Lstat(data); err == nil && st.IsDir() {
+				out = append(out, data)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}

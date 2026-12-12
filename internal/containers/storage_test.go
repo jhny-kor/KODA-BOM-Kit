@@ -163,3 +163,24 @@ func TestStoredLayerBatchesPreserveFileBudgetAndOpaqueContents(t *testing.T) {
 		t.Fatalf("preflight cancellation not returned: %v", err)
 	}
 }
+
+func TestVolumesListsNamedVolumeData(t *testing.T) {
+	root, err := filepath.EvalSymlinks(t.TempDir()) // returned paths are canonical
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range []string{"var/lib/docker/volumes/hf/_data", "var/lib/docker/volumes/empty", "var/lib/docker/volumes/nfs/_data", "var/lib/containers/storage/volumes/ollama/_data", "outside"} {
+		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(t, root, "var/lib/docker/volumes/metadata.db", "")
+	put(t, root, "proc/self/mountinfo", "36 35 0:50 / /var/lib/docker/volumes/nfs/_data rw - nfs4 srv:/models rw\n")
+	if err := os.Symlink(filepath.Join(root, "outside"), filepath.Join(root, "var/lib/docker/volumes/empty/_data")); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{filepath.Join(root, "var/lib/containers/storage/volumes/ollama/_data"), filepath.Join(root, "var/lib/docker/volumes/hf/_data")}
+	if got := Volumes(root); !reflect.DeepEqual(got, want) {
+		t.Fatalf("volumes %v, want %v", got, want)
+	}
+}

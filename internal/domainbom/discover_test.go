@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"koda.local/security-sbom-linux/internal/localfs"
+	"koda.local/security-sbom-linux/internal/model"
 )
 
 func modelFixture(t *testing.T, root, name, body string) {
@@ -310,6 +311,20 @@ func TestHuggingFaceRepositoryIdentityFromEitherRoot(t *testing.T) {
 	for repo, want := range map[string]string{"gpt2": "", "Qwen/Qwen2.5-0.5B": "pkg:huggingface/Qwen/Qwen2.5-0.5B", "a/b/c": "", "../x": "", "/abs": ""} {
 		if got := huggingFacePURL(repo, ""); got != want {
 			t.Errorf("huggingFacePURL(%q) = %q, want %q", repo, got, want)
+		}
+	}
+}
+
+func TestMarkServingModelsSkipsContainerCopies(t *testing.T) {
+	scopes := map[string]string{"": "referenced-by-running-process", "var/lib/docker/volumes/hf/_data": "referenced-by-running-process", "containers/vllm": "not-observed", "images/vllm": "not-observed"}
+	var discoveries []ModelDiscovery
+	for scope := range scopes {
+		discoveries = append(discoveries, ModelDiscovery{Scope: scope, HostPath: strings.HasPrefix(scope, "var/"), Components: []map[string]any{{"type": "machine-learning-model", "properties": []property{prop("cache-repository", "Org/M"), prop("runtime-state", "not-observed")}}}})
+	}
+	MarkServingModels(discoveries, []model.ProcessLink{{PID: 7, Executable: "usr/bin/python3", ModelReferences: []string{"Org/M"}}})
+	for _, d := range discoveries {
+		if got := observationProperties(t, d.Components[0])["koda:domain:runtime-state"][0]; got != scopes[d.Scope] {
+			t.Fatalf("scope %q runtime-state %q", d.Scope, got)
 		}
 	}
 }
