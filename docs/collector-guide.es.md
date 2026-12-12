@@ -50,7 +50,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## Reconstruir el grafo operativo o fusionar un conjunto
 
-El OBOM relaciona sockets en escucha, procesos y paquetes instalados. La dirección local de escucha por sí sola no demuestra que el puerto sea accesible desde el exterior. Añade observaciones exportadas con `--kubernetes-evidence` o `--network-evidence`. Asigna a `set_dir` el directorio con `bom-set.json` generado al separar el conjunto. Conserva los archivos de relaciones y las sumas de verificación. Los conjuntos anteriores con `mlbom.cdx.json` también se pueden fusionar.
+El OBOM relaciona sockets en escucha, procesos y paquetes instalados. La dirección local de escucha por sí sola no demuestra que el puerto sea accesible desde el exterior. Añade observaciones exportadas con `--kubernetes-evidence` o `--network-evidence`. Asigna a `set_dir` el directorio con `bom-set.json` generado al separar el conjunto. Conserva los archivos de relaciones y las sumas de verificación. Los conjuntos anteriores con `mlbom.cdx.json` también se pueden fusionar. Un componente de proceso lleva el nombre de su ejecutable y conserva el PID en `koda:obom:pid`.
 
 ```sh
 ./koda-bom obom --collection ./previous-host-scan --output-dir ./replayed --cyclonedx-17
@@ -120,6 +120,12 @@ Asigna a `run_dir` la ruta que imprimió el recopilador. Los códigos de salida 
 ```sh
 (cd "$run_dir" && sha256sum -c SHA256SUMS)
 ```
+
+`--author 'Example Agency'` registra la organización que ejecutó el recopilador como autora del SBOM, en `metadata.authors` y como creador `Organization:` de SPDX, en todos los documentos de la ejecución. Lo aceptan un escaneo, `aix-import`, `asset-import`, `platform-inventory`, `obom`, `domain-bom` y `ai-bom`. Sin él no se escribe ningún autor y `metadata.tools` nombra solo koda-bom. `metadata.lifecycles` es `operations` para un host activo, sus contenedores y los registros de host importados, y `post-build` para un directorio, una imagen o un `domain-bom` independiente.
+
+Una organización registrada, como el proveedor de un RPM, pasa a ser el `supplier` del componente. Cada componente de software indica lo que el recopilador no pudo determinar en `koda:component:unknown` y lo que conoce pero omite en `koda:component:withheld`, como lista separada por comas de `producer`, `version`, `identifier`, `hash` y `license`. El mantenedor o autor registrado en un paquete se omite porque es un dato de contacto personal. Las bases de datos de paquetes no guardan ningún hash del paquete instalado, por lo que `hash` es desconocido para los paquetes del sistema operativo. El destino analizado depende de todos los componentes de los que ningún otro componente depende, y `compositions` nombra el destino al que se aplica su afirmación `incomplete`.
+
+El recopilador no firma su salida. Para una firma del autor, firma `SHA256SUMS` con la clave de tu organización, por ejemplo `gpg --detach-sign SHA256SUMS`, y entrega la firma junto con la recopilación.
 
 ## Compilar en otro equipo
 

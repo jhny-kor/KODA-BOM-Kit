@@ -140,13 +140,28 @@ Kimlik, revizyon, lisans, kaynak, temel modeller ve veri kümelerini `koda-model
 
 Modeller `machine-learning-model`, veri kümeleri `data` türündedir. Bağımlılıklar ve `modelCard.modelParameters.datasets` başvuruları korunur. Her temel model/veri kümesi `name` gerektirir, `version`, `sha256`, `source`, `license` kabul eder. Bu metaveri sağlayıcı beyanıdır. Ayrıca sağlanan ana çıktının hash'i doğrudan doğrulanır.
 
-G7 SBOM for AI model öğeleri için isteğe bağlı alanlar: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` model tanımlayıcısı, `supplier` üretici, `documentation` ise model kartı veya eğitim belgesi URL'sidir. `trainingApproach` şu değerleri kabul eder: `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Bunlar bileşene, `externalReferences` ve `modelCard` (`approach`, `considerations`) alanlarına yazılır. Veri kümeleri ayrıca `description`, `classification`, `sensitiveData` kabul eder (örneğin `PII` veya `copyright`); bunlar `data` girdisine yazılır. Hugging Face önbellek anlık görüntüsünde (`models--<owner>--<name>/snapshots/<revision>`) bulunan model `pkg:huggingface/<owner>/<name>@<revision>` alır; model kartında `<owner>/<name>` depo kimliğiyle adlandırılan temel model revizyonsuz aynı purl'ü alır. Her alan BOM'u oluşturma zamanını ve koda-bom sürümünü `metadata.timestamp`, `metadata.tools` alanlarına yazar; ana bilgisayar taraması tarama başlangıç zamanını kullanır.
+G7 SBOM for AI model öğeleri için isteğe bağlı alanlar: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` model tanımlayıcısı, `supplier` üretici, `documentation` ise model kartı veya eğitim belgesi URL'sidir. `trainingApproach` şu değerleri kabul eder: `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Bunlar bileşene, `externalReferences` ve `modelCard` (`approach`, `considerations`) alanlarına yazılır. Veri kümeleri ayrıca `description`, `classification`, `sensitiveData` kabul eder (örneğin `PII` veya `copyright`); bunlar `data` girdisine yazılır. Hugging Face önbellek anlık görüntüsünde (`models--<owner>--<name>/snapshots/<revision>`) bulunan model `pkg:huggingface/<owner>/<name>@<revision>` alır; model kartında `<owner>/<name>` depo kimliğiyle adlandırılan temel model revizyonsuz aynı purl'ü alır. Her alan BOM'u oluşturma zamanını ve koda-bom sürümünü `metadata.timestamp`, `metadata.tools` alanlarına yazar; ana bilgisayar taraması tarama başlangıç zamanını kullanır. Ayrıca 1.6 ve 1.7 dosyalarının paylaştığı bir `serialNumber`, yaşam döngüsü aşamasını, verilmişse `--author` değerini ve listelenen bileşenleri ile hizmetleri adlandıran `compositions` içerir.
+
+Tam olarak bir SPDX tanımlayıcısı olan `license`, `license.id` olarak, diğer her metin `license.name` olarak yazılır. Bildirdiğinizde kalan G7 öğelerini başka isteğe bağlı alanlar kaydeder: `inputs` ve `outputs` (`text` gibi biçimler) `modelCard.modelParameters` alanına, `metrics` (`type`, `value`, isteğe bağlı `slice`) `quantitativeAnalysis.performanceMetrics` alanına, `securityReferences` (`threat-model`, `risk-assessment` veya `security-contact` gibi `type` ve `url`) `externalReferences` alanına gider. `system` (`name`, isteğe bağlı `version`, `producer`, `description`) yapay zeka sistemini modele bağımlı bir `application` bileşeni olarak ekler. Veri kümeleri ayrıca `owner` ve bir `contents` URL'si kabul eder; bunlar `data.governance.owners` ve `data.contents.url` alanlarına yazılır. Her liste en fazla 64 girdi tutar.
+
+```json
+{
+  "inputs": ["text"],
+  "outputs": ["label"],
+  "metrics": [{"type": "accuracy", "value": "0.91", "slice": "validation"}],
+  "securityReferences": [{"type": "threat-model", "url": "https://models.example.invalid/example-model/threats"}],
+  "system": {"name": "ticket-triage", "version": "1.0", "producer": "Example Labs"},
+  "datasets": [{"name": "training-data", "owner": "Example Data Office", "contents": "https://data.example.invalid/training/files"}]
+}
+```
+
+G7 listesi gönüllüdür; toplayıcı yalnızca gözlemlediğini veya sizin bildirdiğinizi kaydeder. Performansı ölçmez, güvenlik kontrollerini değerlendirmez ve veri kümelerinin kökenini izlemez. Altyapı öğeleri aynı ana bilgisayarın SBOM, HBOM ve OBOM dosyalarındadır.
 
 ## MBOM
 
 ### Yazılım derleme kaynağı
 
-`--provenance`, SLSA provenance v1 içeren in-toto Statement v1 kabul eder. Gerçek ürünü `--provenance-artifact` ile verin. Tam olarak bir `subject` SHA-256 ile eşleşmelidir. Derleyici, derleme türü, girdiler, çalıştırma kimliği ve zamanlar `formulation.workflows` alanına yazılır. Ham iç/dış parametreler atlanır. [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
+`--provenance`, SLSA provenance v1 içeren in-toto Statement v1 kabul eder. Gerçek ürünü `--provenance-artifact` ile verin. Tam olarak bir `subject` SHA-256 ile eşleşmelidir. Derleyici, derleme türü, girdiler, çalıştırma kimliği ve zamanlar `formulation.workflows` alanına yazılır. Ham iç/dış parametreler atlanır. `mbom.cdx.json` yazan bir taramada `sbom.cdx.json`, MBOM'un `urn:cdx:<serial>/1` BOM-Link değerini taşıyan `formulation` türünde bir `externalReferences` girdisiyle ona işaret eder. [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
 
 Zorunlu alanlar `_type=https://in-toto.io/Statement/v1`, `predicateType=https://slsa.dev/provenance/v1`, `subject[].name`, `subject[].digest.sha256`, `predicate.buildDefinition.buildType`, `predicate.runDetails.builder.id` şeklindedir. `resolvedDependencies` ve `runDetails.metadata` içindeki `invocationId`, `startedOn`, `finishedOn` varsa kullanılır. DSSE zarflarını dışarıda doğrulayıp Statement JSON olarak çıkarın.
 

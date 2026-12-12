@@ -420,7 +420,8 @@ func validateCryptoRefs(raw json.RawMessage, known map[string]bool) error {
 		switch value := value.(type) {
 		case map[string]any:
 			for key, child := range value {
-				if strings.HasSuffix(key, "Ref") {
+				// 1.7 relatedCryptographicAssets items carry their target as "ref".
+				if strings.HasSuffix(key, "Ref") || key == "ref" {
 					ref, ok := child.(string)
 					if !ok || !known[ref] {
 						return fmt.Errorf("unresolved cryptographic profile reference")

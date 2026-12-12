@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -228,10 +229,18 @@ func TestModelDeclarationCarriesG7ModelAndDatasetElements(t *testing.T) {
 	decl["trainingApproach"] = "supervised"
 	decl["useCases"] = []string{"ticket triage"}
 	decl["limitations"] = []string{"English only"}
+	decl["license"] = "Example Proprietary License"
+	decl["inputs"] = []string{"text"}
+	decl["outputs"] = []string{"text", "label"}
+	decl["metrics"] = []map[string]string{{"type": "accuracy", "value": "0.91", "slice": "en-test"}, {"type": "f1", "value": "0.88"}}
+	decl["securityReferences"] = []map[string]string{{"type": "threat-model", "url": "https://models.example.invalid/threats"}, {"type": "security-contact", "url": "https://models.example.invalid/security"}}
+	decl["system"] = map[string]string{"name": "Support Assistant", "version": "3.1", "producer": "Example Labs", "description": "Customer support triage"}
 	dataset := decl["datasets"].([]any)[0].(map[string]any)
 	dataset["description"] = "Web crawl, deduplicated"
 	dataset["classification"] = "public"
 	dataset["sensitiveData"] = []string{"PII", "copyright"}
+	dataset["owner"] = "Example Data Office"
+	dataset["contents"] = "https://data.example.invalid/train/files"
 	encode := func(v any) string {
 		b, _ := json.Marshal(v)
 		return temporary(t, b)
@@ -241,24 +250,49 @@ func TestModelDeclarationCarriesG7ModelAndDatasetElements(t *testing.T) {
 		t.Fatal(err)
 	}
 	doc := decode(t, out["aibom.cdx.json"])
-	var model, data object
+	var model, data, base, system object
 	for _, c := range doc["components"].([]any) {
 		switch c := c.(object); c["name"] {
 		case "example-model":
 			model = c
 		case "training-fixture":
 			data = c
+		case "base-model":
+			base = c
+		case "Support Assistant":
+			system = c
 		}
 	}
 	card, _ := json.Marshal(model["modelCard"])
 	refs, _ := json.Marshal(model["externalReferences"])
 	if model["purl"] != "pkg:huggingface/example/example-model@0123456789abcdef0123456789abcdef01234567" || model["supplier"].(object)["name"] != "Example Labs" || model["description"] != decl["description"] ||
 		!strings.Contains(string(card), `"approach":{"type":"supervised"}`) || !strings.Contains(string(card), `"technicalLimitations":["English only"]`) ||
-		!strings.Contains(string(card), `"useCases":["ticket triage"]`) || !strings.Contains(string(refs), `"type":"documentation"`) {
+		!strings.Contains(string(card), `"useCases":["ticket triage"]`) || !strings.Contains(string(refs), `"type":"documentation"`) ||
+		!strings.Contains(string(card), `"inputs":[{"format":"text"}]`) || !strings.Contains(string(card), `"outputs":[{"format":"text"},{"format":"label"}]`) ||
+		!strings.Contains(string(card), `"quantitativeAnalysis":{"performanceMetrics":[{"slice":"en-test","type":"accuracy","value":"0.91"},{"type":"f1","value":"0.88"}]}`) ||
+		!strings.Contains(string(refs), `{"type":"threat-model","url":"https://models.example.invalid/threats"},{"type":"security-contact","url":"https://models.example.invalid/security"}`) {
 		t.Fatalf("model elements lost: %v", model)
 	}
-	if d, _ := json.Marshal(data["data"]); string(d) != `[{"classification":"public","description":"Web crawl, deduplicated","name":"training-fixture","sensitiveData":["PII","copyright"],"type":"dataset"}]` {
+	if d, _ := json.Marshal(data["data"]); string(d) != `[{"classification":"public","contents":{"url":"https://data.example.invalid/train/files"},"description":"Web crawl, deduplicated","governance":{"owners":[{"organization":{"name":"Example Data Office"}}]},"name":"training-fixture","sensitiveData":["PII","copyright"],"type":"dataset"}]` {
 		t.Fatalf("dataset elements lost: %s", d)
+	}
+	licenses := func(c object) string { b, _ := json.Marshal(c["licenses"]); return string(b) }
+	if licenses(model) != `[{"license":{"name":"Example Proprietary License"}}]` || licenses(base) != `[{"license":{"id":"Apache-2.0"}}]` || licenses(data) != `[{"license":{"id":"CC0-1.0"}}]` {
+		t.Fatalf("licence id/name decision: %s %s %s", licenses(model), licenses(base), licenses(data))
+	}
+	if system["type"] != "application" || system["version"] != "3.1" || system["supplier"].(object)["name"] != "Example Labs" || system["description"] != "Customer support triage" ||
+		!strings.Contains(fmt.Sprint(system["properties"]), "name:koda:domain:observation value:declared-system") {
+		t.Fatalf("declared system lost: %v", system)
+	}
+	edge := false
+	for _, dep := range doc["dependencies"].([]any) {
+		dep := dep.(object)
+		if dep["ref"] == system["bom-ref"] && fmt.Sprint(dep["dependsOn"]) == fmt.Sprint([]any{model["bom-ref"]}) {
+			edge = true
+		}
+	}
+	if !edge {
+		t.Fatalf("system dependency on model lost: %v", doc["dependencies"])
 	}
 	for _, mutate := range []func(map[string]any){
 		func(m map[string]any) { m["trainingApproach"] = "magic" },
@@ -270,12 +304,38 @@ func TestModelDeclarationCarriesG7ModelAndDatasetElements(t *testing.T) {
 		func(m map[string]any) { m["documentation"] = "https://models.example.invalid/card?token=x" },
 		func(m map[string]any) { m["limitations"] = []string{" padded"} },
 		func(m map[string]any) { m["baseModels"].([]any)[0].(map[string]any)["sensitiveData"] = []string{"PII"} },
+		func(m map[string]any) { m["baseModels"].([]any)[0].(map[string]any)["owner"] = "Example" },
+		func(m map[string]any) {
+			m["datasets"].([]any)[0].(map[string]any)["contents"] = "ftp://data.example.invalid/x"
+		},
+		func(m map[string]any) { m["datasets"].([]any)[0].(map[string]any)["owner"] = " padded" },
+		func(m map[string]any) {
+			m["securityReferences"] = []map[string]string{{"type": "website", "url": "https://models.example.invalid/x"}}
+		},
+		func(m map[string]any) {
+			m["securityReferences"] = []map[string]string{{"type": "advisories", "url": "https://user:pw@models.example.invalid/x"}}
+		},
+		func(m map[string]any) { m["metrics"] = []map[string]string{{"value": "0.9"}} },
+		func(m map[string]any) { m["metrics"] = []map[string]string{{"type": "accuracy"}} },
+		func(m map[string]any) { m["metrics"] = []map[string]any{{"type": "accuracy", "value": 0.9}} },
+		func(m map[string]any) { m["inputs"] = []string{""} },
+		func(m map[string]any) { m["outputs"] = strings.Fields(strings.Repeat("text ", 65)) },
+		func(m map[string]any) { m["system"] = map[string]string{"version": "1"} },
+		func(m map[string]any) { m["system"] = map[string]string{"name": "x", "url": "https://x.invalid"} },
 	} {
 		var bad map[string]any
 		_ = json.Unmarshal(raw, &bad)
 		mutate(bad)
 		if _, err := Generate(context.Background(), Options{Models: []ModelInput{{encode(bad), fixture("model.safetensors")}}}); err == nil {
 			t.Fatalf("invalid declaration accepted: %v", bad)
+		}
+	}
+}
+
+func TestLicenseUsesSPDXIDOnlyForExactCycloneDX16Match(t *testing.T) {
+	for in, want := range map[string]string{"Apache-2.0": `{"license":{"id":"Apache-2.0"}}`, "Example Proprietary License": `{"license":{"name":"Example Proprietary License"}}`, "apache-2.0": `{"license":{"name":"apache-2.0"}}`} {
+		if got, _ := json.Marshal(license(in)); string(got) != want {
+			t.Fatalf("%s: %s", in, got)
 		}
 	}
 }

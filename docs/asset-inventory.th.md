@@ -43,7 +43,7 @@
 
 | ด้าน | การเก็บและการตีความ |
 |---|---|
-| ฮาร์ดแวร์ | CPU/microcode, mitigations, บอร์ด, BIOS/UEFI, ESRT, PCI/ไดรเวอร์, NVMe/SCSI, USB และ TPM อ่าน RAID/HBA `mpt3sas`, `qla2xxx`, `lpfc`, `hpsa`, `smartpqi`, RDMA `fw_ver`, NVIDIA Video BIOS และ amdgpu `vbios_version` เมื่อระบบเปิดเผย เฟิร์มแวร์ NIC ใช้ ioctl อ่านอย่างเดียวเทียบเท่า `ethtool -i` ส่วน megaraid_sas ต้องใช้หลักฐานส่งออก เมื่อรันด้วย root ตาราง SMBIOS ดิบให้ผู้ผลิต หมายเลขชิ้นส่วน ความจุ และความเร็วของโมดูลหน่วยความจำ รุ่นและกำลังไฟของแหล่งจ่ายไฟ และสล็อตพร้อมที่อยู่ PCI หมายเลขซีเรียลบันทึกเป็น SHA-256 เท่านั้น |
+| ฮาร์ดแวร์ | CPU/microcode, mitigations, บอร์ด, BIOS/UEFI, ESRT, PCI/ไดรเวอร์, NVMe/SCSI, USB และ TPM อ่าน RAID/HBA `mpt3sas`, `qla2xxx`, `lpfc`, `hpsa`, `smartpqi`, RDMA `fw_ver`, NVIDIA Video BIOS และ amdgpu `vbios_version` เมื่อระบบเปิดเผย เฟิร์มแวร์ NIC ใช้ ioctl อ่านอย่างเดียวเทียบเท่า `ethtool -i` ส่วน megaraid_sas ต้องใช้หลักฐานส่งออก เมื่อรันด้วย root ตาราง SMBIOS ดิบให้ผู้ผลิต หมายเลขชิ้นส่วน ความจุ และความเร็วของโมดูลหน่วยความจำ รุ่นและกำลังไฟของแหล่งจ่ายไฟ และสล็อตพร้อมที่อยู่ PCI หมายเลขซีเรียลบันทึกเป็น SHA-256 เท่านั้น ชื่อผู้ผลิตและอุปกรณ์ PCI มาจากฐานข้อมูล `pci.ids` ของ root ที่สแกนหากติดตั้งไว้ และทำเครื่องหมาย `nameSource=pci.ids` หากไม่มีจะบันทึกเฉพาะ ID ตัวเลข |
 | BMC | IPMI `Get Device ID` แบบอ่านอย่างเดียวผ่าน `/dev/ipmi0` ต้องใช้ root และ `ipmi_si`/`ipmi_devintf` บันทึก firmware revision ผู้ผลิต IANA, product ID และ auxiliary revision อธิบายกรณีอุปกรณ์ไม่ปรากฏ หากต้องเทียบป้ายบิลด์ของผู้ผลิตให้ใช้ Redfish export |
 | ตัวตน CPU | x86 `cpuidSignature` และ `familyModelStepping` โทโพโลยี socket/core ชื่อผู้ผลิต/core ของ ARM และ revision เช่น `r3p1` ARM core ที่ไม่รู้จักจะเก็บตัวระบุดิบไว้ USB `bcdDevice` ยังคงเป็นตัวระบุรุ่นอุปกรณ์ |
 | ทรัพย์สินภายนอก | ออบเจ็กต์ Redfish ที่ขยายแล้ว fwupd JSON, devlink JSON และสคีมาร่วมด้านล่าง เฟิร์มแวร์ที่รันกับที่จัดเก็บเป็นข้อมูลสังเกตแยก ฟิลด์ที่มีขึ้นกับผู้ผลิต/รุ่น |
@@ -92,7 +92,7 @@
 
 ## ทรัพย์สินการเข้ารหัสและเซสชัน TLS
 
-ใบรับรอง X.509 กุญแจสาธารณะ และอัลกอริทึมเป็นส่วนประกอบ `cryptographic-asset` ความสัมพันธ์ issuer ที่เป็นไปได้จะตรวจลายเซ็น ข้อกำหนด Nginx/Apache/sshd ใน allowlist บันทึกเป็นหลักฐานการตั้งค่า เก็บ public chain ของ JKS v1/v2 และ SHA-256 ของ alias ข้ามกุญแจเข้ารหัส และความสมบูรณ์ของ store แบบไม่ใช้รหัสผ่านเป็น `not-verified`
+ใบรับรอง X.509 กุญแจสาธารณะ และอัลกอริทึมเป็นส่วนประกอบ `cryptographic-asset` ความสัมพันธ์ issuer ที่เป็นไปได้จะตรวจลายเซ็น ข้อกำหนด Nginx/Apache/sshd ใน allowlist บันทึกเป็นหลักฐานการตั้งค่า TLS แต่ละเวอร์ชันที่ข้อกำหนดเปิดใช้เป็นสินทรัพย์โปรโตคอลของตัวเองพร้อม `protocolProperties.version` และชุดการเข้ารหัสที่ข้อกำหนดระบุจะแสดงใน `cipherSuites` บรรทัดที่มี `all` ยังคงเป็นสินทรัพย์เดียวที่ไม่มีเวอร์ชัน ไฟล์ CycloneDX 1.7 เขียนฟิลด์ที่ 1.7 เลิกใช้ลงในฟิลด์ที่มาแทน ได้แก่ `relatedCryptographicAssets` แทน `signatureAlgorithmRef`, `subjectPublicKeyRef`, `algorithmRef` และ `cryptoRefArray` ส่วน `certificateFileExtension` แทน `certificateExtension` และ `ellipticCurve` แทน `curve` ไฟล์ 1.6 ยังใช้ฟิลด์ของ 1.6 เก็บ public chain ของ JKS v1/v2 และ SHA-256 ของ alias ข้ามกุญแจเข้ารหัส และความสมบูรณ์ของ store แบบไม่ใช้รหัสผ่านเป็น `not-verified`
 
 นำเข้าเมทาดาทาสาธารณะ PKCS#12/HSM/KMS ด้วย `--asset-evidence` รายการ `related-crypto-material` อาจมีชนิด/ขนาด/สถานะกุญแจและ `algorithmRef` รวมทั้ง `properties.storageType` กับ `keyAlias` ผู้ใช้กุญแจมี `dependsOn` ชี้ไปเมทาดาทากุญแจในไฟล์เดียวกัน
 
@@ -184,7 +184,7 @@
   --output ./nis-sbom.csv
 ```
 
-`--organization` และ `--sequence` (ค่าเริ่มต้น 1) ประกอบเป็น SBOM ID `EXAMPLE-YYYYMMDD-000001` ส่วน `--product`, `--product-version` และ `--author` ใช้แทนชื่อเป้าหมายที่สแกนและชื่อตัวเก็บข้อมูล ผู้จัดหาใช้ค่าที่บันทึกใน SBOM หากไม่มีจะใช้เนมสเปซของ PURL แฮชแสดงเฉพาะ SHA-256 ขึ้นไป `SBOM Type` ใช้ระยะวงจรชีวิตที่บันทึกใน SBOM หากไม่มีจะเป็น `Deployed` `SPDX Doc. ID` ใช้ `documentNamespace` ของ `sbom.spdx.json` ที่อยู่ข้าง `sbom.cdx.json` หรือของ SPDX JSON ที่ระบุด้วย `--spdx` และเว้นว่างเมื่อไม่มีเอกสาร SPDX ส่วน `Component Alias` เว้นว่าง ตัวเก็บข้อมูลไม่เทียบช่องโหว่ ดังนั้น `Vul. DB` และ `Vul. Info` จึงเว้นว่างเช่นกัน ค่าที่โปรแกรมตารางคำนวณอาจรันเป็นสูตรจะมี `'` นำหน้า
+`--organization` และ `--sequence` (ค่าเริ่มต้น 1) ประกอบเป็น SBOM ID `EXAMPLE-YYYYMMDD-000001` ส่วน `--product`, `--product-version` และ `--author` ใช้แทนชื่อเป้าหมายที่สแกนและชื่อตัวเก็บข้อมูล ผู้เขียนที่บันทึกไว้ตอนเก็บข้อมูลด้วย `--author` จะถูกใช้เมื่อไม่ได้ระบุที่นี่ ผู้จัดหาใช้ค่าที่บันทึกใน SBOM หากไม่มีจะใช้เนมสเปซของ PURL แฮชแสดงเฉพาะ SHA-256 ขึ้นไป `SBOM Type` ใช้ระยะวงจรชีวิตที่บันทึกใน SBOM คือ `Deployed` สำหรับโฮสต์ที่ทำงานอยู่ และ `Analyzed` สำหรับไดเรกทอรีหรืออิมเมจ หากไม่มีจะเป็น `Deployed` `SPDX Doc. ID` ใช้ `documentNamespace` ของ `sbom.spdx.json` ที่อยู่ข้าง `sbom.cdx.json` หรือของ SPDX JSON ที่ระบุด้วย `--spdx` และเว้นว่างเมื่อไม่มีเอกสาร SPDX ส่วน `Component Alias` เว้นว่าง ตัวเก็บข้อมูลไม่เทียบช่องโหว่ ดังนั้น `Vul. DB` และ `Vul. Info` จึงเว้นว่างเช่นกัน ค่าที่โปรแกรมตารางคำนวณอาจรันเป็นสูตรจะมี `'` นำหน้า
 
 ## การสังเกตการเข้าถึง TCP
 

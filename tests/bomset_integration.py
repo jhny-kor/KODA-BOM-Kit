@@ -75,6 +75,7 @@ def verify_references(document):
             values = crypto.get(field, {})
             targets = [values[key] for key in ("signatureAlgorithmRef", "subjectPublicKeyRef", "algorithmRef") if key in values]
             targets.extend(values.get("cryptoRefArray", []))
+            targets.extend(item.get("ref") for item in values.get("relatedCryptographicAssets", []))
             require(all(ref in known and known[ref]["type"] == "cryptographic-asset" for ref in targets),
                     "unresolved cryptographic reference")
     return known

@@ -114,6 +114,11 @@ func TestJavaDeploymentSBOMs(t *testing.T) {
 			Ref       string
 			DependsOn []string
 		}
+		Metadata struct {
+			Component struct {
+				Ref string `json:"bom-ref"`
+			}
+		}
 	}
 	readJavaTestSBOM(t, out, "sbom.cdx.json", &cdx)
 	cdxRefs := make(map[string]string)
@@ -127,6 +132,9 @@ func TestJavaDeploymentSBOMs(t *testing.T) {
 	}
 	cdxEdges := make(map[[2]string]bool)
 	for _, dependency := range cdx.Dependencies {
+		if dependency.Ref == cdx.Metadata.Component.Ref {
+			continue // the scanned target lists its top-level components
+		}
 		for _, target := range dependency.DependsOn {
 			from, fromFound := cdxRefs[dependency.Ref]
 			to, toFound := cdxRefs[target]

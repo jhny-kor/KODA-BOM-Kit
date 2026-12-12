@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	packageurl "github.com/anchore/packageurl-go"
+	"koda.local/security-sbom-linux/internal/collect"
 )
 
 type modelDeclaration struct {
@@ -37,6 +38,23 @@ type modelDeclaration struct {
 	TrainingApproach string   `json:"trainingApproach,omitempty"`
 	UseCases         []string `json:"useCases,omitempty"`
 	Limitations      []string `json:"limitations,omitempty"`
+	Inputs           []string `json:"inputs,omitempty"`
+	Outputs          []string `json:"outputs,omitempty"`
+	Metrics          []struct {
+		Type  string `json:"type"`
+		Value string `json:"value"`
+		Slice string `json:"slice,omitempty"`
+	} `json:"metrics,omitempty"`
+	SecurityReferences []struct {
+		Type string `json:"type"`
+		URL  string `json:"url"`
+	} `json:"securityReferences,omitempty"`
+	System *struct {
+		Name        string `json:"name"`
+		Version     string `json:"version,omitempty"`
+		Producer    string `json:"producer,omitempty"`
+		Description string `json:"description,omitempty"`
+	} `json:"system,omitempty"`
 }
 type modelDependency struct {
 	Name    string `json:"name"`
@@ -48,10 +66,23 @@ type modelDependency struct {
 	Description    string   `json:"description,omitempty"`
 	Classification string   `json:"classification,omitempty"`
 	SensitiveData  []string `json:"sensitiveData,omitempty"`
+	Owner          string   `json:"owner,omitempty"`
+	Contents       string   `json:"contents,omitempty"`
 }
 
 // CycloneDX modelParameters.approach.type values.
 var trainingApproaches = map[string]bool{"supervised": true, "unsupervised": true, "reinforcement-learning": true, "semi-supervised": true, "self-supervised": true}
+
+// CycloneDX 1.6 externalReference types accepted for securityReferences.
+var securityReferenceTypes = map[string]bool{"security-contact": true, "advisories": true, "vulnerability-assertion": true, "exploitability-statement": true, "threat-model": true, "adversary-model": true, "risk-assessment": true, "pentest-report": true, "static-analysis-report": true, "dynamic-analysis-report": true, "runtime-analysis-report": true, "component-analysis-report": true, "maturity-report": true, "certification-report": true, "codified-infrastructure": true, "quality-metrics": true, "attestation": true, "model-card": true, "evidence": true, "formulation": true}
+
+// license uses the SPDX id when it is in the CycloneDX 1.6 list, so 1.6 and 1.7 documents match.
+func license(s string) object {
+	if collect.CycloneDX16LicenseID(s) {
+		return object{"license": object{"id": s}}
+	}
+	return object{"license": object{"name": s}}
+}
 
 func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	var decl modelDeclaration
@@ -96,6 +127,27 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	if decl.TrainingApproach != "" && !trainingApproaches[decl.TrainingApproach] {
 		return fmt.Errorf("trainingApproach must be supervised, unsupervised, reinforcement-learning, semi-supervised or self-supervised")
 	}
+	if len(decl.Inputs) > 64 || len(decl.Outputs) > 64 || len(decl.Metrics) > 64 || len(decl.SecurityReferences) > 64 {
+		return fmt.Errorf("model inputs, outputs, metrics and securityReferences allow at most 64 entries each")
+	}
+	for _, s := range append(append([]string{}, decl.Inputs...), decl.Outputs...) {
+		if !textOK(s, true) {
+			return fmt.Errorf("invalid model input or output format")
+		}
+	}
+	for _, m := range decl.Metrics {
+		if !textOK(m.Type, true) || !textOK(m.Value, true) || !textOK(m.Slice, false) {
+			return fmt.Errorf("model metrics require type and value")
+		}
+	}
+	for _, s := range decl.SecurityReferences {
+		if !securityReferenceTypes[s.Type] || !safeURI(s.URL) {
+			return fmt.Errorf("securityReferences require a CycloneDX security reference type and an absolute URL without credentials or query")
+		}
+	}
+	if decl.System != nil && (!textOK(decl.System.Name, true) || !textOK(decl.System.Version, false) || !textOK(decl.System.Producer, false) || !textOK(decl.System.Description, false)) {
+		return fmt.Errorf("model system requires a name")
+	}
 	f, sum, stat, err := openArtifact(ctx, input.Artifact, decl.SHA256)
 	if err != nil {
 		return err
@@ -135,7 +187,7 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 		model["version"] = decl.Version
 	}
 	if decl.License != "" {
-		model["licenses"] = []object{{"license": object{"name": decl.License}}}
+		model["licenses"] = []object{license(decl.License)}
 	}
 	var references []object
 	if decl.Source != "" {
@@ -143,6 +195,9 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	}
 	if decl.Documentation != "" {
 		references = append(references, object{"type": "documentation", "url": decl.Documentation})
+	}
+	for _, s := range decl.SecurityReferences {
+		references = append(references, object{"type": s.Type, "url": s.URL})
 	}
 	if len(references) > 0 {
 		model["externalReferences"] = references
@@ -166,6 +221,15 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	if decl.Architecture != "" {
 		parameters["modelArchitecture"] = decl.Architecture
 	}
+	for key, formats := range map[string][]string{"inputs": decl.Inputs, "outputs": decl.Outputs} {
+		if len(formats) > 0 {
+			list := []object{}
+			for _, f := range formats {
+				list = append(list, object{"format": f})
+			}
+			parameters[key] = list
+		}
+	}
 	targets := []string{}
 	dataRefs := []object{}
 	for _, group := range []struct {
@@ -176,13 +240,16 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 			if !textOK(item.Name, true) || !textOK(item.Version, false) || !textOK(item.License, false) || (item.SHA256 != "" && !digestOK(item.SHA256)) || (item.Source != "" && !safeURI(item.Source)) {
 				return fmt.Errorf("invalid declared model dependency")
 			}
-			if group.kind != "data" && (item.Description != "" || item.Classification != "" || len(item.SensitiveData) > 0) {
-				return fmt.Errorf("description, classification and sensitiveData apply to datasets only")
+			if group.kind != "data" && (item.Description != "" || item.Classification != "" || len(item.SensitiveData) > 0 || item.Owner != "" || item.Contents != "") {
+				return fmt.Errorf("description, classification, sensitiveData, owner and contents apply to datasets only")
+			}
+			if item.Contents != "" && !safeURI(item.Contents) {
+				return fmt.Errorf("dataset contents must be an absolute URL without credentials or query")
 			}
 			if len(item.SensitiveData) > 100 {
 				return fmt.Errorf("dataset sensitive data limit exceeded")
 			}
-			for _, text := range append([]string{item.Description, item.Classification}, item.SensitiveData...) {
+			for _, text := range append([]string{item.Description, item.Classification, item.Owner}, item.SensitiveData...) {
 				if !textOK(text, false) {
 					return fmt.Errorf("invalid declared dataset metadata")
 				}
@@ -199,7 +266,7 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 				component["externalReferences"] = []object{{"type": "distribution", "url": item.Source}}
 			}
 			if item.License != "" {
-				component["licenses"] = []object{{"license": object{"name": item.License}}}
+				component["licenses"] = []object{license(item.License)}
 			}
 			if group.kind == "data" {
 				data := object{"type": "dataset", "name": item.Name}
@@ -211,6 +278,12 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 				}
 				if len(item.SensitiveData) > 0 {
 					data["sensitiveData"] = item.SensitiveData
+				}
+				if item.Owner != "" {
+					data["governance"] = object{"owners": []object{{"organization": object{"name": item.Owner}}}}
+				}
+				if item.Contents != "" {
+					data["contents"] = object{"url": item.Contents}
 				}
 				component["data"] = []object{data}
 				dataRefs = append(dataRefs, object{"ref": id})
@@ -235,10 +308,36 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	if len(considerations) > 0 {
 		card["considerations"] = considerations
 	}
+	if len(decl.Metrics) > 0 {
+		metrics := []object{}
+		for _, m := range decl.Metrics {
+			metric := object{"type": m.Type, "value": m.Value}
+			if m.Slice != "" {
+				metric["slice"] = m.Slice
+			}
+			metrics = append(metrics, metric)
+		}
+		card["quantitativeAnalysis"] = object{"performanceMetrics": metrics}
+	}
 	card["properties"] = []property{prop("coverage", "supplied model metadata; training and evaluation claims remain declarations")}
 	model["modelCard"] = card
 	d.add(&d.components, model)
 	d.edge(r, targets)
+	if decl.System != nil {
+		id := ref("model-system", r)
+		system := object{"type": "application", "bom-ref": id, "name": decl.System.Name, "properties": []property{prop("observation", "declared-system"), prop("source-sha256", source)}}
+		if decl.System.Version != "" {
+			system["version"] = decl.System.Version
+		}
+		if decl.System.Producer != "" {
+			system["supplier"] = object{"name": decl.System.Producer}
+		}
+		if decl.System.Description != "" {
+			system["description"] = decl.System.Description
+		}
+		d.add(&d.components, system)
+		d.edge(id, []string{r})
+	}
 	return nil
 }
 

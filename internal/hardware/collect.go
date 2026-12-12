@@ -48,6 +48,7 @@ func Collect(ctx context.Context, root string) ([]model.Asset, []model.Issue) {
 		c.bmc()
 	}
 	c.devices("sys/bus/pci/devices", "PCI device", map[string]string{"vendor": "vendorId", "device": "deviceId", "subsystem_vendor": "subsystemVendorId", "subsystem_device": "subsystemDeviceId", "revision": "revision", "class": "class"})
+	c.pciNames()
 	c.devices("sys/class/nvme", "NVMe controller", map[string]string{"model": "model", "firmware_rev": "firmwareVersion"})
 	c.devices("sys/class/scsi_device", "SCSI storage device", map[string]string{"device/vendor": "vendor", "device/model": "model", "device/rev": "firmwareVersion", "device/type": "deviceType"})
 	// RAID/HBA controllers. Each driver exposes its own attribute names (checked

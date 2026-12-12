@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"net"
+	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -107,7 +108,11 @@ func (g *graph) processes(scope string, processes []model.ProcessLink) {
 		for _, m := range p.ModelReferences {
 			props = append(props, prop("model-reference", m))
 		}
-		g.components[ref] = component{Type: "application", Ref: ref, Name: "process " + strconv.Itoa(p.PID), Properties: props}
+		name := "process " + strconv.Itoa(p.PID)
+		if p.Executable != "" {
+			name = path.Base(p.Executable) // the PID stays in koda:obom:pid
+		}
+		g.components[ref] = component{Type: "application", Ref: ref, Name: name, Properties: props}
 		g.edge(scope, ref)
 		owner := ""
 		if p.FilesystemComparable {
@@ -239,7 +244,7 @@ func (g *graph) units(scope string, units []model.Service) {
 		}
 	}
 }
-func (g *graph) document(version, timestamp, host string, properties []property) map[string]any {
+func (g *graph) document(version, timestamp, toolVersion, host string, properties []property) map[string]any {
 	components := make([]component, 0, len(g.components))
 	for ref, c := range g.components {
 		if ref != host {
@@ -266,7 +271,17 @@ func (g *graph) document(version, timestamp, host string, properties []property)
 	if timestamp != "" {
 		metadata["timestamp"] = timestamp
 	}
-	return map[string]any{"bomFormat": "CycloneDX", "specVersion": version, "version": 1, "metadata": metadata, "components": components, "services": services, "dependencies": dependencies, "compositions": []map[string]string{{"aggregate": "incomplete"}}}
+	tool := map[string]string{"type": "application", "name": "koda-bom"}
+	if toolVersion != "" {
+		tool["version"] = toolVersion
+	}
+	metadata["tools"] = map[string]any{"components": []map[string]string{tool}}
+	if model.SBOMAuthor != "" {
+		metadata["authors"] = []map[string]string{{"name": model.SBOMAuthor}}
+	}
+	return map[string]any{"bomFormat": "CycloneDX", "specVersion": version, "version": 1,
+		"metadata": metadata, "components": components, "services": services, "dependencies": dependencies,
+		"compositions": []map[string]any{{"aggregate": "incomplete", "assemblies": []string{host}}}}
 }
 func parseSocketLabel(label string) (model.Socket, error) {
 	protocol, rest, ok := strings.Cut(label, "/")

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path"
 	"slices"
@@ -174,18 +175,43 @@ func (c *collection) configFile(filename, consumer string, r io.Reader, resolveC
 		if len(refs) > 0 {
 			proto["cryptoRefArray"] = refs
 		}
-		raw, _ := json.Marshal(map[string]any{"assetType": "protocol", "protocolProperties": proto})
-		if weak := legacyProtocol(directive, fields[1:]); weak != "" {
-			properties["weakness"] = weak
+		if suites := cipherSuites(directive, fields[1:]); len(suites) > 0 {
+			proto["cipherSuites"] = suites
 		}
+		weak := legacyProtocol(directive, fields[1:])
 		name := fmt.Sprintf("%s %s declaration", consumer, strings.ToUpper(protocol))
 		if consumer == "crypto-policies" {
 			name = "system crypto policy declaration"
 		}
-		c.assets = append(c.assets, model.Asset{ID: assetID("configuration", filename, strconv.Itoa(line), directive), Kind: "cryptographic-asset", Name: name, Source: filename, ObservedAt: c.now.Format(time.RFC3339), Crypto: raw, Properties: properties, DependsOn: refs})
-		if len(c.assets) >= maxCerts {
-			c.issues = append(c.issues, model.Issue{Collector: "crypto-configuration", Status: "incomplete", Message: "cryptographic asset limit reached"})
-			return
+		// One asset per explicitly enabled version; otherwise one for the line.
+		// The weakness stays on legacy versions unless only "all" enabled them.
+		versions := declaredVersions(directive, fields[1:])
+		flagged := slices.ContainsFunc(versions, func(v [2]string) bool { return legacyVersion(v[0]) })
+		if len(versions) == 0 {
+			versions = [][2]string{{"", ""}}
+		}
+		for _, version := range versions {
+			assetProperties, id, assetName := properties, assetID("configuration", filename, strconv.Itoa(line), directive), name
+			if version[1] != "" {
+				assetProperties = maps.Clone(properties)
+				proto = maps.Clone(proto)
+				proto["version"] = version[1]
+				id = assetID("configuration", filename, strconv.Itoa(line), directive, version[1])
+				family := "TLS"
+				if strings.HasPrefix(version[0], "SSL") {
+					family = "SSL"
+				}
+				assetName = fmt.Sprintf("%s %s %s declaration", consumer, family, version[1])
+			}
+			if weak != "" && (!flagged || legacyVersion(version[0])) {
+				assetProperties["weakness"] = weak
+			}
+			raw, _ := json.Marshal(map[string]any{"assetType": "protocol", "protocolProperties": proto})
+			c.assets = append(c.assets, model.Asset{ID: id, Kind: "cryptographic-asset", Name: assetName, Source: filename, ObservedAt: c.now.Format(time.RFC3339), Crypto: raw, Properties: assetProperties, DependsOn: refs})
+			if len(c.assets) >= maxCerts {
+				c.issues = append(c.issues, model.Issue{Collector: "crypto-configuration", Status: "incomplete", Message: "cryptographic asset limit reached"})
+				return
+			}
 		}
 	}
 	if scanner.Err() != nil {
@@ -309,8 +335,40 @@ func safeCryptoValue(directive string, fields []string) bool {
 	return true
 }
 
+// cipherSuites lists the selectors of a TLS cipher directive that name one
+// suite. Keywords, exclusions, combined selectors and @-options are not suites.
+func cipherSuites(directive string, fields []string) []map[string]string {
+	if directive != "ssl_ciphers" && directive != "sslciphersuite" && directive != "cipherstring" && directive != "ciphersuites" {
+		return nil
+	}
+	if len(fields) == 2 && slices.Contains([]string{"TLSv1.3", "SSL"}, fields[0]) {
+		fields = fields[1:]
+	}
+	var suites []map[string]string
+	seen := map[string]bool{}
+	for _, selector := range strings.Split(strings.Join(fields, " "), ":") {
+		if seen[selector] || strings.HasPrefix(selector, "-") || strings.ContainsAny(selector, "!+@=") || slices.Contains(tlsCipherKeywords, selector) || !knownTLSCipher(selector) {
+			continue
+		}
+		tokens := strings.Split(strings.ReplaceAll(strings.TrimPrefix(selector, "TLS_"), "_", "-"), "-")
+		bulk := slices.ContainsFunc(tokens, func(t string) bool {
+			return slices.Contains([]string{"AES", "AES128", "AES256", "CHACHA20", "DES", "3DES", "EDE3", "RC4", "NULL", "CAMELLIA128", "CAMELLIA256", "ARIA128", "ARIA256"}, t)
+		})
+		integrity := slices.ContainsFunc(tokens, func(t string) bool {
+			return slices.Contains([]string{"SHA", "SHA1", "SHA256", "SHA384", "SHA512", "MD5", "POLY1305", "GCM", "CCM", "CCM8"}, t)
+		})
+		if bulk && integrity {
+			seen[selector] = true
+			suites = append(suites, map[string]string{"name": selector})
+		}
+	}
+	return suites
+}
+
+var tlsCipherKeywords = []string{"ALL", "DEFAULT", "COMPLEMENTOFDEFAULT", "kEECDH", "kEDH", "EECDH", "EDH", "kPSK", "kDHEPSK", "kECDHEPSK", "kRSAPSK", "aDSS", "DSS", "aPSK", "aECDH", "aDH", "kDH", "kECDH", "RC2", "IDEA", "SEED", "CAMELLIA", "ARIA", "AESCCM8", "CHACHA20-POLY1305", "SUITEB128", "SUITEB192", "COMPLEMENTOFALL", "HIGH", "MEDIUM", "LOW", "aNULL", "eNULL", "kRSA", "aRSA", "RSA", "kECDHE", "kDHE", "ECDHE", "DHE", "ECDH", "DH", "ECDSA", "aECDSA", "PSK", "SRP", "AES", "AES128", "AES256", "AESGCM", "AESCCM", "CHACHA20", "SHA", "SHA1", "SHA256", "SHA384", "MD5", "3DES", "DES", "RC4", "TLSv1", "TLSv1.0", "TLSv1.1", "TLSv1.2", "SSLv3", "SSLv2"}
+
 func knownTLSCipher(name string) bool {
-	if slices.Contains([]string{"ALL", "DEFAULT", "COMPLEMENTOFDEFAULT", "kEECDH", "kEDH", "EECDH", "EDH", "kPSK", "kDHEPSK", "kECDHEPSK", "kRSAPSK", "aDSS", "DSS", "aPSK", "aECDH", "aDH", "kDH", "kECDH", "RC2", "IDEA", "SEED", "CAMELLIA", "ARIA", "AESCCM8", "CHACHA20-POLY1305", "SUITEB128", "SUITEB192", "COMPLEMENTOFALL", "HIGH", "MEDIUM", "LOW", "aNULL", "eNULL", "kRSA", "aRSA", "RSA", "kECDHE", "kDHE", "ECDHE", "DHE", "ECDH", "DH", "ECDSA", "aECDSA", "PSK", "SRP", "AES", "AES128", "AES256", "AESGCM", "AESCCM", "CHACHA20", "SHA", "SHA1", "SHA256", "SHA384", "MD5", "3DES", "DES", "RC4", "TLSv1", "TLSv1.0", "TLSv1.1", "TLSv1.2", "SSLv3", "SSLv2"}, name) {
+	if slices.Contains(tlsCipherKeywords, name) {
 		return true
 	}
 	if strings.HasPrefix(name, "TLS_") {
@@ -366,26 +424,9 @@ func legacyProtocol(directive string, fields []string) string {
 			return "legacy-tls-allowed"
 		}
 	case "ssl_protocols", "sslprotocol":
-		// Apache applies +/- modifiers in order; "all" enables every protocol.
-		legacy := []string{"SSLv2", "SSLv3", "TLSv1", "TLSv1.1"}
-		enabled := map[string]bool{}
-		for _, f := range fields {
-			name := strings.TrimLeft(f, "+-")
-			if name == "TLSv1.0" {
-				name = "TLSv1"
-			}
-			targets := []string{name}
-			if name == "all" {
-				targets = []string{"SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"}
-			}
-			for _, t := range targets {
-				enabled[t] = !strings.HasPrefix(f, "-")
-			}
-		}
-		for _, l := range legacy {
-			if enabled[l] {
-				return "legacy-tls-allowed"
-			}
+		enabled := enabledProtocols(fields)
+		if slices.ContainsFunc([]string{"SSLv2", "SSLv3", "TLSv1", "TLSv1.1"}, func(l string) bool { return enabled[l] }) {
+			return "legacy-tls-allowed"
 		}
 	case "policy":
 		if strings.HasPrefix(strings.ToUpper(fields[0]), "LEGACY") {
@@ -393,4 +434,59 @@ func legacyProtocol(directive string, fields []string) string {
 		}
 	}
 	return ""
+}
+
+// enabledProtocols applies Apache's in-order +/- modifiers; "all" enables every protocol.
+func enabledProtocols(fields []string) map[string]bool {
+	enabled := map[string]bool{}
+	for _, f := range fields {
+		name := strings.TrimLeft(f, "+-")
+		if name == "TLSv1.0" {
+			name = "TLSv1"
+		}
+		targets := []string{name}
+		if name == "all" {
+			targets = []string{"SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"}
+		}
+		for _, t := range targets {
+			enabled[t] = !strings.HasPrefix(f, "-")
+		}
+	}
+	return enabled
+}
+
+func legacyVersion(name string) bool {
+	return slices.Contains([]string{"SSLv2", "SSLv3", "TLSv1", "TLSv1.1"}, name)
+}
+
+// declaredVersions returns {token, bare version} for each version a protocol
+// directive names explicitly and leaves enabled. "all" and exclusions name none.
+func declaredVersions(directive string, fields []string) [][2]string {
+	if directive != "ssl_protocols" && directive != "sslprotocol" {
+		return nil
+	}
+	// With "all" the line enables versions it does not name: keep one asset
+	// for the line instead of describing only the versions that are spelled out.
+	all := false
+	for _, f := range fields {
+		if strings.TrimLeft(f, "+-") == "all" {
+			all = !strings.HasPrefix(f, "-")
+		}
+	}
+	if all {
+		return nil
+	}
+	enabled := enabledProtocols(fields)
+	var versions [][2]string
+	for _, f := range fields {
+		name := strings.TrimPrefix(f, "+")
+		if name == "TLSv1.0" {
+			name = "TLSv1"
+		}
+		version := map[string]string{"SSLv2": "2.0", "SSLv3": "3.0", "TLSv1": "1.0", "TLSv1.1": "1.1", "TLSv1.2": "1.2", "TLSv1.3": "1.3"}[name]
+		if version != "" && enabled[name] && !slices.ContainsFunc(versions, func(v [2]string) bool { return v[0] == name }) {
+			versions = append(versions, [2]string{name, version})
+		}
+	}
+	return versions
 }

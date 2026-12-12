@@ -64,7 +64,7 @@ func TestOutboundJobsTimersAndFirewall(t *testing.T) {
 	dependents := 0
 	for _, d := range doc.Dependencies {
 		for _, target := range d.DependsOn {
-			if target == refs["tcp 10.0.0.20:5432"] && (d.Ref == refs["process 10"] || d.Ref == refs["process 11"]) {
+			if target == refs["tcp 10.0.0.20:5432"] && (d.Ref == refs["app"] || d.Ref == refs["worker"]) {
 				dependents++
 			}
 		}

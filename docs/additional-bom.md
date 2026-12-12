@@ -140,13 +140,28 @@ Use `koda-model-1` to declare identity, revision, license, source, base models a
 
 Models use component type `machine-learning-model`, datasets use `data`. Dependencies and `modelCard.modelParameters.datasets` references are retained. Each base model/dataset requires `name` and can include `version`, `sha256`, `source` and `license`. Their metadata is supplier-declared. The separately supplied primary artifact's hash is verified directly.
 
-Optional fields cover the G7 SBOM-for-AI model elements: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` is the model identifier, `supplier` the producer and `documentation` a model card or training documentation URL. `trainingApproach` accepts `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. They are written to the component, `externalReferences` and `modelCard` (`approach`, `considerations`). Datasets also accept `description`, `classification`, `sensitiveData` (for example `PII` or `copyright`), written to the `data` entry. A model found in a Hugging Face cache snapshot (`models--<owner>--<name>/snapshots/<revision>`) gets `pkg:huggingface/<owner>/<name>@<revision>`, and a model-card base model named by an `<owner>/<name>` repository ID gets the same purl without a revision. Every domain BOM records its generation time and koda-bom version in `metadata.timestamp`, `metadata.tools`; a host scan uses the scan start time.
+Optional fields cover the G7 SBOM-for-AI model elements: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` is the model identifier, `supplier` the producer and `documentation` a model card or training documentation URL. `trainingApproach` accepts `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. They are written to the component, `externalReferences` and `modelCard` (`approach`, `considerations`). Datasets also accept `description`, `classification`, `sensitiveData` (for example `PII` or `copyright`), written to the `data` entry. A model found in a Hugging Face cache snapshot (`models--<owner>--<name>/snapshots/<revision>`) gets `pkg:huggingface/<owner>/<name>@<revision>`, and a model-card base model named by an `<owner>/<name>` repository ID gets the same purl without a revision. Every domain BOM records its generation time and koda-bom version in `metadata.timestamp`, `metadata.tools`; a host scan uses the scan start time. It also carries a `serialNumber` shared by its 1.6 and 1.7 files, the lifecycle phase, the `--author` when given, and `compositions` that name the listed components and services.
+
+A `license` that is exactly an SPDX identifier is written as `license.id`, any other text as `license.name`. Further optional fields record the remaining G7 elements when you declare them: `inputs` and `outputs` (formats such as `text`) go to `modelCard.modelParameters`, `metrics` (`type`, `value`, optional `slice`) to `quantitativeAnalysis.performanceMetrics`, and `securityReferences` (`type` such as `threat-model`, `risk-assessment` or `security-contact`, and `url`) to `externalReferences`. `system` (`name`, optional `version`, `producer`, `description`) adds the AI system as an `application` component that depends on the model. Datasets also accept `owner` and a `contents` URL, written to `data.governance.owners` and `data.contents.url`. Each list holds up to 64 entries.
+
+```json
+{
+  "inputs": ["text"],
+  "outputs": ["label"],
+  "metrics": [{"type": "accuracy", "value": "0.91", "slice": "validation"}],
+  "securityReferences": [{"type": "threat-model", "url": "https://models.example.invalid/example-model/threats"}],
+  "system": {"name": "ticket-triage", "version": "1.0", "producer": "Example Labs"},
+  "datasets": [{"name": "training-data", "owner": "Example Data Office", "contents": "https://data.example.invalid/training/files"}]
+}
+```
+
+The G7 list is voluntary and the collector records only what it observes or what you declare. It does not measure performance, assess security controls or trace dataset provenance. Infrastructure elements are in the SBOM, HBOM and OBOM of the same host.
 
 ## MBOM
 
 ### Software build provenance
 
-`--provenance` accepts an in-toto Statement v1 containing SLSA provenance v1. Supply the actual product through `--provenance-artifact`. Exactly one `subject` must match its SHA-256. Builder, build type, resolved inputs, invocation ID and start/end timestamps populate CycloneDX `formulation.workflows`. Raw external/internal parameters are omitted. [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
+`--provenance` accepts an in-toto Statement v1 containing SLSA provenance v1. Supply the actual product through `--provenance-artifact`. Exactly one `subject` must match its SHA-256. Builder, build type, resolved inputs, invocation ID and start/end timestamps populate CycloneDX `formulation.workflows`. Raw external/internal parameters are omitted. In a scan that writes `mbom.cdx.json`, `sbom.cdx.json` points to it with an `externalReferences` entry of type `formulation` holding the MBOM's BOM-Link `urn:cdx:<serial>/1`. [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
 
 Required fields are `_type=https://in-toto.io/Statement/v1`, `predicateType=https://slsa.dev/provenance/v1`, `subject[].name`, `subject[].digest.sha256`, `predicate.buildDefinition.buildType` and `predicate.runDetails.builder.id`. `resolvedDependencies` and `runDetails.metadata` fields `invocationId`, `startedOn`, `finishedOn` are used when present. Verify and extract DSSE envelopes externally before supplying Statement JSON.
 

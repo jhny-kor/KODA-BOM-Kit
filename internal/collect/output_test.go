@@ -113,7 +113,7 @@ func TestWriteSBOMsKeepsNewerSPDXLicenseInAllFormats(t *testing.T) {
 		Source:     source.Description{ID: "fixture", Name: "fixture", Metadata: source.DirectoryMetadata{Path: "."}},
 		Descriptor: sbom.Descriptor{Name: "koda-sbom", Version: "test"}}
 	dir := t.TempDir()
-	if err := WriteSBOMsWithAssets(context.Background(), dir, "both", s, false, nil, nil, true); err != nil {
+	if err := WriteSBOMsWithAssets(context.Background(), dir, "both", s, false, nil, nil, true, PhaseOperations); err != nil {
 		t.Fatal(err)
 	}
 	read := func(name string, value any) {

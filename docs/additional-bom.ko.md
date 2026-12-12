@@ -141,13 +141,28 @@ Hugging Face 캐시를 쓰면서 `snapshots/<리비전>/`의 가중치가 `blobs
 
 모델은 `machine-learning-model`, 데이터셋은 `data` 구성요소로 출력합니다. 기반 모델·데이터셋과의 의존관계 및 `modelCard.modelParameters.datasets`의 참조를 유지합니다. 기반 모델과 데이터셋 항목은 `name`이 필수이며 `version`, `sha256`, `source`, `license`를 추가할 수 있습니다. 이들 항목은 공급자가 선언한 자료로 표시합니다. 별도로 지정한 주 모델 파일의 해시를 직접 검증합니다.
 
-G7 SBOM for AI 모델 항목에 맞춘 선택 필드 `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`를 지정할 수 있습니다. `purl`은 모델 식별자, `supplier`는 제공자, `documentation`은 모델 카드나 학습 문서 URL입니다. `trainingApproach`는 `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` 중 하나입니다. 이 값은 구성요소, `externalReferences`, `modelCard`(`approach`, `considerations`)에 기록합니다. 데이터셋에는 `description`, `classification`, `sensitiveData`(예: `PII`, `copyright`)를 추가할 수 있으며 `data` 항목에 기록합니다. Hugging Face 캐시 스냅숏(`models--<owner>--<name>/snapshots/<revision>`)에서 찾은 모델에는 `pkg:huggingface/<owner>/<name>@<revision>`를, 모델 카드에 `<owner>/<name>` 저장소 ID로 적힌 기반 모델에는 리비전 없는 같은 purl을 기록합니다. 모든 도메인 BOM은 생성 시각과 koda-bom 버전을 `metadata.timestamp`, `metadata.tools`에 기록하며, 호스트 수집에서는 수집 시작 시각을 씁니다.
+G7 SBOM for AI 모델 항목에 맞춘 선택 필드 `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`를 지정할 수 있습니다. `purl`은 모델 식별자, `supplier`는 제공자, `documentation`은 모델 카드나 학습 문서 URL입니다. `trainingApproach`는 `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` 중 하나입니다. 이 값은 구성요소, `externalReferences`, `modelCard`(`approach`, `considerations`)에 기록합니다. 데이터셋에는 `description`, `classification`, `sensitiveData`(예: `PII`, `copyright`)를 추가할 수 있으며 `data` 항목에 기록합니다. Hugging Face 캐시 스냅숏(`models--<owner>--<name>/snapshots/<revision>`)에서 찾은 모델에는 `pkg:huggingface/<owner>/<name>@<revision>`를, 모델 카드에 `<owner>/<name>` 저장소 ID로 적힌 기반 모델에는 리비전 없는 같은 purl을 기록합니다. 모든 도메인 BOM은 생성 시각과 koda-bom 버전을 `metadata.timestamp`, `metadata.tools`에 기록하며, 호스트 수집에서는 수집 시작 시각을 씁니다. 또한 1.6과 1.7 파일이 공유하는 `serialNumber`, 수명주기 단계, 지정한 경우 `--author`, 나열된 구성요소와 서비스를 명시하는 `compositions`를 담습니다.
+
+`license`가 정확히 SPDX 식별자이면 `license.id`로, 그 밖의 텍스트는 `license.name`으로 기록합니다. 선언하면 나머지 G7 항목을 기록하는 선택 필드가 더 있습니다. `inputs`와 `outputs`(예: `text` 같은 형식)는 `modelCard.modelParameters`에, `metrics`(`type`, `value`, 선택 `slice`)는 `quantitativeAnalysis.performanceMetrics`에, `securityReferences`(`threat-model`, `risk-assessment`, `security-contact` 같은 `type`과 `url`)는 `externalReferences`에 들어갑니다. `system`(`name`, 선택 `version`, `producer`, `description`)은 모델에 의존하는 `application` 구성요소로 AI 시스템을 추가합니다. 데이터셋에는 `owner`와 `contents` URL도 지정할 수 있으며 각각 `data.governance.owners`와 `data.contents.url`에 기록합니다. 각 목록은 최대 64개 항목입니다.
+
+```json
+{
+  "inputs": ["text"],
+  "outputs": ["label"],
+  "metrics": [{"type": "accuracy", "value": "0.91", "slice": "validation"}],
+  "securityReferences": [{"type": "threat-model", "url": "https://models.example.invalid/example-model/threats"}],
+  "system": {"name": "ticket-triage", "version": "1.0", "producer": "Example Labs"},
+  "datasets": [{"name": "training-data", "owner": "Example Data Office", "contents": "https://data.example.invalid/training/files"}]
+}
+```
+
+G7 목록은 자율적인 것이어서 수집기는 관측한 내용과 사용자가 선언한 내용만 기록합니다. 성능을 측정하거나 보안 통제를 평가하거나 데이터셋 출처를 추적하지 않습니다. 인프라 항목은 같은 호스트의 SBOM, HBOM, OBOM에 있습니다.
 
 ## MBOM
 
 ### 소프트웨어 빌드 기록
 
-`--provenance`는 in-toto Statement v1의 SLSA provenance v1 JSON을 받습니다. `--provenance-artifact`로 실제 산출물을 지정해야 합니다. `subject` 중 정확히 한 항목의 SHA-256이 일치해야 하며, 선언된 빌더·빌드 유형·입력 리소스·실행 식별자·시작과 종료 시각을 CycloneDX `formulation.workflows`에 기록합니다. SLSA의 외부·내부 파라미터 원문은 출력하지 않습니다. [SLSA provenance v1 형식](https://slsa.dev/spec/v1.0/provenance)
+`--provenance`는 in-toto Statement v1의 SLSA provenance v1 JSON을 받습니다. `--provenance-artifact`로 실제 산출물을 지정해야 합니다. `subject` 중 정확히 한 항목의 SHA-256이 일치해야 하며, 선언된 빌더·빌드 유형·입력 리소스·실행 식별자·시작과 종료 시각을 CycloneDX `formulation.workflows`에 기록합니다. SLSA의 외부·내부 파라미터 원문은 출력하지 않습니다. `mbom.cdx.json`을 쓰는 스캔에서는 `sbom.cdx.json`이 `formulation` 유형의 `externalReferences` 항목으로 MBOM을 가리키며, 그 값은 MBOM의 BOM-Link `urn:cdx:<serial>/1`입니다. [SLSA provenance v1 형식](https://slsa.dev/spec/v1.0/provenance)
 
 필요한 필드는 `_type=https://in-toto.io/Statement/v1`, `predicateType=https://slsa.dev/provenance/v1`, `subject[].name`과 `subject[].digest.sha256`, `predicate.buildDefinition.buildType`, `predicate.runDetails.builder.id`입니다. `resolvedDependencies`와 `runDetails.metadata`의 `invocationId`, `startedOn`, `finishedOn`은 존재하면 사용합니다. DSSE 봉투는 외부에서 검증·추출한 Statement JSON으로 제공합니다.
 

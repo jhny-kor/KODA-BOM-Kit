@@ -50,7 +50,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## Recriar o grafo operacional ou consolidar listas
 
-O OBOM do host relaciona sockets em escuta, processos e pacotes instalados. O endereço local de escuta sozinho não comprova acesso externo. Adicione observações exportadas com `--kubernetes-evidence` ou `--network-evidence`. Defina `set_dir` como o diretório com `bom-set.json` criado na separação. Guarde os arquivos de relações e as somas de verificação. Conjuntos antigos com `mlbom.cdx.json` também podem ser consolidados.
+O OBOM do host relaciona sockets em escuta, processos e pacotes instalados. O endereço local de escuta sozinho não comprova acesso externo. Adicione observações exportadas com `--kubernetes-evidence` ou `--network-evidence`. Defina `set_dir` como o diretório com `bom-set.json` criado na separação. Guarde os arquivos de relações e as somas de verificação. Conjuntos antigos com `mlbom.cdx.json` também podem ser consolidados. Um componente de processo recebe o nome do seu executável e guarda o PID em `koda:obom:pid`.
 
 ```sh
 ./koda-bom obom --collection ./previous-host-scan --output-dir ./replayed --cyclonedx-17
@@ -120,6 +120,12 @@ Defina `run_dir` como o caminho exibido pelo coletor. Os códigos de saída são
 ```sh
 (cd "$run_dir" && sha256sum -c SHA256SUMS)
 ```
+
+`--author 'Example Agency'` registra a organização que executou o coletor como autora do SBOM, em `metadata.authors` e como criador `Organization:` do SPDX, em todos os documentos da execução. Uma varredura, `aix-import`, `asset-import`, `platform-inventory`, `obom`, `domain-bom` e `ai-bom` aceitam a opção. Sem ela, nenhum autor é gravado e `metadata.tools` nomeia apenas o koda-bom. `metadata.lifecycles` é `operations` para um host ativo, seus contêineres e registros de host importados, e `post-build` para um diretório, uma imagem ou um `domain-bom` independente.
+
+Uma organização registrada, como o fornecedor de um RPM, torna-se o `supplier` do componente. Cada componente de software indica o que o coletor não conseguiu determinar em `koda:component:unknown` e o que conhece mas omite em `koda:component:withheld`, como lista separada por vírgulas de `producer`, `version`, `identifier`, `hash` e `license`. O mantenedor ou autor registrado em um pacote é omitido por ser um dado de contato pessoal. Os bancos de dados de pacotes não guardam hash do pacote instalado, então `hash` é desconhecido para pacotes do sistema operacional. O alvo analisado depende de todo componente do qual nenhum outro componente depende, e `compositions` nomeia o alvo a que se aplica sua declaração `incomplete`.
+
+O coletor não assina sua saída. Para uma assinatura do autor, assine `SHA256SUMS` com a chave da sua organização, por exemplo `gpg --detach-sign SHA256SUMS`, e entregue a assinatura junto com a coleta.
 
 ## Compilar em outra máquina
 

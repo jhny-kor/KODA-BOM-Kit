@@ -50,7 +50,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## Dựng lại đồ thị vận hành hoặc hợp nhất bộ kết quả
 
-OBOM liên kết socket đang lắng nghe, tiến trình và gói đã cài. Địa chỉ gắn cục bộ chưa đủ để kết luận khả năng truy cập từ bên ngoài. Thêm quan sát đã xuất qua `--kubernetes-evidence` hoặc `--network-evidence`. Đặt `set_dir` thành thư mục chứa `bom-set.json` do lệnh tách tạo ra. Giữ nguyên các tệp quan hệ và giá trị kiểm tra. Bộ cũ dùng tên `mlbom.cdx.json` vẫn có thể hợp nhất.
+OBOM liên kết socket đang lắng nghe, tiến trình và gói đã cài. Địa chỉ gắn cục bộ chưa đủ để kết luận khả năng truy cập từ bên ngoài. Thêm quan sát đã xuất qua `--kubernetes-evidence` hoặc `--network-evidence`. Đặt `set_dir` thành thư mục chứa `bom-set.json` do lệnh tách tạo ra. Giữ nguyên các tệp quan hệ và giá trị kiểm tra. Bộ cũ dùng tên `mlbom.cdx.json` vẫn có thể hợp nhất. Thành phần tiến trình được đặt tên theo tệp thực thi và giữ PID trong `koda:obom:pid`.
 
 ```sh
 ./koda-bom obom --collection ./previous-host-scan --output-dir ./replayed --cyclonedx-17
@@ -120,6 +120,12 @@ KODA SBOM Tracker nhận một tệp SBOM cho mỗi lần đăng ký. Các giớ
 ```sh
 (cd "$run_dir" && sha256sum -c SHA256SUMS)
 ```
+
+`--author 'Example Agency'` ghi tổ chức đã chạy công cụ thu thập làm tác giả SBOM, trong `metadata.authors` và làm người tạo `Organization:` của SPDX, ở mọi tài liệu của lần chạy. `scan`, `aix-import`, `asset-import`, `platform-inventory`, `obom`, `domain-bom` và `ai-bom` đều nhận tùy chọn này. Nếu không có, không ghi tác giả và `metadata.tools` chỉ nêu koda-bom. `metadata.lifecycles` là `operations` với máy chủ đang chạy, các container của nó và hồ sơ máy chủ được nhập, và là `post-build` với thư mục, ảnh và `domain-bom` chạy riêng.
+
+Tổ chức được ghi nhận, chẳng hạn nhà cung cấp RPM, trở thành `supplier` của thành phần. Mỗi thành phần phần mềm nêu điều công cụ không xác định được trong `koda:component:unknown` và điều đã biết nhưng không đưa ra trong `koda:component:withheld`, dưới dạng danh sách phân tách bằng dấu phẩy gồm `producer`, `version`, `identifier`, `hash` và `license`. Người bảo trì hoặc tác giả được ghi trong gói bị giữ lại vì là thông tin liên hệ cá nhân. Cơ sở dữ liệu gói không lưu hash của gói đã cài, nên `hash` của gói hệ điều hành là unknown. Mục tiêu được quét phụ thuộc vào mọi thành phần mà không thành phần nào khác phụ thuộc vào, và `compositions` nêu mục tiêu mà khẳng định `incomplete` bao trùm.
+
+Công cụ không ký kết quả đầu ra. Để có chữ ký tác giả, hãy ký `SHA256SUMS` bằng khóa của tổ chức, ví dụ `gpg --detach-sign SHA256SUMS`, rồi giao chữ ký cùng bộ kết quả.
 
 ## Biên dịch trên máy riêng
 

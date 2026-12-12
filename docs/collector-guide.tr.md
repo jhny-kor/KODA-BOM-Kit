@@ -50,7 +50,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## Çalışma grafiğini yeniden oluşturma veya kümeyi birleştirme
 
-Makinenin OBOM’u dinleyen soketleri, süreçleri ve kurulu paketleri ilişkilendirir. Yerel dinleme adresi tek başına dışarıdan erişimi göstermez. Dışa aktarılan gözlemleri `--kubernetes-evidence` veya `--network-evidence` ile ekleyin. `set_dir` değerini ayırma işleminin oluşturduğu `bom-set.json` dosyasını içeren dizine ayarlayın. İlişki ve sağlama toplamı dosyalarını birlikte saklayın. Eski `mlbom.cdx.json` adını kullanan kümeler de birleştirilebilir.
+Makinenin OBOM’u dinleyen soketleri, süreçleri ve kurulu paketleri ilişkilendirir. Yerel dinleme adresi tek başına dışarıdan erişimi göstermez. Dışa aktarılan gözlemleri `--kubernetes-evidence` veya `--network-evidence` ile ekleyin. `set_dir` değerini ayırma işleminin oluşturduğu `bom-set.json` dosyasını içeren dizine ayarlayın. İlişki ve sağlama toplamı dosyalarını birlikte saklayın. Eski `mlbom.cdx.json` adını kullanan kümeler de birleştirilebilir. Bir süreç bileşeni yürütülebilir dosyasının adını taşır ve PID değerini `koda:obom:pid` içinde tutar.
 
 ```sh
 ./koda-bom obom --collection ./previous-host-scan --output-dir ./replayed --cyclonedx-17
@@ -120,6 +120,12 @@ KODA SBOM Tracker her kayıtta bir SBOM dosyası kabul eder. Aşağıdaki sını
 ```sh
 (cd "$run_dir" && sha256sum -c SHA256SUMS)
 ```
+
+`--author 'Example Agency'`, toplayıcıyı çalıştıran kuruluşu SBOM yazarı olarak `metadata.authors` alanına ve SPDX `Organization:` oluşturucusu olarak çalıştırmanın tüm belgelerine kaydeder. Tarama, `aix-import`, `asset-import`, `platform-inventory`, `obom`, `domain-bom` ve `ai-bom` bu seçeneği kabul eder. Seçenek yoksa yazar yazılmaz ve `metadata.tools` yalnızca koda-bom adını içerir. `metadata.lifecycles`, canlı ana bilgisayar, konteynerleri ve içe aktarılan ana bilgisayar kayıtları için `operations`, bir dizin, imaj veya bağımsız `domain-bom` için `post-build` olur.
+
+Kayıtlı bir kuruluş, örneğin bir RPM üreticisi, bileşenin `supplier` değeri olur. Her yazılım bileşeni, toplayıcının belirleyemediğini `koda:component:unknown` içinde, bildiği ama dışarıda bıraktığını `koda:component:withheld` içinde `producer`, `version`, `identifier`, `hash` ve `license` değerlerinin virgülle ayrılmış listesi olarak belirtir. Bir pakette kayıtlı bakımcı veya yazar, kişisel iletişim bilgisi olduğu için dışarıda bırakılır. Paket veritabanlarında kurulu paketin özeti bulunmaz; bu nedenle işletim sistemi paketlerinde `hash` bilinmez. Taranan hedef, başka hiçbir bileşenin bağımlı olmadığı her bileşene bağımlıdır ve `compositions`, `incomplete` ifadesinin kapsadığı hedefi adlandırır.
+
+Toplayıcı çıktısını imzalamaz. Yazar imzası için `SHA256SUMS` dosyasını kuruluşunuzun anahtarıyla imzalayın, örneğin `gpg --detach-sign SHA256SUMS`, ve imzayı koleksiyonla birlikte teslim edin.
 
 ## Ayrı makinede derleme
 

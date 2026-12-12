@@ -313,8 +313,11 @@ class Verifier:
         require(collection.get("status") in ("completed", "partial"), "source collection was not successful")
         require(context.get("mode") == "live-host", "source is not a live-host observation")
         require(self.metadata.get("lifecycles") == [{"phase": "operations"}], "operations lifecycle missing")
-        require(self.document.get("compositions") == [{"aggregate": "incomplete"}],
-                "observed graph must retain incomplete coverage")
+        require(self.document.get("compositions") == [{"aggregate": "incomplete", "assemblies": [self.host_ref]}],
+                "observed graph must retain incomplete coverage of the host")
+        require(str(self.document.get("serialNumber", "")).startswith("urn:uuid:")
+                and any(tool.get("name") == "koda-bom" for tool in self.metadata.get("tools", {}).get("components", [])),
+                "operations BOM must carry a serial number and name its tool")
         require(self.host.get("type") == "device" and prop(self.host, "role") == "host", "host root missing")
         require(prop(self.host, "collection-status") == collection["status"], "host collection status differs")
         if collection.get("host") is not None:

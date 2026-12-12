@@ -140,13 +140,28 @@ sudo ./koda-bom --output-dir ./koda-results
 
 模型類型為 `machine-learning-model`，數據集為 `data`。保留依賴及 `modelCard.modelParameters.datasets` 引用。每個基礎模型/數據集要求 `name`，可附加 `version`、`sha256`、`source`、`license`，這些內容作為供應者聲明記錄。單獨提供的主要產物哈希會直接驗證。
 
-可指定對應 G7 SBOM for AI 模型項目的選填欄位 `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`。`purl` 為模型識別碼，`supplier` 為提供者，`documentation` 為模型卡或訓練文件 URL。`trainingApproach` 可為 `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`。這些值寫入組件、`externalReferences` 及 `modelCard`（`approach`、`considerations`）。數據集另可指定 `description`, `classification`, `sensitiveData`（例如 `PII`、`copyright`），寫入 `data` 項目。在 Hugging Face 快取快照（`models--<owner>--<name>/snapshots/<revision>`）中找到的模型會記錄 `pkg:huggingface/<owner>/<name>@<revision>`，模型卡中以 `<owner>/<name>` 儲存庫 ID 標示的基礎模型記錄不含修訂版本的相同 purl。每個領域 BOM 都在 `metadata.timestamp`, `metadata.tools` 記錄產生時間與 koda-bom 版本，主機收集使用收集開始時間。
+可指定對應 G7 SBOM for AI 模型項目的選填欄位 `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`。`purl` 為模型識別碼，`supplier` 為提供者，`documentation` 為模型卡或訓練文件 URL。`trainingApproach` 可為 `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`。這些值寫入組件、`externalReferences` 及 `modelCard`（`approach`、`considerations`）。數據集另可指定 `description`, `classification`, `sensitiveData`（例如 `PII`、`copyright`），寫入 `data` 項目。在 Hugging Face 快取快照（`models--<owner>--<name>/snapshots/<revision>`）中找到的模型會記錄 `pkg:huggingface/<owner>/<name>@<revision>`，模型卡中以 `<owner>/<name>` 儲存庫 ID 標示的基礎模型記錄不含修訂版本的相同 purl。每個領域 BOM 都在 `metadata.timestamp`, `metadata.tools` 記錄產生時間與 koda-bom 版本，主機收集使用收集開始時間。另包含1.6與1.7檔案共用的 `serialNumber`、生命週期階段、指定時的 `--author`，以及列出所含組件與服務的 `compositions`。
+
+`license` 恰好是SPDX識別碼時寫為 `license.id`，其他文字寫為 `license.name`。宣告後，還有其他可選欄位記錄G7的其餘項目：`inputs` 和 `outputs`（如 `text` 等格式）寫入 `modelCard.modelParameters`，`metrics`（`type`、`value`、可選 `slice`）寫入 `quantitativeAnalysis.performanceMetrics`，`securityReferences`（`type` 如 `threat-model`、`risk-assessment` 或 `security-contact`，以及 `url`）寫入 `externalReferences`。`system`（`name`、可選 `version`、`producer`、`description`）將AI系統加入為依賴該模型的 `application` 組件。數據集另可指定 `owner` 和 `contents` URL，分別寫入 `data.governance.owners` 和 `data.contents.url`。每個清單最多64項。
+
+```json
+{
+  "inputs": ["text"],
+  "outputs": ["label"],
+  "metrics": [{"type": "accuracy", "value": "0.91", "slice": "validation"}],
+  "securityReferences": [{"type": "threat-model", "url": "https://models.example.invalid/example-model/threats"}],
+  "system": {"name": "ticket-triage", "version": "1.0", "producer": "Example Labs"},
+  "datasets": [{"name": "training-data", "owner": "Example Data Office", "contents": "https://data.example.invalid/training/files"}]
+}
+```
+
+G7清單屬自願性質，收集器只記錄它觀測到的內容和你宣告的內容。它不量測效能，不評估安全控制，也不追溯數據集來源。基礎設施項目在同一主機的SBOM、HBOM和OBOM中。
 
 ## MBOM
 
 ### 軟件構建來源
 
-`--provenance` 接受包含SLSA provenance v1的in-toto Statement v1。用 `--provenance-artifact` 提供實際產物，必須恰有一個 `subject` 的SHA-256與其匹配。構建器、構建類型、輸入、調用ID和起止時間寫入 `formulation.workflows`，省略外部/內部參數原文。[SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
+`--provenance` 接受包含SLSA provenance v1的in-toto Statement v1。用 `--provenance-artifact` 提供實際產物，必須恰有一個 `subject` 的SHA-256與其匹配。構建器、構建類型、輸入、調用ID和起止時間寫入 `formulation.workflows`，省略外部/內部參數原文。在寫出 `mbom.cdx.json` 的掃描中，`sbom.cdx.json` 透過類型為 `formulation` 的 `externalReferences` 條目指向它，條目的值是MBOM的BOM-Link `urn:cdx:<serial>/1`。[SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
 
 必填字段為 `_type=https://in-toto.io/Statement/v1`、`predicateType=https://slsa.dev/provenance/v1`、`subject[].name`、`subject[].digest.sha256`、`predicate.buildDefinition.buildType`、`predicate.runDetails.builder.id`。存在時讀取 `resolvedDependencies` 和 `runDetails.metadata` 中的 `invocationId`、`startedOn`、`finishedOn`。DSSE應在外部驗證並提取為Statement JSON後輸入。
 

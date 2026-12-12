@@ -105,7 +105,7 @@ func (card *modelCard) apply(s *modelScanner, c object, id string, p string, pro
 			if l == "other" && card.licenseName != "" {
 				name = card.licenseName
 			}
-			licenses = append(licenses, object{"license": object{"name": name}})
+			licenses = append(licenses, license(name))
 		}
 		c["licenses"] = licenses
 	}

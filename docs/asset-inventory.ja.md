@@ -43,7 +43,7 @@ Windows PowerShellでは `.\koda-bom.exe platform-inventory --output-dir .\repor
 
 | 領域 | 収集内容と解釈 |
 |---|---|
-| ハードウェア | CPU・マイクロコード、緩和策、基板、BIOS/UEFI、ESRT、PCI・ドライバー、NVMe/SCSI、USB、TPM。RAID/HBAの `mpt3sas`、`qla2xxx`、`lpfc`、`hpsa`、`smartpqi`、RDMAの `fw_ver`、NVIDIA Video BIOS、amdgpuの `vbios_version`。NICは `ethtool -i` 相当の読取専用ioctl。megaraid_sasはエクスポート証拠が必要です。root実行時はSMBIOSの生テーブルから、メモリーモジュールの製造元・部品番号・容量・速度、電源ユニットのモデル・定格出力、システムスロットと装着PCIアドレスを読み、シリアル番号はSHA-256のみ記録します |
+| ハードウェア | CPU・マイクロコード、緩和策、基板、BIOS/UEFI、ESRT、PCI・ドライバー、NVMe/SCSI、USB、TPM。RAID/HBAの `mpt3sas`、`qla2xxx`、`lpfc`、`hpsa`、`smartpqi`、RDMAの `fw_ver`、NVIDIA Video BIOS、amdgpuの `vbios_version`。NICは `ethtool -i` 相当の読取専用ioctl。megaraid_sasはエクスポート証拠が必要です。PCIのベンダー名とデバイス名は、スキャン対象ルートに `pci.ids` データベースがあればそこから取得し、`nameSource=pci.ids` を付けます。なければ数値IDだけを記録します。root実行時はSMBIOSの生テーブルから、メモリーモジュールの製造元・部品番号・容量・速度、電源ユニットのモデル・定格出力、システムスロットと装着PCIアドレスを読み、シリアル番号はSHA-256のみ記録します |
 | BMC | rootと `ipmi_si`・`ipmi_devintf` により `/dev/ipmi0` の読取専用 `Get Device ID` を使用。ファームウェアリビジョン、IANAメーカー、製品ID、補助リビジョンを記録。取得できない理由も記録し、必要に応じRedfishで公開ビルド番号と照合します |
 | CPU識別 | x86の `cpuidSignature`・`familyModelStepping`、ソケット・コア、ARMメーカー・コア名・`r3p1` 形式のリビジョン。不明なARMは元コードを保持。USBの `bcdDevice` はデバイスリリース識別子です |
 | 外部資産 | 展開済みRedfish、fwupd、devlink JSONと共通形式。稼働中・保存済みファームウェアを区別し、項目は機種に依存します |
@@ -92,7 +92,7 @@ Windows PowerShellでは `.\koda-bom.exe platform-inventory --output-dir .\repor
 
 ## 暗号資産とTLSセッション
 
-証明書・公開鍵・アルゴリズムは `cryptographic-asset` です。発行者候補は署名を確認します。Nginx/Apache/sshdの許可された指示は設定証拠です。JKS v1/v2の公開チェーンと別名SHA-256を記録し、暗号化鍵は読み飛ばし、ストア整合性は `not-verified` とします。
+証明書・公開鍵・アルゴリズムは `cryptographic-asset` です。発行者候補は署名を確認します。Nginx/Apache/sshdの許可された指示は設定証拠です。指示が有効にするTLSバージョンはそれぞれ `protocolProperties.version` を持つ個別のプロトコル資産になり、指示に指定された暗号スイートは `cipherSuites` に列挙します。`all` を含む行はバージョンなしの資産1件のままです。CycloneDX 1.7のファイルでは、1.7で非推奨になったフィールドを後継のフィールドで書きます。`signatureAlgorithmRef`、`subjectPublicKeyRef`、`algorithmRef`、`cryptoRefArray` は `relatedCryptographicAssets`、`certificateExtension` は `certificateFileExtension`、`curve` は `ellipticCurve` です。1.6のファイルは1.6のフィールドのままです。JKS v1/v2の公開チェーンと別名SHA-256を記録し、暗号化鍵は読み飛ばし、ストア整合性は `not-verified` とします。
 
 PKCS#12/HSM/KMSの公開メタデータは `--asset-evidence` で取り込みます。`related-crypto-material` に鍵種別・サイズ・状態・`algorithmRef`、`properties.storageType`・`keyAlias` を記録できます。利用側の `dependsOn` は同ファイルの鍵メタデータを参照します。
 
@@ -184,7 +184,7 @@ PKCS#12/HSM/KMSの公開メタデータは `--asset-evidence` で取り込みま
   --output ./nis-sbom.csv
 ```
 
-`--organization`と`--sequence`(既定値1)でSBOM ID `EXAMPLE-YYYYMMDD-000001`を作ります。`--product`、`--product-version`、`--author`は、スキャン対象名と収集ツール名を置き換えます。供給者はSBOMに記録された値を使い、なければPURLの名前空間を使います。ハッシュはSHA-256以上だけを記載します。`SBOM Type`はSBOMに記録されたライフサイクル段階に従い、記録がなければ`Deployed`です。`SPDX Doc. ID`には`sbom.cdx.json`と同じ場所にある`sbom.spdx.json`、または`--spdx`で指定したSPDX JSONの`documentNamespace`を入れます。SPDX文書がなければ空のままです。`Component Alias`は空のままです。収集ツールは脆弱性を照合しないため、`Vul. DB`と`Vul. Info`も空のままです。表計算ソフトが数式として実行しうる値には、先頭に`'`を付けます。
+`--organization`と`--sequence`(既定値1)でSBOM ID `EXAMPLE-YYYYMMDD-000001`を作ります。`--product`、`--product-version`、`--author`は、スキャン対象名と収集ツール名を置き換えます。収集時に `--author` で記録した作成者は、ここで指定しない場合に使われます。供給者はSBOMに記録された値を使い、なければPURLの名前空間を使います。ハッシュはSHA-256以上だけを記載します。`SBOM Type`はSBOMに記録されたライフサイクル段階に従い、稼働中のホストは`Deployed`、ディレクトリまたはイメージは`Analyzed`で、記録がなければ`Deployed`です。`SPDX Doc. ID`には`sbom.cdx.json`と同じ場所にある`sbom.spdx.json`、または`--spdx`で指定したSPDX JSONの`documentNamespace`を入れます。SPDX文書がなければ空のままです。`Component Alias`は空のままです。収集ツールは脆弱性を照合しないため、`Vul. DB`と`Vul. Info`も空のままです。表計算ソフトが数式として実行しうる値には、先頭に`'`を付けます。
 
 ## TCP到達性の観測
 

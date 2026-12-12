@@ -50,7 +50,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## 重建運作關係或合併清單
 
-主機 OBOM 關聯接聽通訊端、程序與已安裝的套件。單憑本機繫結位址無法判斷外部是否可連線。可用 `--kubernetes-evidence` 或 `--network-evidence` 匯入對應觀測。將 `set_dir` 設為分割後含 `bom-set.json` 的目錄，保留關係檔與校驗和。採用舊檔名 `mlbom.cdx.json` 的封存資料集也可合併。
+主機 OBOM 關聯接聽通訊端、程序與已安裝的套件。單憑本機繫結位址無法判斷外部是否可連線。可用 `--kubernetes-evidence` 或 `--network-evidence` 匯入對應觀測。將 `set_dir` 設為分割後含 `bom-set.json` 的目錄，保留關係檔與校驗和。採用舊檔名 `mlbom.cdx.json` 的封存資料集也可合併。程序元件以其可執行檔命名，PID 保存在 `koda:obom:pid`。
 
 ```sh
 ./koda-bom obom --collection ./previous-host-scan --output-dir ./replayed --cyclonedx-17
@@ -120,6 +120,12 @@ KODA SBOM Tracker 每次登錄只接受一個 SBOM 檔案。以下上限為 Trac
 ```sh
 (cd "$run_dir" && sha256sum -c SHA256SUMS)
 ```
+
+`--author 'Example Agency'` 將執行收集器的組織記錄為 SBOM 作者，寫入本次執行每份文件的 `metadata.authors`，以及 SPDX 的 `Organization:` 建立者。掃描、`aix-import`、`asset-import`、`platform-inventory`、`obom`、`domain-bom` 與 `ai-bom` 皆可使用。未指定時不寫入作者，`metadata.tools` 只包含 koda-bom。`metadata.lifecycles` 對線上主機、其容器與匯入的主機紀錄為 `operations`，對目錄、映像與獨立的 `domain-bom` 為 `post-build`。
+
+記錄到的組織（例如 RPM 的 vendor）會成為元件的 `supplier`。每個軟體元件在 `koda:component:unknown` 中說明收集器無法判定的內容，在 `koda:component:withheld` 中說明已知但刻意省略的內容，值為 `producer`、`version`、`identifier`、`hash`、`license` 的逗號分隔清單。套件中記錄的維護者或作者屬於個人聯絡資訊，因此省略。套件資料庫不保存已安裝套件的雜湊，所以作業系統套件的 `hash` 為 unknown。被掃描的目標相依於所有未被其他元件相依的元件，`compositions` 列出其 `incomplete` 聲明所涵蓋的目標。
+
+收集器不會為其輸出簽章。如需作者簽章，請以貴組織的金鑰對 `SHA256SUMS` 簽章，例如 `gpg --detach-sign SHA256SUMS`，並將簽章隨收集結果一併交付。
 
 ## 在另一台主機建置
 

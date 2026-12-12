@@ -41,7 +41,7 @@ func addAssetComponents(raw []byte, format string, assets []model.Asset) ([]byte
 		if err := addSPDXAssets(doc, assets); err != nil {
 			return nil, err
 		}
-	} else if err := addCycloneDXAssets(doc, assets); err != nil {
+	} else if err := addCycloneDXAssets(doc, assets, format == CycloneDX17Filename); err != nil {
 		return nil, err
 	}
 	return json.MarshalIndent(doc, "", "  ")
@@ -66,8 +66,12 @@ func appendRecords[T any](doc map[string]json.RawMessage, field string, values [
 	return err
 }
 
-func addCycloneDXAssets(doc map[string]json.RawMessage, assets []model.Asset) error {
+func addCycloneDXAssets(doc map[string]json.RawMessage, assets []model.Asset, spec17 bool) error {
 	rows := make([]map[string]any, 0, len(assets))
+	var cryptoTypes map[string]string
+	if spec17 {
+		cryptoTypes = relatedCryptoTypes(assets)
+	}
 	dependencies := map[string][]string{}
 	services := map[string]map[string]any{}
 	for _, asset := range assets {
@@ -103,6 +107,9 @@ func addCycloneDXAssets(doc map[string]json.RawMessage, assets []model.Asset) er
 		}
 		if len(asset.Crypto) > 0 {
 			row["cryptoProperties"] = asset.Crypto
+			if spec17 {
+				row["cryptoProperties"] = cryptoProperties17(asset.Crypto, cryptoTypes)
+			}
 		}
 		rows = append(rows, row)
 		if asset.ParentID != "" {
@@ -159,6 +166,123 @@ func addCycloneDXAssets(doc map[string]json.RawMessage, assets []model.Asset) er
 		return appendRecords(doc, "dependencies", records)
 	}
 	return nil
+}
+
+// relatedCryptoTypes names each cryptographic asset the way a 1.7
+// relatedCryptographicAsset type does, e.g. "algorithm" or "publicKey".
+func relatedCryptoTypes(assets []model.Asset) map[string]string {
+	types := map[string]string{}
+	for _, asset := range assets {
+		var crypto struct {
+			AssetType string `json:"assetType"`
+			Material  struct {
+				Type string `json:"type"`
+			} `json:"relatedCryptoMaterialProperties"`
+		}
+		if json.Unmarshal(asset.Crypto, &crypto) != nil || crypto.AssetType == "" {
+			continue
+		}
+		if crypto.AssetType == "related-crypto-material" && crypto.Material.Type != "" {
+			kind, rest, _ := strings.Cut(crypto.Material.Type, "-")
+			if rest != "" {
+				kind += strings.ToUpper(rest[:1]) + rest[1:]
+			}
+			types[asset.ID] = kind
+			continue
+		}
+		types[asset.ID] = crypto.AssetType
+	}
+	return types
+}
+
+// ellipticCurves17 maps curve names to the identifiers CycloneDX 1.7 accepts
+// for ellipticCurve. A curve without an exact identifier keeps 1.6 curve.
+var ellipticCurves17 = map[string]string{"P-192": "nist/P-192", "P-224": "nist/P-224", "P-256": "nist/P-256", "P-384": "nist/P-384", "P-521": "nist/P-521", "Ed25519": "other/Ed25519", "Ed448": "other/Ed448", "secp256k1": "secg/secp256k1"}
+
+// cryptoProperties17 rewrites the fields CycloneDX 1.7 deprecates into their
+// 1.7 replacements. Shapes it does not recognize are returned unchanged. No
+// certificate fingerprint is added: 1.7 defines it as a hash that excludes the
+// signature, and the hash on the component covers the whole certificate.
+func cryptoProperties17(raw json.RawMessage, types map[string]string) json.RawMessage {
+	var crypto map[string]json.RawMessage
+	if json.Unmarshal(raw, &crypto) != nil {
+		return raw
+	}
+	changed := false
+	group := func(name string, rewrite func(map[string]json.RawMessage) bool) {
+		var props map[string]json.RawMessage
+		if len(crypto[name]) == 0 || json.Unmarshal(crypto[name], &props) != nil || !rewrite(props) {
+			return
+		}
+		if value, err := json.Marshal(props); err == nil {
+			crypto[name], changed = value, true
+		}
+	}
+	group("algorithmProperties", func(props map[string]json.RawMessage) bool {
+		var curve string
+		if json.Unmarshal(props["curve"], &curve) != nil || ellipticCurves17[curve] == "" || props["ellipticCurve"] != nil {
+			return false
+		}
+		props["ellipticCurve"], _ = json.Marshal(ellipticCurves17[curve])
+		delete(props, "curve")
+		return true
+	})
+	for _, name := range []string{"certificateProperties", "relatedCryptoMaterialProperties", "protocolProperties"} {
+		group(name, func(props map[string]json.RawMessage) bool {
+			var related []map[string]string
+			if props["relatedCryptographicAssets"] != nil && json.Unmarshal(props["relatedCryptographicAssets"], &related) != nil {
+				return false
+			}
+			changed := false
+			relate := func(kind, ref string) {
+				for _, r := range related {
+					if r["ref"] == ref {
+						return
+					}
+				}
+				item := map[string]string{"ref": ref}
+				if kind != "" {
+					item["type"] = kind
+				}
+				related = append(related, item)
+			}
+			for _, key := range [][2]string{{"signatureAlgorithmRef", "algorithm"}, {"subjectPublicKeyRef", "publicKey"}, {"algorithmRef", "algorithm"}} {
+				var ref string
+				if props[key[0]] != nil && json.Unmarshal(props[key[0]], &ref) == nil && ref != "" {
+					relate(key[1], ref)
+					delete(props, key[0])
+					changed = true
+				}
+			}
+			var refs []string
+			if props["cryptoRefArray"] != nil && json.Unmarshal(props["cryptoRefArray"], &refs) == nil {
+				for _, ref := range refs {
+					relate(types[ref], ref)
+				}
+				delete(props, "cryptoRefArray")
+				changed = true
+			}
+			if len(related) > 0 {
+				props["relatedCryptographicAssets"], _ = json.Marshal(related)
+			}
+			if name != "certificateProperties" {
+				return changed
+			}
+			var extension string
+			if props["certificateExtension"] != nil && json.Unmarshal(props["certificateExtension"], &extension) == nil {
+				if props["certificateFileExtension"] == nil {
+					props["certificateFileExtension"] = props["certificateExtension"]
+				}
+				delete(props, "certificateExtension")
+				changed = true
+			}
+			return changed
+		})
+	}
+	if value, err := json.Marshal(crypto); err == nil && changed {
+		return value
+	}
+	return raw
 }
 
 func addSPDXAssets(doc map[string]json.RawMessage, assets []model.Asset) error {

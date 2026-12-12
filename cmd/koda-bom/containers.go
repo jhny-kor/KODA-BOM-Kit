@@ -341,7 +341,11 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 	exposure := collect.ExposureByExecutable(inventory, s.RootFS, byExecutable)
 	report.Status = collectionStatus(report.Issues)
 	coverage := collect.NewCollectionCoverage(report.Status, "container-filesystem", report.PackageCount, 0, 0, report.Issues)
-	err = collect.WriteSBOMsWithAssets(ctx, out, options.format, inventory, report.Status == "partial", &coverage, certificates, options.cyclonedx17)
+	phase := collect.PhaseOperations // a container on the host, running or stopped
+	if s.State != "running" && s.State != "stopped" {
+		phase = collect.PhasePostBuild // an image no container uses
+	}
+	err = collect.WriteSBOMsWithAssets(ctx, out, options.format, inventory, report.Status == "partial", &coverage, certificates, options.cyclonedx17, phase)
 	if err == nil {
 		err = collect.AnnotateSBOMs(out, append(collect.HostProperties(options.host), containerProperties(s.Container)...), collect.MergeProperties(exposure.Properties(), integrity.Properties(), origins.Properties()))
 	}

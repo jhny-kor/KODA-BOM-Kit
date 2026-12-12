@@ -50,7 +50,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## Recreate the operating graph or merge a set
 
-The host OBOM relates listening sockets, processes and installed packages. A local bind address alone does not establish external reachability. Add `--kubernetes-evidence` or `--network-evidence` for matching exported observations. Set `set_dir` to the directory containing `bom-set.json` from the split operation. Keep the relationship files and checksums together. Archived sets using `mlbom.cdx.json` can still be merged.
+The host OBOM relates listening sockets, processes and installed packages. A local bind address alone does not establish external reachability. Add `--kubernetes-evidence` or `--network-evidence` for matching exported observations. Set `set_dir` to the directory containing `bom-set.json` from the split operation. Keep the relationship files and checksums together. Archived sets using `mlbom.cdx.json` can still be merged. A process component is named after its executable and keeps the PID in `koda:obom:pid`.
 
 ```sh
 ./koda-bom obom --collection ./previous-host-scan --output-dir ./replayed --cyclonedx-17
@@ -120,6 +120,12 @@ Set `run_dir` to the result path printed by the collector. The exit codes are 0 
 ```sh
 (cd "$run_dir" && sha256sum -c SHA256SUMS)
 ```
+
+`--author 'Example Agency'` records the organization that ran the collector as the SBOM author, in `metadata.authors` and as the SPDX `Organization:` creator, in every document of the run. A scan, `aix-import`, `asset-import`, `platform-inventory`, `obom`, `domain-bom` and `ai-bom` accept it. Without it no author is written and `metadata.tools` names only koda-bom. `metadata.lifecycles` is `operations` for a live host, its containers and imported host records, and `post-build` for a directory, an image or a standalone `domain-bom`.
+
+A recorded organization such as an RPM vendor becomes the component `supplier`. Each software component states what the collector could not determine in `koda:component:unknown` and what it knows but leaves out in `koda:component:withheld`, as a comma-separated list of `producer`, `version`, `identifier`, `hash` and `license`. A maintainer or author recorded for a package is withheld because it is a personal contact detail. Package databases hold no hash of the installed package, so `hash` is unknown for operating-system packages. The scanned target depends on every component that no other component depends on, and `compositions` names the target that its `incomplete` claim covers.
+
+The collector does not sign its output. For an author signature, sign `SHA256SUMS` with your organization's key, for example `gpg --detach-sign SHA256SUMS`, and deliver the signature with the collection.
 
 ## Build on a separate machine
 

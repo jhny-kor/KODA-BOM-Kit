@@ -96,6 +96,21 @@ type summary struct {
 
 func main() { os.Exit(run(os.Args[1:])) }
 
+// authorFlag sets model.SBOMAuthor, the author named in every document of the run.
+type authorFlag struct{}
+
+func (authorFlag) String() string { return model.SBOMAuthor }
+func (authorFlag) Set(value string) error {
+	if value == "" || !validAssetTag(value) {
+		return fmt.Errorf("author must be 1 to 128 printable characters without surrounding spaces")
+	}
+	model.SBOMAuthor = value
+	return nil
+}
+func bindAuthor(flags *flag.FlagSet) {
+	flags.Var(authorFlag{}, "author", "organization running the collector, recorded as the SBOM author (max 128 characters)")
+}
+
 // validAssetTag accepts an empty tag (unset) or a short single-line label.
 func validAssetTag(tag string) bool {
 	if tag == "" {
@@ -209,6 +224,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	flags.BoolVar(&noImages, "no-images", false, "skip stopped containers and local images not used by a container (live host only)")
 	flags.Var(&livepatchEvidence, "livepatch-evidence", "local sanitized client status evidence (repeatable, live host only)")
 	flags.Var(&assetEvidence, "asset-evidence", "local supplementary hardware/software evidence (repeatable)")
+	bindAuthor(flags)
 	flags.StringVar(&assetTag, "asset-tag", "", "operator label stored in the SBOM to identify this host (max 128 characters)")
 	if e := flags.Parse(args); e != nil {
 		return 2
@@ -735,7 +751,13 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	phaseStart = time.Now()
 	coverage := collect.NewCollectionCoverage(report.Status, report.Source.Type, report.PackageCount+report.AssetCount, len(report.ExcludedDirectories), configuredExcludePatternCount, report.Issues)
 	coverage.IncludeAllOccurrences = multiple
-	e = collect.WriteSBOMsWithAssets(ctx, dir, format, inventory, report.Status == "partial", &coverage, assets, cyclonedx17)
+	// Installed software seen on a running host is an operations inventory;
+	// a directory or image is analyzed after its build.
+	phase := collect.PhasePostBuild
+	if target == "/" && image == "" && !multiple {
+		phase = collect.PhaseOperations
+	}
+	e = collect.WriteSBOMsWithAssets(ctx, dir, format, inventory, report.Status == "partial", &coverage, assets, cyclonedx17, phase)
 	if e == nil {
 		e = collect.AnnotateSBOMs(dir, collect.HostProperties(host), collect.MergeProperties(collect.ListeningByPURL(contextData).Properties(), integrity.Properties(), origins.Properties(), services))
 	}
@@ -794,7 +816,10 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			return fail("domain-bom", err)
 		}
 	}
-	if err := writeDomainBOMs(dir, domainDocs, start); err != nil {
+	if err := writeDomainBOMs(dir, domainDocs, start, phase); err != nil {
+		return fail("domain-bom", err)
+	}
+	if err := linkManufacturingBOM(dir); err != nil {
 		return fail("domain-bom", err)
 	}
 	sort.Strings(report.ExcludedPaths)

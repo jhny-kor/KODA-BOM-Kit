@@ -1,6 +1,22 @@
 package model
 
-import "encoding/json"
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+)
+
+// SBOMAuthor is the organization operating the collector, from --author. It is
+// process-wide because every document one run writes has the same author.
+var SBOMAuthor string
+
+// BOMSerial derives a CycloneDX serialNumber (UUID version 8) from a seed.
+func BOMSerial(seed string) string {
+	sum := sha256.Sum256([]byte(seed))
+	sum[6] = (sum[6] & 0x0f) | 0x80
+	sum[8] = (sum[8] & 0x3f) | 0x80
+	return fmt.Sprintf("urn:uuid:%x-%x-%x-%x-%x", sum[0:4], sum[4:6], sum[6:8], sum[8:10], sum[10:16])
+}
 
 type Issue struct {
 	Target    string `json:"target,omitempty"`

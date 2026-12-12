@@ -61,6 +61,11 @@ func TestJavaUnpackedWebApplication(t *testing.T) {
 			Ref       string
 			DependsOn []string
 		}
+		Metadata struct {
+			Component struct {
+				Ref string `json:"bom-ref"`
+			}
+		}
 	}
 	readJavaTestSBOM(t, out, "sbom.cdx.json", &cdx)
 	purls := map[string]string{}
@@ -69,6 +74,9 @@ func TestJavaUnpackedWebApplication(t *testing.T) {
 	}
 	edges := map[[2]string]bool{}
 	for _, d := range cdx.Dependencies {
+		if d.Ref == cdx.Metadata.Component.Ref {
+			continue // the scanned target lists its top-level components
+		}
 		for _, to := range d.DependsOn {
 			edges[[2]string{purls[d.Ref], purls[to]}] = true
 		}

@@ -5,6 +5,7 @@ import (
 	"path"
 	"reflect"
 	"strings"
+	"sync"
 
 	packageurl "github.com/anchore/packageurl-go"
 	"github.com/anchore/syft/syft/artifact"
@@ -68,6 +69,9 @@ func ScrubMetadata(s *sbom.SBOM) {
 			}
 			p.PURL = privacyPURL(p.PURL)
 			p.Locations = privacyLocations(p.Locations, root)
+			if hadProducer(p.Metadata) {
+				producerWithheld.Store(string(p.ID()), struct{}{})
+			}
 			p.Metadata = privacyMetadata(p.Metadata, root)
 			licenses := []pkg.License{}
 			for _, license := range p.Licenses.ToSlice() {
@@ -201,6 +205,33 @@ func privacyMetadata(value any, root string) any {
 	}
 	return v.Interface()
 }
+
+// producerWithheld holds the IDs of packages whose maintainer or author the
+// privacy filter removed, so the output states "withheld" only where that is true.
+var producerWithheld sync.Map
+
+func hadProducer(metadata any) bool {
+	v := reflect.ValueOf(metadata)
+	for v.IsValid() && (v.Kind() == reflect.Pointer || v.Kind() == reflect.Interface) {
+		if v.IsNil() {
+			return false
+		}
+		v = v.Elem()
+	}
+	if !v.IsValid() || v.Kind() != reflect.Struct {
+		return false
+	}
+	for i := 0; i < v.NumField(); i++ {
+		switch privacyName(v.Type().Field(i).Name) {
+		case "author", "authors", "authoremail", "maintainer", "maintainers", "packager":
+			if !v.Field(i).IsZero() {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func privacyName(name string) string {
 	return strings.Map(func(r rune) rune {
 		if r >= 'A' && r <= 'Z' {

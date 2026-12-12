@@ -140,13 +140,28 @@ sudo ./koda-bom --output-dir ./koda-results
 
 モデルは `machine-learning-model`、データセットは `data` です。依存関係と `modelCard.modelParameters.datasets` の参照を保持します。基盤モデル・データセットは `name` が必須で、`version`、`sha256`、`source`、`license` は任意です。これらは供給者の宣言として記録し、指定した主成果物のハッシュを直接検証します。
 
-G7 SBOM for AIのモデル項目に対応する任意フィールド `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations` を指定できます。`purl` はモデル識別子、`supplier` は提供者、`documentation` はモデルカードまたは学習文書のURLです。`trainingApproach` は `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` のいずれかです。これらは構成要素、`externalReferences`、`modelCard`（`approach`、`considerations`）に記録します。データセットには `description`, `classification`, `sensitiveData`（例: `PII`、`copyright`）も指定でき、`data` 項目に記録します。Hugging Faceキャッシュのスナップショット（`models--<owner>--<name>/snapshots/<revision>`）で見つかったモデルには `pkg:huggingface/<owner>/<name>@<revision>` を、モデルカードで `<owner>/<name>` 形式のリポジトリIDで示された基盤モデルにはリビジョンなしの同じpurlを記録します。すべてのドメインBOMは生成時刻とkoda-bomのバージョンを `metadata.timestamp`, `metadata.tools` に記録し、ホスト収集では収集開始時刻を使います。
+G7 SBOM for AIのモデル項目に対応する任意フィールド `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations` を指定できます。`purl` はモデル識別子、`supplier` は提供者、`documentation` はモデルカードまたは学習文書のURLです。`trainingApproach` は `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` のいずれかです。これらは構成要素、`externalReferences`、`modelCard`（`approach`、`considerations`）に記録します。データセットには `description`, `classification`, `sensitiveData`（例: `PII`、`copyright`）も指定でき、`data` 項目に記録します。Hugging Faceキャッシュのスナップショット（`models--<owner>--<name>/snapshots/<revision>`）で見つかったモデルには `pkg:huggingface/<owner>/<name>@<revision>` を、モデルカードで `<owner>/<name>` 形式のリポジトリIDで示された基盤モデルにはリビジョンなしの同じpurlを記録します。すべてのドメインBOMは生成時刻とkoda-bomのバージョンを `metadata.timestamp`, `metadata.tools` に記録し、ホスト収集では収集開始時刻を使います。また、1.6と1.7のファイルで共通の `serialNumber`、ライフサイクル段階、指定した場合は `--author`、列挙した構成要素とサービスを示す `compositions` を持ちます。
+
+`license` がSPDX識別子そのものである場合は `license.id`、それ以外の文字列は `license.name` として書き込みます。宣言すれば、G7の残りの項目を記録する任意フィールドもあります。`inputs` と `outputs`（`text` などの形式）は `modelCard.modelParameters` に、`metrics`（`type`、`value`、任意の `slice`）は `quantitativeAnalysis.performanceMetrics` に、`securityReferences`（`threat-model`、`risk-assessment`、`security-contact` などの `type` と `url`）は `externalReferences` に入ります。`system`（`name`、任意の `version`、`producer`、`description`）は、モデルに依存する `application` 構成要素としてAIシステムを追加します。データセットには `owner` と `contents` のURLも指定でき、それぞれ `data.governance.owners` と `data.contents.url` に書き込みます。各リストは最大64件です。
+
+```json
+{
+  "inputs": ["text"],
+  "outputs": ["label"],
+  "metrics": [{"type": "accuracy", "value": "0.91", "slice": "validation"}],
+  "securityReferences": [{"type": "threat-model", "url": "https://models.example.invalid/example-model/threats"}],
+  "system": {"name": "ticket-triage", "version": "1.0", "producer": "Example Labs"},
+  "datasets": [{"name": "training-data", "owner": "Example Data Office", "contents": "https://data.example.invalid/training/files"}]
+}
+```
+
+G7の一覧は任意であり、コレクターは観測した内容と宣言された内容だけを記録します。性能の測定、セキュリティ統制の評価、データセットの来歴の追跡は行いません。インフラの項目は同じホストのSBOM、HBOM、OBOMにあります。
 
 ## MBOM
 
 ### ソフトウェアのビルド証拠
 
-`--provenance` はSLSA provenance v1を含むin-toto Statement v1です。実成果物を `--provenance-artifact` で指定し、`subject` のちょうど1件とSHA-256が一致する必要があります。ビルダー、ビルド種別、入力、実行ID、開始・終了時刻を `formulation.workflows` に記録します。外部・内部パラメーターの原文は省略します。[SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
+`--provenance` はSLSA provenance v1を含むin-toto Statement v1です。実成果物を `--provenance-artifact` で指定し、`subject` のちょうど1件とSHA-256が一致する必要があります。ビルダー、ビルド種別、入力、実行ID、開始・終了時刻を `formulation.workflows` に記録します。外部・内部パラメーターの原文は省略します。`mbom.cdx.json` を書き出すスキャンでは、`sbom.cdx.json` が `formulation` 型の `externalReferences` 項目でMBOMを指し、その値はMBOMのBOM-Link `urn:cdx:<serial>/1` です。[SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
 
 必須項目は `_type=https://in-toto.io/Statement/v1`、`predicateType=https://slsa.dev/provenance/v1`、`subject[].name`、`subject[].digest.sha256`、`predicate.buildDefinition.buildType`、`predicate.runDetails.builder.id` です。`resolvedDependencies` と `runDetails.metadata` の `invocationId`、`startedOn`、`finishedOn` は存在すれば使います。DSSEは外部で検証・展開したStatement JSONを指定します。
 

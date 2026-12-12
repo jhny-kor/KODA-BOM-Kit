@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -18,6 +20,7 @@ import (
 	"koda.local/security-sbom-linux/internal/collect"
 	"koda.local/security-sbom-linux/internal/domainbom"
 	"koda.local/security-sbom-linux/internal/localfs"
+	"koda.local/security-sbom-linux/internal/model"
 	"koda.local/security-sbom-linux/internal/obom"
 )
 
@@ -69,7 +72,7 @@ func (d domainFlags) generate(ctx context.Context, dual bool) (map[string][]byte
 	return domainbom.Generate(ctx, options)
 }
 
-func writeDomainBOMs(dir string, documents map[string][]byte, generated time.Time) (err error) {
+func writeDomainBOMs(dir string, documents map[string][]byte, generated time.Time, phase string) (err error) {
 	var written []string
 	defer func() {
 		if err != nil {
@@ -82,7 +85,11 @@ func writeDomainBOMs(dir string, documents map[string][]byte, generated time.Tim
 	stamp, _ := json.Marshal(generated.UTC().Format(time.RFC3339))
 	tools, _ := json.Marshal(map[string]any{"components": []map[string]string{{"type": "application", "name": "koda-bom", "version": version}}})
 	for name, document := range documents {
-		if document, err = stampDomainBOM(document, stamp, tools); err != nil {
+		documentPhase := phase
+		if strings.HasPrefix(name, "mbom") { // how a product was made, whatever host holds the evidence
+			documentPhase = collect.PhasePostBuild
+		}
+		if document, err = stampDomainBOM(document, stamp, tools, documentPhase); err != nil {
 			return err
 		}
 		file, createErr := os.OpenFile(filepath.Join(dir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
@@ -105,8 +112,10 @@ func writeDomainBOMs(dir string, documents map[string][]byte, generated time.Tim
 	return nil
 }
 
-// RawMessage leaves every other value unchanged (numbers stay exact); only the two metadata fields change.
-func stampDomainBOM(document, stamp, tools []byte) ([]byte, error) {
+// RawMessage leaves every other value unchanged (numbers stay exact). Besides the
+// generation time and tool, the stamp names the author and lifecycle phase,
+// gives the document a serial number and scopes its completeness claim.
+func stampDomainBOM(document, stamp, tools []byte, phase string) ([]byte, error) {
 	var doc, metadata map[string]json.RawMessage
 	if err := json.Unmarshal(document, &doc); err != nil {
 		return nil, err
@@ -120,7 +129,47 @@ func stampDomainBOM(document, stamp, tools []byte) ([]byte, error) {
 		metadata = map[string]json.RawMessage{}
 	}
 	metadata["timestamp"], metadata["tools"] = stamp, tools
+	if phase != "" {
+		metadata["lifecycles"], _ = json.Marshal([]map[string]string{{"phase": phase}})
+	}
+	if model.SBOMAuthor != "" {
+		metadata["authors"], _ = json.Marshal([]map[string]string{{"name": model.SBOMAuthor}})
+	}
 	doc["metadata"], _ = json.Marshal(metadata)
+	// A completeness claim without a subject describes nothing: name the listed
+	// components and services. An empty document keeps its unscoped claim.
+	var listed []struct {
+		Ref string `json:"bom-ref"`
+	}
+	var refs []string
+	for _, field := range []string{"components", "services"} {
+		if json.Unmarshal(doc[field], &listed) == nil {
+			for _, item := range listed {
+				if item.Ref != "" {
+					refs = append(refs, item.Ref)
+				}
+			}
+		}
+		listed = nil
+	}
+	var compositions []map[string]json.RawMessage
+	if len(refs) > 0 && json.Unmarshal(doc["compositions"], &compositions) == nil {
+		for _, c := range compositions {
+			if len(c["assemblies"]) == 0 {
+				c["assemblies"], _ = json.Marshal(refs)
+			}
+		}
+		doc["compositions"], _ = json.Marshal(compositions)
+	}
+	// Derived without the specification version: the 1.6 and 1.7 files are one BOM.
+	if len(doc["serialNumber"]) == 0 {
+		seed := sha256.New()
+		for _, field := range []string{"metadata", "components", "services", "dependencies", "formulation"} {
+			seed.Write(doc[field])
+			seed.Write([]byte{0})
+		}
+		doc["serialNumber"], _ = json.Marshal(model.BOMSerial(hex.EncodeToString(seed.Sum(nil))))
+	}
 	raw, err := json.MarshalIndent(doc, "", "  ")
 	return append(raw, '\n'), err
 }
@@ -133,6 +182,9 @@ func runBOMCommand(command string, args []string) int {
 	timeout := flags.Duration("timeout", 30*time.Minute, "maximum duration, 0 disables the limit")
 	var input string
 	var domain domainFlags
+	if command == "domain-bom" || command == "ai-bom" { // split and merge keep the authors of their sources
+		bindAuthor(flags)
+	}
 	switch command {
 	case "bom-split":
 		flags.StringVar(&input, "collection", "", "existing KODA collection directory containing sbom.cdx.json")
@@ -232,7 +284,7 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 			}
 		}
 		if err == nil {
-			err = writeDomainBOMs(staging, docs, time.Now())
+			err = writeDomainBOMs(staging, docs, time.Now(), collect.PhasePostBuild)
 		}
 	default:
 		return "", errors.New("unknown BOM command")
@@ -396,4 +448,53 @@ func splitScanBOMs(ctx context.Context, dir string, dual bool) (err error) {
 		published = append(published, target)
 	}
 	return os.Rename(sumFile, filepath.Join(dir, "SHA256SUMS"))
+}
+
+// linkManufacturingBOM points the inventory at the manufacturing BOM written
+// beside it, with a CycloneDX BOM-Link in an external reference of type formulation.
+func linkManufacturingBOM(dir string) error {
+	raw, err := os.ReadFile(filepath.Join(dir, "mbom.cdx.json"))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var mbom struct {
+		SerialNumber string
+		Formulation  []json.RawMessage
+	}
+	if err = json.Unmarshal(raw, &mbom); err != nil {
+		return err
+	}
+	id, ok := strings.CutPrefix(mbom.SerialNumber, "urn:uuid:")
+	if !ok || len(mbom.Formulation) == 0 {
+		return nil
+	}
+	link := map[string]string{"type": "formulation", "url": "urn:cdx:" + id + "/1", "comment": "mbom.cdx.json in this collection"}
+	for _, name := range []string{"sbom.cdx.json", collect.CycloneDX17Filename} {
+		path := filepath.Join(dir, name)
+		raw, err = os.ReadFile(path)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		var doc map[string]json.RawMessage
+		if err = json.Unmarshal(raw, &doc); err != nil {
+			return err
+		}
+		var references []json.RawMessage
+		_ = json.Unmarshal(doc["externalReferences"], &references)
+		encoded, _ := json.Marshal(link)
+		doc["externalReferences"], _ = json.Marshal(append(references, encoded))
+		if raw, err = json.MarshalIndent(doc, "", "  "); err != nil {
+			return err
+		}
+		if err = os.WriteFile(path, append(raw, '\n'), 0600); err != nil {
+			return err
+		}
+	}
+	return nil
 }

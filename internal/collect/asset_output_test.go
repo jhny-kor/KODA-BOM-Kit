@@ -1,7 +1,10 @@
 package collect
 
 import (
+	"bytes"
 	"encoding/json"
+	"reflect"
+	"strings"
 	"testing"
 
 	"koda.local/security-sbom-linux/internal/model"
@@ -91,5 +94,66 @@ func TestCryptoConsumersAndHardwareDependencies(t *testing.T) {
 	}
 	if len(links["board"]) != 1 || links["board"][0] != "dimm" || len(links[doc.Services[0].Ref]) != 1 || links[doc.Services[0].Ref][0] != "protocol" {
 		t.Fatalf("links %+v", links)
+	}
+}
+
+func TestCycloneDX17CryptoPropertiesReplaceDeprecatedFields(t *testing.T) {
+	sha := strings.Repeat("ab", 32)
+	assets := []model.Asset{
+		{ID: "ec", Kind: "cryptographic-asset", Name: "ECDSA-P-256", Source: "x509", Crypto: json.RawMessage(`{"assetType":"algorithm","algorithmProperties":{"curve":"P-256","primitive":"signature"}}`)},
+		{ID: "brainpool", Kind: "cryptographic-asset", Name: "brainpool", Source: "x509", Crypto: json.RawMessage(`{"assetType":"algorithm","algorithmProperties":{"curve":"brainpoolP256r1","primitive":"signature"}}`)},
+		{ID: "ed", Kind: "cryptographic-asset", Name: "Ed25519", Source: "x509", Crypto: json.RawMessage(`{"assetType":"algorithm","algorithmProperties":{"curve":"Ed25519","primitive":"signature"}}`)},
+		{ID: "sig", Kind: "cryptographic-asset", Name: "ECDSA-SHA256", Source: "x509", Crypto: json.RawMessage(`{"assetType":"algorithm","algorithmProperties":{"primitive":"signature"}}`)},
+		{ID: "key", Kind: "cryptographic-asset", Name: "key", Source: "x509", Crypto: json.RawMessage(`{"assetType":"related-crypto-material","relatedCryptoMaterialProperties":{"algorithmRef":"ec","type":"public-key"}}`)},
+		{ID: "cert", Kind: "cryptographic-asset", Name: "X.509 certificate", Source: "a.crt", SHA256: sha, Crypto: json.RawMessage(`{"assetType":"certificate","certificateProperties":{"certificateExtension":"crt","certificateFormat":"X.509","signatureAlgorithmRef":"sig","subjectPublicKeyRef":"key"}}`)},
+		{ID: "tls", Kind: "cryptographic-asset", Name: "nginx TLS 1.2 declaration", Source: "nginx.conf", Crypto: json.RawMessage(`{"assetType":"protocol","protocolProperties":{"cipherSuites":[{"name":"AES128-SHA"}],"cryptoRefArray":["cert"],"type":"tls","version":"1.2"}}`)},
+		{ID: "odd", Kind: "cryptographic-asset", Name: "odd", Source: "import", Crypto: json.RawMessage(`{"assetType":"certificate","certificateProperties":{"relatedCryptographicAssets":"opaque","signatureAlgorithmRef":"sig"}}`)},
+	}
+	crypto := func(format string) map[string]string {
+		rendered, err := addAssetComponents([]byte(`{}`), format, assets)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var doc struct {
+			Components []struct {
+				Ref    string          `json:"bom-ref"`
+				Crypto json.RawMessage `json:"cryptoProperties"`
+			}
+		}
+		if err := json.Unmarshal(rendered, &doc); err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]string{}
+		for _, c := range doc.Components {
+			var compact bytes.Buffer
+			if err := json.Compact(&compact, c.Crypto); err != nil {
+				t.Fatal(err)
+			}
+			got[c.Ref] = compact.String()
+		}
+		return got
+	}
+	legacy := crypto("sbom.cdx.json")
+	for _, a := range assets {
+		if legacy[a.ID] != string(a.Crypto) {
+			t.Fatalf("1.6 cryptoProperties changed for %s: %s", a.ID, legacy[a.ID])
+		}
+	}
+	want := map[string]string{
+		"ec":        `{"algorithmProperties":{"ellipticCurve":"nist/P-256","primitive":"signature"},"assetType":"algorithm"}`,
+		"brainpool": `{"assetType":"algorithm","algorithmProperties":{"curve":"brainpoolP256r1","primitive":"signature"}}`,
+		"ed":        `{"assetType":"algorithm","algorithmProperties":{"ellipticCurve":"other/Ed25519","primitive":"signature"}}`,
+		"sig":       `{"assetType":"algorithm","algorithmProperties":{"primitive":"signature"}}`,
+		"key":       `{"assetType":"related-crypto-material","relatedCryptoMaterialProperties":{"relatedCryptographicAssets":[{"ref":"ec","type":"algorithm"}],"type":"public-key"}}`,
+		"cert":      `{"assetType":"certificate","certificateProperties":{"certificateFileExtension":"crt","certificateFormat":"X.509","relatedCryptographicAssets":[{"ref":"sig","type":"algorithm"},{"ref":"key","type":"publicKey"}]}}`,
+		"tls":       `{"assetType":"protocol","protocolProperties":{"cipherSuites":[{"name":"AES128-SHA"}],"relatedCryptographicAssets":[{"ref":"cert","type":"certificate"}],"type":"tls","version":"1.2"}}`,
+		"odd":       string(assets[7].Crypto),
+	}
+	got := crypto(CycloneDX17Filename)
+	for ref, text := range want {
+		var a, b any
+		if json.Unmarshal([]byte(text), &a) != nil || json.Unmarshal([]byte(got[ref]), &b) != nil || !reflect.DeepEqual(a, b) {
+			t.Fatalf("1.7 cryptoProperties for %s:\n got %s\nwant %s", ref, got[ref], text)
+		}
 	}
 }

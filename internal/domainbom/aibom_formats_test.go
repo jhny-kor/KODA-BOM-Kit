@@ -142,7 +142,8 @@ func TestModelCardRefsAndServingProcess(t *testing.T) {
 		t.Fatalf("properties %+v", props)
 	}
 	card := primary["modelCard"].(object)
-	if card["modelParameters"].(object)["task"] != "text-generation" || len(primary["licenses"].([]object)) != 1 {
+	// Hugging Face's lowercase tag is not an exact SPDX ID, so it stays a licence name.
+	if card["modelParameters"].(object)["task"] != "text-generation" || !reflect.DeepEqual(primary["licenses"], []object{{"license": object{"name": "apache-2.0"}}}) {
 		t.Fatalf("model card %+v licenses %+v", card, primary["licenses"])
 	}
 	if len(found.Dependencies) != 1 || len(found.Dependencies[0]["dependsOn"].([]string)) != 2 {

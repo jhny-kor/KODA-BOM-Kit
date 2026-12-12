@@ -50,7 +50,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 
 ## Recréer le graphe opérationnel ou fusionner un jeu de données
 
-L’OBOM relie sockets en écoute, processus et paquets installés. L’adresse d’écoute locale ne suffit pas à établir la joignabilité depuis l’extérieur. Ajoutez des observations exportées avec `--kubernetes-evidence` ou `--network-evidence`. Affectez à `set_dir` le répertoire de découpage contenant `bom-set.json`. Conservez les relations et les sommes de contrôle. Les jeux archivés sous l’ancien nom `mlbom.cdx.json` restent utilisables.
+L’OBOM relie sockets en écoute, processus et paquets installés. L’adresse d’écoute locale ne suffit pas à établir la joignabilité depuis l’extérieur. Ajoutez des observations exportées avec `--kubernetes-evidence` ou `--network-evidence`. Affectez à `set_dir` le répertoire de découpage contenant `bom-set.json`. Conservez les relations et les sommes de contrôle. Les jeux archivés sous l’ancien nom `mlbom.cdx.json` restent utilisables. Un composant de processus porte le nom de son exécutable et conserve le PID dans `koda:obom:pid`.
 
 ```sh
 ./koda-bom obom --collection ./previous-host-scan --output-dir ./replayed --cyclonedx-17
@@ -120,6 +120,12 @@ Affectez à `run_dir` le chemin indiqué par le collecteur. Les codes de sortie 
 ```sh
 (cd "$run_dir" && sha256sum -c SHA256SUMS)
 ```
+
+`--author 'Example Agency'` enregistre l’organisation qui a exécuté le collecteur comme auteur du SBOM, dans `metadata.authors` et comme créateur `Organization:` SPDX, dans tous les documents de l’exécution. Une analyse, `aix-import`, `asset-import`, `platform-inventory`, `obom`, `domain-bom` et `ai-bom` l’acceptent. Sans cette option, aucun auteur n’est écrit et `metadata.tools` ne nomme que koda-bom. `metadata.lifecycles` vaut `operations` pour un hôte actif, ses conteneurs et les enregistrements d’hôte importés, et `post-build` pour un répertoire, une image ou un `domain-bom` autonome.
+
+Une organisation enregistrée, comme le fournisseur d’un RPM, devient le `supplier` du composant. Chaque composant logiciel indique ce que le collecteur n’a pas pu déterminer dans `koda:component:unknown` et ce qu’il connaît mais omet dans `koda:component:withheld`, sous forme de liste séparée par des virgules de `producer`, `version`, `identifier`, `hash` et `license`. Le mainteneur ou l’auteur enregistré dans un paquet est omis, car il s’agit de coordonnées personnelles. Les bases de paquets ne contiennent aucun hachage du paquet installé ; `hash` est donc inconnu pour les paquets du système d’exploitation. La cible analysée dépend de chaque composant dont aucun autre composant ne dépend, et `compositions` nomme la cible que couvre sa déclaration `incomplete`.
+
+Le collecteur ne signe pas sa sortie. Pour une signature de l’auteur, signez `SHA256SUMS` avec la clé de votre organisation, par exemple `gpg --detach-sign SHA256SUMS`, et remettez la signature avec la collecte.
 
 ## Compiler sur une autre machine
 

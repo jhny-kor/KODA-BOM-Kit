@@ -72,7 +72,7 @@ func TestRuntimeGraphOwnershipAndUnknowns(t *testing.T) {
 		if c.PURL == "pkg:generic/unsafe@1" {
 			t.Fatal("cross-root package attribution")
 		}
-		if c.Name == "process 10" {
+		if c.Name == "server" && pidOf(c) == "10" {
 			process = c.Ref
 		}
 		if c.Name == "openssl" {
@@ -102,8 +102,29 @@ func TestRuntimeGraphOwnershipAndUnknowns(t *testing.T) {
 	if len(doc.Services) != 2 {
 		t.Fatalf("services %d", len(doc.Services))
 	}
-	if _, err = os.Stat(filepath.Join(out, "obom.cdx-1.7.json")); err != nil {
+	companion, err := os.ReadFile(filepath.Join(out, "obom.cdx-1.7.json"))
+	if err != nil {
 		t.Fatal(err)
+	}
+	// Both specification versions are one BOM: same serial number, tool named, completeness scoped to the host.
+	type header struct {
+		SerialNumber string
+		Metadata     struct {
+			Component struct {
+				Ref string `json:"bom-ref"`
+			}
+			Tools struct{ Components []map[string]string }
+		}
+		Compositions []struct{ Assemblies []string }
+	}
+	var first, second header
+	if json.Unmarshal(b, &first) != nil || json.Unmarshal(companion, &second) != nil {
+		t.Fatal("unreadable header")
+	}
+	if !strings.HasPrefix(first.SerialNumber, "urn:uuid:") || first.SerialNumber != second.SerialNumber ||
+		len(first.Metadata.Tools.Components) != 1 || first.Metadata.Tools.Components[0]["name"] != "koda-bom" ||
+		len(first.Compositions) != 1 || len(first.Compositions[0].Assemblies) != 1 || first.Compositions[0].Assemblies[0] != first.Metadata.Component.Ref {
+		t.Fatalf("header %+v", first)
 	}
 }
 func TestReplayChecksumsAndNoOverwrite(t *testing.T) {
@@ -326,7 +347,7 @@ func TestImageIdentityAndUnconfirmedMembership(t *testing.T) {
 			if c.Type == "container" && p.Name == "koda:obom:state" {
 				states[p.Value] = true
 			}
-			if c.Name == "process 11" && p.Name == "koda:obom:membership" && p.Value == "unconfirmed" {
+			if pidOf(c) == "11" && p.Name == "koda:obom:membership" && p.Value == "unconfirmed" {
 				unconfirmed = true
 			}
 		}
@@ -352,4 +373,14 @@ func TestOversizedSkippedScalarIsBounded(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "record exceeds") {
 		t.Fatalf("oversized scalar accepted: %v", err)
 	}
+}
+
+// Processes are named after their executable; the PID identifies one of them.
+func pidOf(c component) string {
+	for _, p := range c.Properties {
+		if p.Name == "koda:obom:pid" {
+			return p.Value
+		}
+	}
+	return ""
 }

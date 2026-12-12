@@ -140,13 +140,28 @@ Dùng `koda-model-1` để khai báo danh tính, phiên bản, giấy phép, ngu
 
 Mô hình dùng kiểu thành phần `machine-learning-model`, bộ dữ liệu dùng `data`. Quan hệ phụ thuộc và tham chiếu `modelCard.modelParameters.datasets` được giữ lại. Mỗi mô hình cơ sở hoặc bộ dữ liệu phải có `name` và có thể có `version`, `sha256`, `source`, `license`. Các siêu dữ liệu này do nhà cung cấp khai báo. Giá trị băm của tệp mô hình chính được cung cấp riêng sẽ được kiểm tra trực tiếp.
 
-Các trường tùy chọn cho các phần tử mô hình của G7 SBOM for AI: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` là định danh mô hình, `supplier` là nhà sản xuất và `documentation` là URL thẻ mô hình hoặc tài liệu huấn luyện. `trainingApproach` nhận `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Các giá trị này được ghi vào thành phần, `externalReferences` và `modelCard` (`approach`, `considerations`). Bộ dữ liệu còn nhận `description`, `classification`, `sensitiveData` (ví dụ `PII` hoặc `copyright`), ghi vào mục `data`. Mô hình tìm thấy trong ảnh chụp bộ nhớ đệm Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) nhận `pkg:huggingface/<owner>/<name>@<revision>`, còn mô hình cơ sở trong thẻ mô hình được ghi bằng ID kho `<owner>/<name>` nhận cùng purl nhưng không có bản sửa đổi. Mỗi BOM miền ghi thời điểm tạo và phiên bản koda-bom vào `metadata.timestamp`, `metadata.tools`; lần quét máy chủ dùng thời điểm bắt đầu quét.
+Các trường tùy chọn cho các phần tử mô hình của G7 SBOM for AI: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` là định danh mô hình, `supplier` là nhà sản xuất và `documentation` là URL thẻ mô hình hoặc tài liệu huấn luyện. `trainingApproach` nhận `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Các giá trị này được ghi vào thành phần, `externalReferences` và `modelCard` (`approach`, `considerations`). Bộ dữ liệu còn nhận `description`, `classification`, `sensitiveData` (ví dụ `PII` hoặc `copyright`), ghi vào mục `data`. Mô hình tìm thấy trong ảnh chụp bộ nhớ đệm Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) nhận `pkg:huggingface/<owner>/<name>@<revision>`, còn mô hình cơ sở trong thẻ mô hình được ghi bằng ID kho `<owner>/<name>` nhận cùng purl nhưng không có bản sửa đổi. Mỗi BOM miền ghi thời điểm tạo và phiên bản koda-bom vào `metadata.timestamp`, `metadata.tools`; lần quét máy chủ dùng thời điểm bắt đầu quét. Nó cũng mang `serialNumber` dùng chung cho tệp 1.6 và 1.7, giai đoạn vòng đời, `--author` khi được chỉ định, và `compositions` nêu các thành phần và dịch vụ đã liệt kê.
+
+Một `license` đúng là mã định danh SPDX được ghi thành `license.id`, văn bản khác ghi thành `license.name`. Khi bạn khai báo, các trường tùy chọn khác ghi nhận phần còn lại của G7: `inputs` và `outputs` (định dạng như `text`) vào `modelCard.modelParameters`, `metrics` (`type`, `value`, `slice` tùy chọn) vào `quantitativeAnalysis.performanceMetrics`, và `securityReferences` (`type` như `threat-model`, `risk-assessment` hoặc `security-contact`, cùng `url`) vào `externalReferences`. `system` (`name`, `version` tùy chọn, `producer`, `description`) thêm hệ thống AI dưới dạng thành phần `application` phụ thuộc vào mô hình. Bộ dữ liệu cũng nhận `owner` và URL `contents`, ghi vào `data.governance.owners` và `data.contents.url`. Mỗi danh sách có tối đa 64 mục.
+
+```json
+{
+  "inputs": ["text"],
+  "outputs": ["label"],
+  "metrics": [{"type": "accuracy", "value": "0.91", "slice": "validation"}],
+  "securityReferences": [{"type": "threat-model", "url": "https://models.example.invalid/example-model/threats"}],
+  "system": {"name": "ticket-triage", "version": "1.0", "producer": "Example Labs"},
+  "datasets": [{"name": "training-data", "owner": "Example Data Office", "contents": "https://data.example.invalid/training/files"}]
+}
+```
+
+Danh sách G7 mang tính tự nguyện và công cụ thu thập chỉ ghi những gì nó quan sát được hoặc những gì bạn khai báo. Công cụ không đo hiệu năng, không đánh giá biện pháp kiểm soát an ninh và không truy vết nguồn gốc bộ dữ liệu. Các mục hạ tầng nằm trong SBOM, HBOM và OBOM của cùng máy chủ.
 
 ## MBOM
 
 ### Nguồn gốc bản dựng phần mềm
 
-`--provenance` nhận in-toto Statement v1 chứa SLSA provenance v1. Cung cấp sản phẩm thực tế qua `--provenance-artifact`. Phải có đúng một `subject` khớp với SHA-256 của sản phẩm. Hệ thống dựng, loại bản dựng, đầu vào đã phân giải, ID lần chạy và thời điểm bắt đầu/kết thúc được ghi vào `formulation.workflows` của CycloneDX. Các tham số nội bộ và bên ngoài ở dạng thô được lược bỏ. [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
+`--provenance` nhận in-toto Statement v1 chứa SLSA provenance v1. Cung cấp sản phẩm thực tế qua `--provenance-artifact`. Phải có đúng một `subject` khớp với SHA-256 của sản phẩm. Hệ thống dựng, loại bản dựng, đầu vào đã phân giải, ID lần chạy và thời điểm bắt đầu/kết thúc được ghi vào `formulation.workflows` của CycloneDX. Các tham số nội bộ và bên ngoài ở dạng thô được lược bỏ. Trong lần quét ghi `mbom.cdx.json`, `sbom.cdx.json` trỏ tới nó bằng một mục `externalReferences` kiểu `formulation` chứa BOM-Link của MBOM là `urn:cdx:<serial>/1`. [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
 
 Các trường bắt buộc gồm `_type=https://in-toto.io/Statement/v1`, `predicateType=https://slsa.dev/provenance/v1`, `subject[].name`, `subject[].digest.sha256`, `predicate.buildDefinition.buildType` và `predicate.runDetails.builder.id`. Công cụ dùng `resolvedDependencies` và các trường `invocationId`, `startedOn`, `finishedOn` trong `runDetails.metadata` nếu có. Hãy xác minh và trích xuất phong bì DSSE bằng công cụ riêng trước khi cung cấp Statement JSON.
 

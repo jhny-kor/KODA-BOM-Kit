@@ -31,10 +31,16 @@ def create_fixtures(work):
                            "purl": "pkg:huggingface/example/fixture-model", "supplier": "Fixture Labs",
                            "description": "Fixture text generator", "documentation": "https://example.invalid/model-card",
                            "trainingApproach": "self-supervised", "useCases": ["fixture replies"], "limitations": ["English only"],
-                           "baseModels": [{"name": "base model", "version": "0.9"}],
+                           "inputs": ["text"], "outputs": ["text"],
+                           "metrics": [{"type": "accuracy", "value": "0.9", "slice": "fixture test set"}],
+                           "securityReferences": [{"type": "threat-model", "url": "https://example.invalid/threat-model"}],
+                           "system": {"name": "fixture assistant", "version": "2.0", "producer": "Fixture Labs",
+                                      "description": "Fixture reply service"},
+                           "baseModels": [{"name": "base model", "version": "0.9", "license": "fixture licence"}],
                            "datasets": [{"name": "training dataset", "version": "2026-11", "license": "CC0-1.0",
                                          "description": "Synthetic dialogues", "classification": "public",
-                                         "sensitiveData": ["none declared"]}]})
+                                         "sensitiveData": ["none declared"], "owner": "Fixture Data Office",
+                                         "contents": "https://example.invalid/training-data"}]})
     services = work / "services.json"
     write_document(services, {"schema": "koda-services-1", "services": [
         {"id": "frontend", "name": "frontend", "provider": "fixture provider", "version": "1.0",
@@ -162,8 +168,25 @@ def exercise(binary):
         require(model["purl"] == "pkg:huggingface/example/fixture-model" and model["supplier"]["name"] == "Fixture Labs"
                 and model["modelCard"]["modelParameters"]["approach"]["type"] == "self-supervised"
                 and model["modelCard"]["considerations"]["technicalLimitations"] == ["English only"]
-                and components["training dataset"]["data"][0]["sensitiveData"] == ["none declared"],
+                and components["training dataset"]["data"][0]["sensitiveData"] == ["none declared"]
+                and model["modelCard"]["modelParameters"]["inputs"] == [{"format": "text"}]
+                and model["modelCard"]["modelParameters"]["outputs"] == [{"format": "text"}]
+                and model["modelCard"]["quantitativeAnalysis"]["performanceMetrics"]
+                == [{"type": "accuracy", "value": "0.9", "slice": "fixture test set"}]
+                and {"type": "threat-model", "url": "https://example.invalid/threat-model"} in model["externalReferences"]
+                and components["training dataset"]["data"][0]["governance"]
+                == {"owners": [{"organization": {"name": "Fixture Data Office"}}]}
+                and components["training dataset"]["data"][0]["contents"] == {"url": "https://example.invalid/training-data"},
                 "declared G7 model or dataset elements lost")
+        require(model["licenses"] == [{"license": {"id": "Apache-2.0"}}]
+                and components["training dataset"]["licenses"] == [{"license": {"id": "CC0-1.0"}}]
+                and components["base model"]["licenses"] == [{"license": {"name": "fixture licence"}}],
+                "SPDX licence ID or licence name decision lost")
+        system = components["fixture assistant"]
+        require(system["type"] == "application" and system["version"] == "2.0" and system["supplier"]["name"] == "Fixture Labs"
+                and properties(system)["koda:domain:observation"] == "declared-system"
+                and (system["bom-ref"], "dependsOn", model["bom-ref"]) in edges(model_doc),
+                "declared AI system lost")
         require(model["modelCard"]["modelParameters"]["datasets"] == [{"ref": components["training dataset"]["bom-ref"]}],
                 "model-card dataset reference lost")
         manufacturing = read_document(target / "mbom.cdx.json")

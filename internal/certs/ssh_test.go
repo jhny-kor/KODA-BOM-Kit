@@ -116,7 +116,8 @@ func TestDisabledDebianSiteDeclarationsAreIgnored(t *testing.T) {
 			paths = append(paths, a.Properties["configurationPath"])
 		}
 	}
-	if len(paths) != 1 || paths[0] != "etc/apache2/sites-enabled/live.conf" {
+	// +TLSv1.2 and +TLSv1.3 are one declaration per version.
+	if len(paths) != 2 || paths[0] != "etc/apache2/sites-enabled/live.conf" || paths[1] != paths[0] {
 		t.Fatalf("declarations %v", paths)
 	}
 }

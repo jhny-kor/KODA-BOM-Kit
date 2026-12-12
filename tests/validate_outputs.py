@@ -14,6 +14,32 @@ def require_unoptimized():
  if not __debug__:
   raise SystemExit('Run release QA without Python optimization (-O or PYTHONOPTIMIZE)')
 
+CURVES17={'P-192':'nist/P-192','P-224':'nist/P-224','P-256':'nist/P-256','P-384':'nist/P-384','P-521':'nist/P-521','Ed25519':'other/Ed25519','Ed448':'other/Ed448','secp256k1':'secg/secp256k1'}
+
+def crypto16(component):
+ # The 1.7 writer replaces fields 1.7 deprecates; project them back so any
+ # other cryptoProperties difference still fails parity.
+ crypto=json.loads(json.dumps(component.get('cryptoProperties')))
+ if not isinstance(crypto,dict):return crypto
+ algorithm=crypto.get('algorithmProperties')
+ legacy={v:k for k,v in CURVES17.items()}
+ if isinstance(algorithm,dict) and algorithm.get('ellipticCurve') in legacy and 'curve' not in algorithm:algorithm['curve']=legacy[algorithm.pop('ellipticCurve')]
+ for group,keys in (('certificateProperties',{'algorithm':'signatureAlgorithmRef','publicKey':'subjectPublicKeyRef'}),('relatedCryptoMaterialProperties',{'algorithm':'algorithmRef'}),('protocolProperties',None)):
+  fields=crypto.get(group)
+  if not isinstance(fields,dict):continue
+  items=fields.get('relatedCryptographicAssets')
+  if isinstance(items,list) and all(isinstance(item,dict) and 'ref' in item for item in items):
+   fields.pop('relatedCryptographicAssets')
+   for item in items:
+    if keys is None:fields.setdefault('cryptoRefArray',[]).append(item['ref'])
+    else:
+     key=keys.get(item.get('type'),'unmapped relatedCryptographicAsset')
+     require(key not in fields, ('ambiguous related cryptographic asset',component.get('bom-ref')))
+     fields[key]=item['ref']
+  if group=='certificateProperties':
+   if 'certificateFileExtension' in fields and 'certificateExtension' not in fields:fields['certificateExtension']=fields.pop('certificateFileExtension')
+ return crypto
+
 def validate_cyclonedx_parity(legacy,companion):
  require(legacy['specVersion']=='1.6' and companion['specVersion']=='1.7', 'incorrect dual-output versions')
  def components(document):
@@ -24,6 +50,7 @@ def validate_cyclonedx_parity(legacy,companion):
     require(ref not in result, ('duplicate component reference',ref))
     # Compare identity, remediation versions, evidence and asset properties.
     result[ref]={key:component.get(key) for key in ('type','name','group','version','purl','cpe','hashes','properties','evidence','cryptoProperties')}
+    if document is companion and 'cryptoProperties' in component:result[ref]['cryptoProperties']=crypto16(component)
     # A newer SPDX ID is retained as license.name by the 1.6 writer.
     # Its identity must still match the native license.id in 1.7.
     licenses=[]
@@ -89,6 +116,7 @@ def validate(directory):
    for fields in (crypto.get('certificateProperties',{}),crypto.get('protocolProperties',{}),crypto.get('relatedCryptoMaterialProperties',{})):
     refs=[fields[k] for k in ('signatureAlgorithmRef','subjectPublicKeyRef','algorithmRef') if k in fields]
     refs.extend(fields.get('cryptoRefArray',[]))
+    refs.extend(item.get('ref') for item in fields.get('relatedCryptographicAssets',[]))
     require(all(ref in asset_ids for ref in refs), 'unresolved cryptographic asset reference')
   for edge in doc.get('dependencies',[]):
    if edge['ref'] in asset_ids:require(set(edge.get('dependsOn',[]))<=known,'unresolved cryptographic dependency')

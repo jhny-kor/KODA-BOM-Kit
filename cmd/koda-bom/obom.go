@@ -50,6 +50,7 @@ func replayOBOM(args []string) int {
 	timeout := flags.Duration("timeout", 30*time.Minute, "maximum replay duration, 0 disables the limit")
 	var options deploymentFlags
 	options.bind(flags)
+	bindAuthor(flags)
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0

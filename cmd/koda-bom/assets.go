@@ -87,6 +87,7 @@ func exportInventory(args []string, native bool) int {
 	format := flags.String("format", "both", "both, cyclonedx, spdx")
 	cyclonedx17 := flags.Bool("cyclonedx-17", false, cyclonedx17Help)
 	timeout := flags.Duration("timeout", 30*time.Minute, "maximum import time")
+	bindAuthor(flags)
 	if flags.Parse(args) != nil || flags.NArg() != 0 || (!native && len(inputs) == 0) || *output == "" ||
 		!slices.Contains([]string{"both", "cyclonedx", "spdx"}, *format) || *timeout < 0 {
 		return 2
@@ -153,7 +154,7 @@ func exportAssetEvidence(ctx context.Context, inputs []string, output, format st
 	inventory := &sbom.SBOM{Artifacts: sbom.Artifacts{Packages: pkg.NewCollection()},
 		Source:     source.Description{Name: "local-filesystem", Metadata: source.DirectoryMetadata{Path: "."}},
 		Descriptor: sbom.Descriptor{Name: "koda-bom", Version: version}}
-	if err := collect.WriteSBOMsWithAssets(ctx, dir, format, inventory, status == "partial", &coverage, assets, cyclonedx17); err != nil {
+	if err := collect.WriteSBOMsWithAssets(ctx, dir, format, inventory, status == "partial", &coverage, assets, cyclonedx17, collect.PhaseOperations); err != nil {
 		return err
 	}
 	if err := writeAssets(dir, assets); err != nil {

@@ -9,6 +9,7 @@ import (
 	"crypto/x509/pkix"
 	"encoding/json"
 	"encoding/pem"
+	"fmt"
 	"math/big"
 	"os"
 	"path/filepath"
@@ -119,7 +120,8 @@ func TestDeclaredCryptoConfigurationsAndExplicitCertificate(t *testing.T) {
 			certificateLink = len(a.DependsOn) == 1
 		}
 	}
-	if declarations != 5 || !certificateLink {
+	// ssl_protocols TLSv1.2 TLSv1.3 is one declaration per version.
+	if declarations != 6 || !certificateLink {
 		t.Fatalf("declarations %d certificate link %v", declarations, certificateLink)
 	}
 	raw, _ := json.Marshal(assets)
@@ -189,5 +191,48 @@ ssl_protocols "TLSv1.3"; # SECRET
 	raw, _ := json.Marshal(c.assets)
 	if strings.Contains(string(raw), "SECRET") || strings.Contains(string(raw), "Authorization") {
 		t.Fatal("private or unrelated value copied")
+	}
+}
+
+func TestProtocolVersionsAndCipherSuites(t *testing.T) {
+	c := collection{now: time.Now(), algorithms: map[string]bool{}, keys: map[string]bool{}, certificates: map[string]bool{}}
+	c.configFile("etc/nginx/nginx.conf", "nginx", strings.NewReader("ssl_protocols TLSv1 TLSv1.2 TLSv1.3;\nssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:TLS_AES_256_GCM_SHA384:-RC4-SHA:AES128-SHA:kEECDH+AESGCM:CHACHA20-POLY1305:@STRENGTH;\n"), func(string) []string { return nil })
+	c.configFile("etc/apache2/ssl.conf", "apache", strings.NewReader("SSLProtocol -all +TLSv1.2\nSSLProtocol all -SSLv3\nSSLProtocol all -TLSv1 +TLSv1.3\n"), func(string) []string { return nil })
+	c.configFile("etc/ssl/openssl.cnf", "openssl", strings.NewReader("MinProtocol = TLSv1.2\nCipherString = HIGH:!aNULL\n"), func(string) []string { return nil })
+	type protocol struct {
+		Type         string              `json:"type"`
+		Version      string              `json:"version"`
+		CipherSuites []map[string]string `json:"cipherSuites"`
+	}
+	var got []string
+	ids := map[string]bool{}
+	for _, a := range c.assets {
+		var crypto struct {
+			Protocol protocol `json:"protocolProperties"`
+		}
+		if err := json.Unmarshal(a.Crypto, &crypto); err != nil {
+			t.Fatal(err)
+		}
+		ids[a.ID] = true
+		suites := ""
+		for _, s := range crypto.Protocol.CipherSuites {
+			suites += s["name"] + ","
+		}
+		got = append(got, fmt.Sprintf("%s|%s|%s|%s|%s|%s", a.Properties["configurationLine"], a.Name, crypto.Protocol.Version, a.Properties["weakness"], a.Properties["configuredValue"], suites))
+	}
+	want := []string{
+		"1|nginx TLS 1.0 declaration|1.0|legacy-tls-allowed|TLSv1 TLSv1.2 TLSv1.3|",
+		"1|nginx TLS 1.2 declaration|1.2||TLSv1 TLSv1.2 TLSv1.3|",
+		"1|nginx TLS 1.3 declaration|1.3||TLSv1 TLSv1.2 TLSv1.3|",
+		"2|nginx TLS declaration|||ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:TLS_AES_256_GCM_SHA384:-RC4-SHA:AES128-SHA:kEECDH+AESGCM:CHACHA20-POLY1305:@STRENGTH|ECDHE-RSA-AES128-GCM-SHA256,TLS_AES_256_GCM_SHA384,AES128-SHA,",
+		"1|apache TLS 1.2 declaration|1.2||-all +TLSv1.2|",
+		"2|apache TLS declaration||legacy-tls-allowed|all -SSLv3|",
+		// "all" still enables TLS 1.1, which the line does not name: one asset for the line, not a weak "TLS 1.3".
+		"3|apache TLS declaration||legacy-tls-allowed|all -TLSv1 +TLSv1.3|",
+		"1|openssl TLS declaration|||TLSv1.2|",
+		"2|openssl TLS declaration|||HIGH:!aNULL|",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") || len(ids) != len(want) {
+		t.Fatalf("protocol assets\n%s", strings.Join(got, "\n"))
 	}
 }

@@ -171,7 +171,7 @@ def check_js(result, cdx, spdx):
         comment = json.loads(package["comment"])
         assert set(comment["evidencePaths"]) == paths, comment
         assert comment["observation"] == "deployed JavaScript identity evidence", comment
-    assert cdx["compositions"] == [{"aggregate": "incomplete"}], cdx["compositions"]
+    assert cdx["compositions"] == [{"aggregate": "incomplete", "assemblies": [cdx["metadata"]["component"]["bom-ref"]]}], cdx["compositions"]
     collection = load_json(result / "collection.json")
     assert collection["status"] == "partial", collection
     timings = collection["phaseSeconds"]
@@ -204,7 +204,7 @@ def check_aix(result, cdx, spdx, *, listener_present, sql_provided=True):
         assert all(token in metadata for token in ("36912597", "listener.txt", "installed inventory")), metadata
     collection = load_json(result / "collection.json")
     assert collection["status"] == ("completed" if sql_provided else "partial"), collection
-    assert cdx["compositions"] == [{"aggregate": "incomplete"}], cdx["compositions"]
+    assert cdx["compositions"] == [{"aggregate": "incomplete", "assemblies": [cdx["metadata"]["component"]["bom-ref"]]}], cdx["compositions"]
     evidence = collection["aixEvidence"]
     assert evidence["osLevel"] == "7200-05-10-2420", evidence
     fileset, = evidence["filesets"]
@@ -231,7 +231,7 @@ def check_aix_multiple_homes(result, cdx, spdx, *, reverse=False):
     }
     collection = load_json(result / "collection.json")
     assert collection["status"] == "completed", collection["issues"]
-    assert cdx["compositions"] == [{"aggregate": "incomplete"}], cdx["compositions"]
+    assert cdx["compositions"] == [{"aggregate": "incomplete", "assemblies": [cdx["metadata"]["component"]["bom-ref"]]}], cdx["compositions"]
     homes = {home["path"]: home for home in collection["aixEvidence"]["oracleHomes"]}
     digests = collection["aixEvidence"]["evidenceSha256"]
     assert homes.keys() == expected.keys(), homes

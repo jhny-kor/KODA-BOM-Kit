@@ -122,7 +122,7 @@ sudo ./koda-bom scan --output-dir /var/tmp/koda-sbom-results \
 
 ## 호스트 운영 명세(OBOM)
 
-호스트 `/`에서 컨텍스트를 켠 기본 `scan`은 소프트웨어·하드웨어·암호 자산을 담은 `sbom.cdx.json`과 실행 관계를 담은 `obom.cdx.json`을 같은 회차에 생성합니다. OBOM의 `metadata.lifecycles`는 `operations`입니다. 컨테이너, 프로세스, 해당 실행 파일과 매핑된 라이브러리의 설치 패키지를 구성요소로, 수신 소켓을 `services`로 기록합니다. 한 포트의 소유자를 확인하려면 그 서비스의 `bom-ref`로 `dependencies`를 따라 프로세스를 찾고, 프로세스의 `koda:obom:executable-package` 또는 근거가 있는 패키지 관계를 확인합니다. 수신 주소는 로컬 바인딩이며 패키지 버전은 설치 DB에서 확인한 버전입니다.
+호스트 `/`에서 컨텍스트를 켠 기본 `scan`은 소프트웨어·하드웨어·암호 자산을 담은 `sbom.cdx.json`과 실행 관계를 담은 `obom.cdx.json`을 같은 회차에 생성합니다. OBOM의 `metadata.lifecycles`는 `operations`입니다. 컨테이너, 프로세스, 해당 실행 파일과 매핑된 라이브러리의 설치 패키지를 구성요소로, 수신 소켓을 `services`로 기록합니다. 한 포트의 소유자를 확인하려면 그 서비스의 `bom-ref`로 `dependencies`를 따라 프로세스를 찾고, 프로세스의 `koda:obom:executable-package` 또는 근거가 있는 패키지 관계를 확인합니다. 수신 주소는 로컬 바인딩이며 패키지 버전은 설치 DB에서 확인한 버전입니다. 프로세스 구성요소는 실행 파일 이름으로 명명하고 PID는 `koda:obom:pid`에 둡니다.
 
 ```sh
 # 현재 Linux 호스트. 1.7 파일도 함께 생성
@@ -466,6 +466,12 @@ CycloneDX와 SPDX에는 수집 대상 유형, 구성요소 수, 사용자가 설
 볼 수 있습니다. 제외 경로와 상세 오류는 로컬 `collection.json`에서 확인합니다.
 
 `collection.json`의 `limits.maxFiles`, `limits.timeoutSeconds`는 이번 실행의 상한이며 `0`은 해당 제한 해제입니다. `filesystemFileCount`는 사전 순회에서 수집 대상으로 채택한 일반 파일 수로, 구성요소 수 `packageCount`와 다릅니다. 파일 수 상한 초과는 `issues`의 `code=file_limit_exceeded`, `limit`, `observed`를 확인합니다. Linux 스캔의 `phaseSeconds`에서 파일 탐색, 정적 JS 확인, 인증서 확인, 패키지 수집, 패키지 파일 무결성 확인, SBOM 출력, 컨테이너 수집에 걸린 시간을 비교할 수 있습니다. 컨테이너별 결과는 각 폴더의 `SHA256SUMS`로 따로 검증합니다.
+
+`--author 'Example Agency'`는 수집기를 실행한 조직을 SBOM 작성자로 기록하며, 실행에서 만든 모든 문서의 `metadata.authors`와 SPDX `Organization:` 생성자에 들어갑니다. `scan`, `aix-import`, `asset-import`, `platform-inventory`, `obom`, `domain-bom`, `ai-bom`에서 사용할 수 있습니다. 지정하지 않으면 작성자를 기록하지 않으며 `metadata.tools`에는 koda-bom만 표시됩니다. `metadata.lifecycles`는 실행 중인 호스트, 그 컨테이너, 가져온 호스트 기록에서는 `operations`, 디렉터리, 이미지, 단독 `domain-bom`에서는 `post-build`입니다.
+
+RPM 공급자 같은 기록된 조직은 구성요소의 `supplier`가 됩니다. 각 소프트웨어 구성요소는 수집기가 확인하지 못한 항목을 `koda:component:unknown`에, 알고 있지만 제외한 항목을 `koda:component:withheld`에 `producer`, `version`, `identifier`, `hash`, `license`의 쉼표 구분 목록으로 적습니다. 패키지에 기록된 maintainer나 author는 개인 연락처이므로 withheld입니다. 패키지 DB에는 설치된 패키지의 해시가 없으므로 운영체제 패키지의 `hash`는 unknown입니다. 수집 대상은 다른 구성요소가 의존하지 않는 모든 구성요소에 의존하며, `compositions`는 `incomplete` 주장이 적용되는 대상을 명시합니다.
+
+수집기는 출력에 서명하지 않습니다. 작성자 서명이 필요하면 조직의 키로 `SHA256SUMS`에 서명하고(예: `gpg --detach-sign SHA256SUMS`) 서명을 수집 결과와 함께 전달하세요.
 
 ## 수집과 보안 경계
 

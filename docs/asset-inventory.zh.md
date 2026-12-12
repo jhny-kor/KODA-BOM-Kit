@@ -43,7 +43,7 @@ Windows PowerShell使用 `.\koda-bom.exe platform-inventory --output-dir .\repor
 
 | 领域 | 内容及解释 |
 |---|---|
-| 硬件 | CPU/微码、缓解措施、主板、BIOS/UEFI、ESRT、PCI/驱动、NVMe/SCSI、USB和TPM。读取公开的RAID/HBA `mpt3sas`、`qla2xxx`、`lpfc`、`hpsa`、`smartpqi`，RDMA `fw_ver`，NVIDIA Video BIOS，amdgpu `vbios_version`。NIC使用相当于 `ethtool -i` 的只读ioctl。megaraid_sas需要导出证据。以root运行时，从SMBIOS原始表读取内存模块的制造商、零件号、容量和速度，电源型号和额定功率，以及系统插槽及其PCI地址；序列号仅记录SHA-256 |
+| 硬件 | CPU/微码、缓解措施、主板、BIOS/UEFI、ESRT、PCI/驱动、NVMe/SCSI、USB和TPM。读取公开的RAID/HBA `mpt3sas`、`qla2xxx`、`lpfc`、`hpsa`、`smartpqi`，RDMA `fw_ver`，NVIDIA Video BIOS，amdgpu `vbios_version`。NIC使用相当于 `ethtool -i` 的只读ioctl。megaraid_sas需要导出证据。PCI厂商和设备名称来自被扫描根目录中已安装的 `pci.ids` 数据库，并标记为 `nameSource=pci.ids`；没有该数据库时只记录数字ID。以root运行时，从SMBIOS原始表读取内存模块的制造商、零件号、容量和速度，电源型号和额定功率，以及系统插槽及其PCI地址；序列号仅记录SHA-256 |
 | BMC | 通过 `/dev/ipmi0` 的只读IPMI `Get Device ID`，需要root及 `ipmi_si`/`ipmi_devintf`。记录固件修订、IANA制造商、产品ID和辅助修订。缺失设备给出原因，需要时用Redfish核对厂商构建标签 |
 | CPU标识 | x86 `cpuidSignature`、`familyModelStepping`、插槽/核心拓扑，ARM厂商/核心名及 `r3p1` 类修订。未知ARM保留原始标识。USB `bcdDevice` 保持设备发行标识含义 |
 | 外部资产 | 展开的Redfish对象、fwupd、devlink JSON和下方通用格式。运行/存储固件分别保留，字段取决于厂商型号 |
@@ -92,7 +92,7 @@ Windows PowerShell使用 `.\koda-bom.exe platform-inventory --output-dir .\repor
 
 ## 密码资产与TLS会话
 
-X.509、公开密钥、算法生成 `cryptographic-asset`。候选签发者关系会验证签名。Nginx/Apache/sshd允许指令记录配置证据。JKS v1/v2记录公开证书链和别名SHA-256，跳过加密密钥，无密码完整性为 `not-verified`。
+X.509、公开密钥、算法生成 `cryptographic-asset`。候选签发者关系会验证签名。Nginx/Apache/sshd允许指令记录配置证据。指令启用的每个TLS版本都是单独的协议资产，带有 `protocolProperties.version`；指令中指定的密码套件列在 `cipherSuites` 中。含 `all` 的行仍是一个不带版本的资产。CycloneDX 1.7文件使用替代字段写入1.7中已弃用的字段：`signatureAlgorithmRef`、`subjectPublicKeyRef`、`algorithmRef` 和 `cryptoRefArray` 由 `relatedCryptographicAssets` 替代，`certificateExtension` 由 `certificateFileExtension` 替代，`curve` 由 `ellipticCurve` 替代。1.6文件保留1.6字段。JKS v1/v2记录公开证书链和别名SHA-256，跳过加密密钥，无密码完整性为 `not-verified`。
 
 通过 `--asset-evidence` 导入PKCS#12/HSM/KMS公开元数据。`related-crypto-material` 可包含密钥类型/大小/状态、`algorithmRef`，以及 `properties.storageType` 和 `keyAlias`。使用方 `dependsOn` 指向同文件的密钥元数据。
 
@@ -184,7 +184,7 @@ X.509、公开密钥、算法生成 `cryptographic-asset`。候选签发者关�
   --output ./nis-sbom.csv
 ```
 
-`--organization`和`--sequence`（默认值1）组成SBOM ID `EXAMPLE-YYYYMMDD-000001`。`--product`、`--product-version`和`--author`用来替换扫描目标名称和收集器名称。供应商使用SBOM中记录的值，没有时使用PURL命名空间。哈希只列出SHA-256及以上。`SBOM Type`采用SBOM中记录的生命周期阶段，没有记录时为`Deployed`。`SPDX Doc. ID`为SPDX文档的`documentNamespace`，该文档默认为`sbom.cdx.json`旁的`sbom.spdx.json`，也可通过`--spdx`指定；没有SPDX文档时保持为空。`Component Alias`保持为空。收集器不比对漏洞，因此`Vul. DB`和`Vul. Info`也保持为空。电子表格可能当作公式执行的值，前面会加上`'`。
+`--organization`和`--sequence`（默认值1）组成SBOM ID `EXAMPLE-YYYYMMDD-000001`。`--product`、`--product-version`和`--author`用来替换扫描目标名称和收集器名称。收集时通过 `--author` 记录的作者，在此处未指定时会被使用。供应商使用SBOM中记录的值，没有时使用PURL命名空间。哈希只列出SHA-256及以上。`SBOM Type`采用SBOM中记录的生命周期阶段，在线主机为`Deployed`，目录或镜像为`Analyzed`，没有记录时为`Deployed`。`SPDX Doc. ID`为SPDX文档的`documentNamespace`，该文档默认为`sbom.cdx.json`旁的`sbom.spdx.json`，也可通过`--spdx`指定；没有SPDX文档时保持为空。`Component Alias`保持为空。收集器不比对漏洞，因此`Vul. DB`和`Vul. Info`也保持为空。电子表格可能当作公式执行的值，前面会加上`'`。
 
 ## TCP可达性观察
 

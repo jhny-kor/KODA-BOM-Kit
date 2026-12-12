@@ -140,13 +140,28 @@ Un archivo de pesos independiente registra SHA-256 completo y encabezados safete
 
 Los modelos son `machine-learning-model` y los datos `data`. Se conservan dependencias y referencias `modelCard.modelParameters.datasets`. Cada modelo base/conjunto requiere `name` y admite `version`, `sha256`, `source`, `license`. Sus metadatos se consideran declaraciones del proveedor. El hash del artefacto principal se verifica directamente.
 
-Campos opcionales para los elementos de modelo de G7 SBOM for AI: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` es el identificador del modelo, `supplier` el productor y `documentation` la URL de la tarjeta de modelo o de la documentación de entrenamiento. `trainingApproach` admite `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Se escriben en el componente, `externalReferences` y `modelCard` (`approach`, `considerations`). Los conjuntos de datos admiten además `description`, `classification`, `sensitiveData` (por ejemplo `PII` o `copyright`), escritos en la entrada `data`. Un modelo hallado en una instantánea de la caché de Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) recibe `pkg:huggingface/<owner>/<name>@<revision>`, y un modelo base de la tarjeta nombrado con un ID de repositorio `<owner>/<name>` recibe el mismo purl sin revisión. Cada BOM de dominio registra la hora de generación y la versión de koda-bom en `metadata.timestamp`, `metadata.tools`; un escaneo de host usa la hora de inicio.
+Campos opcionales para los elementos de modelo de G7 SBOM for AI: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` es el identificador del modelo, `supplier` el productor y `documentation` la URL de la tarjeta de modelo o de la documentación de entrenamiento. `trainingApproach` admite `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Se escriben en el componente, `externalReferences` y `modelCard` (`approach`, `considerations`). Los conjuntos de datos admiten además `description`, `classification`, `sensitiveData` (por ejemplo `PII` o `copyright`), escritos en la entrada `data`. Un modelo hallado en una instantánea de la caché de Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) recibe `pkg:huggingface/<owner>/<name>@<revision>`, y un modelo base de la tarjeta nombrado con un ID de repositorio `<owner>/<name>` recibe el mismo purl sin revisión. Cada BOM de dominio registra la hora de generación y la versión de koda-bom en `metadata.timestamp`, `metadata.tools`; un escaneo de host usa la hora de inicio. También lleva un `serialNumber` compartido por sus archivos 1.6 y 1.7, la fase del ciclo de vida, el `--author` si se indicó, y `compositions` que nombran los componentes y servicios listados.
+
+Una `license` que es exactamente un identificador SPDX se escribe como `license.id`; cualquier otro texto, como `license.name`. Otros campos opcionales registran el resto de elementos de G7 cuando los declaras: `inputs` y `outputs` (formatos como `text`) van a `modelCard.modelParameters`, `metrics` (`type`, `value`, `slice` opcional) a `quantitativeAnalysis.performanceMetrics` y `securityReferences` (`type`, como `threat-model`, `risk-assessment` o `security-contact`, y `url`) a `externalReferences`. `system` (`name`, `version` opcional, `producer`, `description`) añade el sistema de IA como componente `application` que depende del modelo. Los conjuntos de datos admiten además `owner` y una URL `contents`, escritos en `data.governance.owners` y `data.contents.url`. Cada lista admite hasta 64 entradas.
+
+```json
+{
+  "inputs": ["text"],
+  "outputs": ["label"],
+  "metrics": [{"type": "accuracy", "value": "0.91", "slice": "validation"}],
+  "securityReferences": [{"type": "threat-model", "url": "https://models.example.invalid/example-model/threats"}],
+  "system": {"name": "ticket-triage", "version": "1.0", "producer": "Example Labs"},
+  "datasets": [{"name": "training-data", "owner": "Example Data Office", "contents": "https://data.example.invalid/training/files"}]
+}
+```
+
+La lista de G7 es voluntaria y el recopilador solo registra lo que observa o lo que declaras. No mide el rendimiento, no evalúa controles de seguridad ni traza la procedencia de los conjuntos de datos. Los elementos de infraestructura están en el SBOM, el HBOM y el OBOM del mismo host.
 
 ## MBOM
 
 ### Procedencia de compilación
 
-`--provenance` acepta in-toto Statement v1 con SLSA provenance v1. Aporte el producto mediante `--provenance-artifact`. Exactamente un `subject` debe coincidir en SHA-256. Constructor, tipo, entradas, ID de ejecución y horas pasan a `formulation.workflows`. Se omiten parámetros internos/externos originales. [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
+`--provenance` acepta in-toto Statement v1 con SLSA provenance v1. Aporte el producto mediante `--provenance-artifact`. Exactamente un `subject` debe coincidir en SHA-256. Constructor, tipo, entradas, ID de ejecución y horas pasan a `formulation.workflows`. Se omiten parámetros internos/externos originales. En un escaneo que escribe `mbom.cdx.json`, `sbom.cdx.json` apunta a él con una entrada `externalReferences` de tipo `formulation` que contiene el BOM-Link del MBOM `urn:cdx:<serial>/1`. [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
 
 Son obligatorios `_type=https://in-toto.io/Statement/v1`, `predicateType=https://slsa.dev/provenance/v1`, `subject[].name`, `subject[].digest.sha256`, `predicate.buildDefinition.buildType`, `predicate.runDetails.builder.id`. Se usan `resolvedDependencies` y `runDetails.metadata` con `invocationId`, `startedOn`, `finishedOn` si existen. Verifique y extraiga los sobres DSSE externamente antes de proporcionar el Statement JSON.
 

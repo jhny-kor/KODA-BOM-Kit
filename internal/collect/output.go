@@ -37,6 +37,10 @@ var cyclonedx17LicenseAdditions string
 var cyclonedx16LicenseIDs = licenseIDSet(cyclonedx16LicenseList)
 var cyclonedx17LicenseIDs = licenseIDSet(cyclonedx16LicenseList + "\n" + cyclonedx17LicenseAdditions)
 
+// CycloneDX16LicenseID reports whether id is in the SPDX enumeration of the
+// CycloneDX 1.6 schema; such IDs are valid in 1.7 as well.
+func CycloneDX16LicenseID(id string) bool { return cyclonedx16LicenseIDs[id] }
+
 func licenseIDSet(list string) map[string]bool {
 	ids := map[string]bool{}
 	for _, id := range strings.Fields(list) {
@@ -68,12 +72,12 @@ func WriteSBOMs(dir, selected string, s *sbom.SBOM) error {
 	return WriteSBOMsContext(context.Background(), dir, selected, s, false, nil)
 }
 func WriteSBOMsContext(ctx context.Context, dir, selected string, s *sbom.SBOM, incomplete bool, coverage *CollectionCoverage) error {
-	return WriteSBOMsWithAssets(ctx, dir, selected, s, incomplete, coverage, nil, false)
+	return WriteSBOMsWithAssets(ctx, dir, selected, s, incomplete, coverage, nil, false, "")
 }
 
 const CycloneDX17Filename = "sbom.cdx-1.7.json"
 
-func WriteSBOMsWithAssets(ctx context.Context, dir, selected string, s *sbom.SBOM, incomplete bool, coverage *CollectionCoverage, assets []model.Asset, cyclonedx17 bool) error {
+func WriteSBOMsWithAssets(ctx context.Context, dir, selected string, s *sbom.SBOM, incomplete bool, coverage *CollectionCoverage, assets []model.Asset, cyclonedx17 bool, phase string) error {
 	if e := ctx.Err(); e != nil {
 		return e
 	}
@@ -153,11 +157,21 @@ func WriteSBOMsWithAssets(ctx context.Context, dir, selected string, s *sbom.SBO
 			if e != nil {
 				return fmt.Errorf("encode SPDX collection evidence: %w", e)
 			}
+			b, e = standardizeSPDX(b)
+			if e != nil {
+				return fmt.Errorf("encode SPDX document fields: %w", e)
+			}
 		}
 		if name != "inventory.syft.json" {
 			b, e = addAssetComponents(b, name, assets)
 			if e != nil {
 				return fmt.Errorf("encode %s asset evidence: %w", name, e)
+			}
+		}
+		if name == "sbom.cdx.json" || name == CycloneDX17Filename {
+			b, e = standardizeCycloneDX(b, phase)
+			if e != nil {
+				return fmt.Errorf("encode CycloneDX document fields: %w", e)
 			}
 		}
 		if err := ctx.Err(); err != nil {

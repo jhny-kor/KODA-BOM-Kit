@@ -292,3 +292,13 @@ func TestCompositionsDeduplicateAfterProjectionAndMerge(t *testing.T) {
 	}
 	t.Fatal("source metadata provenance missing")
 }
+
+func TestCryptoRefsFollowRelatedCryptographicAssets(t *testing.T) {
+	raw := json.RawMessage(`{"bom-ref":"cert","cryptoProperties":{"assetType":"certificate","certificateProperties":{"relatedCryptographicAssets":[{"type":"algorithm","ref":"algorithm"}]}}}`)
+	if err := validateCryptoRefs(raw, map[string]bool{"cert": true, "algorithm": true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateCryptoRefs(raw, map[string]bool{"cert": true}); err == nil {
+		t.Fatal("accepted an unresolved 1.7 related cryptographic asset")
+	}
+}

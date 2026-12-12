@@ -140,13 +140,28 @@ sudo ./koda-bom --output-dir ./koda-results
 
 โมเดลใช้ชนิดส่วนประกอบ `machine-learning-model` และชุดข้อมูลใช้ `data` เก็บ dependencies และการอ้างอิง `modelCard.modelParameters.datasets` ไว้ โมเดลฐาน/ชุดข้อมูลแต่ละรายการต้องมี `name` และอาจมี `version`, `sha256`, `source`, `license` เมทาดาทาเหล่านี้เป็นข้อประกาศจากผู้จัดหา แฮชของอาร์ติแฟกต์หลักที่ส่งมาแยกจะได้รับการตรวจสอบโดยตรง
 
-ฟิลด์เสริมสำหรับรายการโมเดลของ G7 SBOM for AI ได้แก่ `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations` โดย `purl` คือตัวระบุโมเดล `supplier` คือผู้ผลิต และ `documentation` คือ URL ของ model card หรือเอกสารการฝึก `trainingApproach` รับค่า `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` ค่าเหล่านี้จะบันทึกในส่วนประกอบ, `externalReferences` และ `modelCard` (`approach`, `considerations`) ชุดข้อมูลรับ `description`, `classification`, `sensitiveData` เพิ่มเติม (เช่น `PII` หรือ `copyright`) ซึ่งบันทึกในรายการ `data` โมเดลที่พบในสแนปช็อตของแคช Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) จะได้ `pkg:huggingface/<owner>/<name>@<revision>` และโมเดลฐานใน model card ที่ระบุด้วย ID ที่เก็บแบบ `<owner>/<name>` จะได้ purl เดียวกันโดยไม่มีรีวิชัน BOM โดเมนทุกฉบับบันทึกเวลาที่สร้างและเวอร์ชัน koda-bom ใน `metadata.timestamp`, `metadata.tools` การสแกนโฮสต์ใช้เวลาที่เริ่มสแกน
+ฟิลด์เสริมสำหรับรายการโมเดลของ G7 SBOM for AI ได้แก่ `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations` โดย `purl` คือตัวระบุโมเดล `supplier` คือผู้ผลิต และ `documentation` คือ URL ของ model card หรือเอกสารการฝึก `trainingApproach` รับค่า `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` ค่าเหล่านี้จะบันทึกในส่วนประกอบ, `externalReferences` และ `modelCard` (`approach`, `considerations`) ชุดข้อมูลรับ `description`, `classification`, `sensitiveData` เพิ่มเติม (เช่น `PII` หรือ `copyright`) ซึ่งบันทึกในรายการ `data` โมเดลที่พบในสแนปช็อตของแคช Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) จะได้ `pkg:huggingface/<owner>/<name>@<revision>` และโมเดลฐานใน model card ที่ระบุด้วย ID ที่เก็บแบบ `<owner>/<name>` จะได้ purl เดียวกันโดยไม่มีรีวิชัน BOM โดเมนทุกฉบับบันทึกเวลาที่สร้างและเวอร์ชัน koda-bom ใน `metadata.timestamp`, `metadata.tools` การสแกนโฮสต์ใช้เวลาที่เริ่มสแกน นอกจากนี้ยังมี `serialNumber` ที่ไฟล์ 1.6 และ 1.7 ใช้ร่วมกัน ระยะวงจรชีวิต `--author` เมื่อระบุ และ `compositions` ที่ระบุส่วนประกอบและบริการที่แสดงไว้
+
+`license` ที่เป็นตัวระบุ SPDX ทุกตัวอักษรจะบันทึกเป็น `license.id` ข้อความอื่นบันทึกเป็น `license.name` ฟิลด์เสริมอื่นบันทึกองค์ประกอบ G7 ที่เหลือเมื่อคุณประกาศไว้ ได้แก่ `inputs` และ `outputs` (รูปแบบเช่น `text`) ไปที่ `modelCard.modelParameters`, `metrics` (`type`, `value`, `slice` ไม่บังคับ) ไปที่ `quantitativeAnalysis.performanceMetrics` และ `securityReferences` (`type` เช่น `threat-model`, `risk-assessment` หรือ `security-contact` และ `url`) ไปที่ `externalReferences` ส่วน `system` (`name`, `version` ไม่บังคับ, `producer`, `description`) เพิ่มระบบ AI เป็นส่วนประกอบ `application` ที่ขึ้นกับโมเดล ชุดข้อมูลรับ `owner` และ URL `contents` เพิ่มเติม บันทึกใน `data.governance.owners` และ `data.contents.url` แต่ละรายการมีได้สูงสุด 64 รายการ
+
+```json
+{
+  "inputs": ["text"],
+  "outputs": ["label"],
+  "metrics": [{"type": "accuracy", "value": "0.91", "slice": "validation"}],
+  "securityReferences": [{"type": "threat-model", "url": "https://models.example.invalid/example-model/threats"}],
+  "system": {"name": "ticket-triage", "version": "1.0", "producer": "Example Labs"},
+  "datasets": [{"name": "training-data", "owner": "Example Data Office", "contents": "https://data.example.invalid/training/files"}]
+}
+```
+
+รายการของ G7 เป็นแบบสมัครใจ และตัวเก็บข้อมูลบันทึกเฉพาะสิ่งที่สังเกตได้หรือที่คุณประกาศ ไม่วัดประสิทธิภาพ ไม่ประเมินมาตรการควบคุมความปลอดภัย และไม่ติดตามที่มาของชุดข้อมูล องค์ประกอบด้านโครงสร้างพื้นฐานอยู่ใน SBOM, HBOM และ OBOM ของโฮสต์เดียวกัน
 
 ## MBOM
 
 ### Provenance ของการบิลด์ซอฟต์แวร์
 
-`--provenance` รับ in-toto Statement v1 ที่มี SLSA provenance v1 ส่งผลิตภัณฑ์จริงผ่าน `--provenance-artifact` ต้องมี `subject` เพียงหนึ่งรายการที่ตรงกับ SHA-256 ของผลิตภัณฑ์ ผู้บิลด์ ชนิดการบิลด์ อินพุตที่แก้ค่าแล้ว invocation ID และเวลาเริ่ม/สิ้นสุด เติมใน CycloneDX `formulation.workflows` ละพารามิเตอร์ภายนอก/ภายในดิบ [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
+`--provenance` รับ in-toto Statement v1 ที่มี SLSA provenance v1 ส่งผลิตภัณฑ์จริงผ่าน `--provenance-artifact` ต้องมี `subject` เพียงหนึ่งรายการที่ตรงกับ SHA-256 ของผลิตภัณฑ์ ผู้บิลด์ ชนิดการบิลด์ อินพุตที่แก้ค่าแล้ว invocation ID และเวลาเริ่ม/สิ้นสุด เติมใน CycloneDX `formulation.workflows` ละพารามิเตอร์ภายนอก/ภายในดิบ ในการสแกนที่เขียน `mbom.cdx.json` ไฟล์ `sbom.cdx.json` จะชี้ไปยังไฟล์นั้นด้วยรายการ `externalReferences` ชนิด `formulation` ที่มี BOM-Link ของ MBOM คือ `urn:cdx:<serial>/1` [SLSA provenance v1](https://slsa.dev/spec/v1.0/provenance)
 
 ฟิลด์จำเป็นคือ `_type=https://in-toto.io/Statement/v1`, `predicateType=https://slsa.dev/provenance/v1`, `subject[].name`, `subject[].digest.sha256`, `predicate.buildDefinition.buildType` และ `predicate.runDetails.builder.id` ใช้ `resolvedDependencies` และฟิลด์ `invocationId`, `startedOn`, `finishedOn` ใน `runDetails.metadata` เมื่อมี ตรวจสอบและแยกซอง DSSE ด้วยเครื่องมือภายนอกก่อนส่ง Statement JSON
 

@@ -24,9 +24,12 @@ type containerRecord struct {
 	Output string `json:"output"`
 }
 type collection struct {
-	Schema                string               `json:"schema"`
-	Status                string               `json:"status"`
-	StartedAt             string               `json:"startedAt"`
+	Schema    string `json:"schema"`
+	Status    string `json:"status"`
+	StartedAt string `json:"startedAt"`
+	Tool      struct {
+		Version string `json:"version"`
+	} `json:"tool"`
 	Host                  *model.HostIdentity  `json:"host"`
 	Containers            []containerRecord    `json:"containers"`
 	Images                []containerRecord    `json:"images"`
@@ -270,7 +273,7 @@ func write(ctx context.Context, collectionDir, outputDir string, include17, veri
 			name = "obom.cdx-1.7.json"
 		}
 		var raw []byte
-		raw, err = json.MarshalIndent(g.document(v, source.StartedAt, host, properties), "", "  ")
+		raw, err = json.MarshalIndent(g.document(v, source.StartedAt, source.Tool.Version, host, properties), "", "  ")
 		if err != nil {
 			break
 		}
@@ -279,6 +282,9 @@ func write(ctx context.Context, collectionDir, outputDir string, include17, veri
 			if err != nil {
 				break
 			}
+		}
+		if raw, err = withSerial(raw); err != nil {
+			break
 		}
 		err = writeExclusive(outputDir, name, raw)
 		if err != nil {
@@ -555,3 +561,19 @@ func (d *boundedJSON) reset() {
 func (d *boundedJSON) Token() (json.Token, error) { d.reset(); return d.decoder.Token() }
 func (d *boundedJSON) Decode(v any) error         { d.reset(); return d.decoder.Decode(v) }
 func (d *boundedJSON) More() bool                 { d.reset(); return d.decoder.More() }
+
+// withSerial derives the serial number from everything but the specification
+// version: the same graph is one BOM in 1.6 and 1.7, a different graph another.
+func withSerial(raw []byte) ([]byte, error) {
+	var doc map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, err
+	}
+	seed := sha256.New()
+	for _, field := range []string{"metadata", "components", "services", "dependencies"} {
+		seed.Write(doc[field])
+		seed.Write([]byte{0})
+	}
+	doc["serialNumber"], _ = json.Marshal(model.BOMSerial(hex.EncodeToString(seed.Sum(nil))))
+	return json.MarshalIndent(doc, "", "  ")
+}
