@@ -143,6 +143,11 @@ def exercise(binary):
                 "service data flow lost")
         require(api["authenticated"] is False, "anonymous OpenAPI operation interpreted as authentication required")
         model_doc = read_document(target / "aibom.cdx.json")
+        tool = model_doc["metadata"]["tools"]["components"][0]
+        require(tool["name"] == "koda-bom" and tool["version"] and model_doc["metadata"]["timestamp"].endswith("Z"),
+                "AI-BOM generation timestamp or tool missing")
+        require(read_document(target / "aibom.cdx-1.7.json")["metadata"] == model_doc["metadata"],
+                "AI-BOM schema companions differ in metadata")
         components = {item["name"]: item for item in model_doc["components"]}
         model = components["fixture model"]
         require(model["hashes"] == [{"alg": "SHA-256", "content": checksum(fixtures["weights"])}], "model artifact hash mismatch")

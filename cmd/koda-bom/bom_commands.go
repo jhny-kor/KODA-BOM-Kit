@@ -78,7 +78,13 @@ func writeDomainBOMs(dir string, documents map[string][]byte) (err error) {
 			}
 		}
 	}()
+	// One timestamp for the whole set keeps the 1.6 and 1.7 companions identical.
+	stamp, _ := json.Marshal(time.Now().UTC().Format(time.RFC3339))
+	tools, _ := json.Marshal(map[string]any{"components": []map[string]string{{"type": "application", "name": "koda-bom", "version": version}}})
 	for name, document := range documents {
+		if document, err = stampDomainBOM(document, stamp, tools); err != nil {
+			return err
+		}
 		file, createErr := os.OpenFile(filepath.Join(dir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 		if createErr != nil {
 			return createErr
@@ -97,6 +103,26 @@ func writeDomainBOMs(dir string, documents map[string][]byte) (err error) {
 		}
 	}
 	return nil
+}
+
+// RawMessage leaves every other value unchanged (numbers stay exact); only the two metadata fields change.
+func stampDomainBOM(document, stamp, tools []byte) ([]byte, error) {
+	var doc, metadata map[string]json.RawMessage
+	if err := json.Unmarshal(document, &doc); err != nil {
+		return nil, err
+	}
+	if raw := doc["metadata"]; len(raw) > 0 {
+		if err := json.Unmarshal(raw, &metadata); err != nil {
+			return nil, err
+		}
+	}
+	if metadata == nil {
+		metadata = map[string]json.RawMessage{}
+	}
+	metadata["timestamp"], metadata["tools"] = stamp, tools
+	doc["metadata"], _ = json.Marshal(metadata)
+	raw, err := json.MarshalIndent(doc, "", "  ")
+	return append(raw, '\n'), err
 }
 
 // Each offline command publishes a new directory only after all outputs and hashes exist.
