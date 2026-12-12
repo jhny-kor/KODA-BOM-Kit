@@ -125,12 +125,21 @@ Use `koda-model-1` to declare identity, revision, license, source, base models a
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 Models use component type `machine-learning-model`, datasets use `data`. Dependencies and `modelCard.modelParameters.datasets` references are retained. Each base model/dataset requires `name` and can include `version`, `sha256`, `source` and `license`. Their metadata is supplier-declared. The separately supplied primary artifact's hash is verified directly.
+
+Optional fields cover the G7 SBOM-for-AI model elements: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` is the model identifier, `supplier` the producer and `documentation` a model card or training documentation URL. `trainingApproach` accepts `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. They are written to the component, `externalReferences` and `modelCard` (`approach`, `considerations`). Datasets also accept `description`, `classification`, `sensitiveData` (for example `PII` or `copyright`), written to the `data` entry. A model found in a Hugging Face cache snapshot (`models--<owner>--<name>/snapshots/<revision>`) gets `pkg:huggingface/<owner>/<name>@<revision>`, and a model-card base model named by an `<owner>/<name>` repository ID gets the same purl without a revision. Every domain BOM records its generation time and koda-bom version in `metadata.timestamp`, `metadata.tools`; a host scan uses the scan start time.
 
 ## MBOM
 

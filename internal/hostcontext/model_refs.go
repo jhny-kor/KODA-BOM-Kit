@@ -13,6 +13,7 @@ var modelServers = []string{"vllm", "text-generation-launcher", "text-generation
 
 var modelOptions = []string{"--model", "--model-id", "--model-path", "--model-repository", "--model-dir"}
 
+// Keep in step with domainbom.huggingFaceRepo.
 var repositoryID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}/[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$`)
 
 // parseModelReferences returns the local model paths (root-relative) or

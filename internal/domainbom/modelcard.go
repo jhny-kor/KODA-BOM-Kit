@@ -123,7 +123,12 @@ func (card *modelCard) apply(s *modelScanner, c object, id string, p string, pro
 	var dataRefs []object
 	for i, name := range card.baseModels {
 		ref := ref("model-card-input", id, "base-model", strconv.Itoa(i))
-		s.result.Components = append(s.result.Components, object{"type": "machine-learning-model", "bom-ref": ref, "name": name, "properties": []property{prop("observation", "model-card-base-model"), prop("model-card-sha256", card.digest)}})
+		base := object{"type": "machine-learning-model", "bom-ref": ref, "name": name, "properties": []property{prop("observation", "model-card-base-model"), prop("model-card-sha256", card.digest)}}
+		// Hugging Face model cards name base models by owner/name repository ID; the revision is not declared.
+		if purl := huggingFacePURL(name, ""); purl != "" {
+			base["purl"] = purl
+		}
+		s.result.Components = append(s.result.Components, base)
 		targets = append(targets, ref)
 	}
 	for i, name := range card.datasets {
@@ -155,6 +160,8 @@ func (s *modelScanner) cacheRefs(repoDir, revision string) []string {
 		for p := range s.admitted {
 			if i := strings.LastIndex(p, "/refs/"); i > 0 && strings.HasPrefix(path.Base(p[:i]), "models--") {
 				s.refs[p[:i]] = append(s.refs[p[:i]], p)
+			} else if strings.HasPrefix(p, "refs/") && strings.HasPrefix(path.Base(s.plan.Root), "models--") {
+				s.refs[""] = append(s.refs[""], p)
 			}
 		}
 	}
@@ -168,7 +175,7 @@ func (s *modelScanner) cacheRefs(repoDir, revision string) []string {
 		f.Close()
 		value := strings.TrimSpace(string(b))
 		if _, err := hex.DecodeString(value); err == nil && value == revision {
-			names = append(names, strings.TrimPrefix(p, repoDir+"/refs/"))
+			names = append(names, strings.TrimPrefix(strings.TrimPrefix(p, repoDir+"/"), "refs/"))
 		}
 	}
 	sort.Strings(names)

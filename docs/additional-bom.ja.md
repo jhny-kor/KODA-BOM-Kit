@@ -125,12 +125,21 @@ sudo ./koda-bom --output-dir ./koda-results
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 モデルは `machine-learning-model`、データセットは `data` です。依存関係と `modelCard.modelParameters.datasets` の参照を保持します。基盤モデル・データセットは `name` が必須で、`version`、`sha256`、`source`、`license` は任意です。これらは供給者の宣言として記録し、指定した主成果物のハッシュを直接検証します。
+
+G7 SBOM for AIのモデル項目に対応する任意フィールド `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations` を指定できます。`purl` はモデル識別子、`supplier` は提供者、`documentation` はモデルカードまたは学習文書のURLです。`trainingApproach` は `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` のいずれかです。これらは構成要素、`externalReferences`、`modelCard`（`approach`、`considerations`）に記録します。データセットには `description`, `classification`, `sensitiveData`（例: `PII`、`copyright`）も指定でき、`data` 項目に記録します。Hugging Faceキャッシュのスナップショット（`models--<owner>--<name>/snapshots/<revision>`）で見つかったモデルには `pkg:huggingface/<owner>/<name>@<revision>` を、モデルカードで `<owner>/<name>` 形式のリポジトリIDで示された基盤モデルにはリビジョンなしの同じpurlを記録します。すべてのドメインBOMは生成時刻とkoda-bomのバージョンを `metadata.timestamp`, `metadata.tools` に記録し、ホスト収集では収集開始時刻を使います。
 
 ## MBOM
 

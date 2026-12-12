@@ -283,3 +283,33 @@ func TestLargeHuggingFaceSnapshotLink(t *testing.T) {
 		t.Fatalf("excluded blob admitted: %+v", d)
 	}
 }
+
+func TestHuggingFaceRepositoryIdentityFromEitherRoot(t *testing.T) {
+	cache := t.TempDir()
+	repo := filepath.Join(cache, "models--Example--Tiny")
+	revision := strings.Repeat("c", 40)
+	modelFixture(t, repo, "snapshots/"+revision+"/config.json", `{"model_type":"qwen2","architectures":["Qwen2ForCausalLM"]}`)
+	modelFixture(t, repo, "refs/main", revision)
+	for _, root := range []string{cache, repo} {
+		d, err := DiscoverModels(context.Background(), testPlan(t, root, nil), "")
+		if err != nil || len(d.Components) != 1 {
+			t.Fatalf("root=%s err=%v components=%d", root, err, len(d.Components))
+		}
+		c := d.Components[0]
+		props := observationProperties(t, c)
+		if c["name"] != "Example/Tiny" || c["purl"] != "pkg:huggingface/Example/Tiny@"+revision ||
+			strings.Join(props["koda:domain:cache-ref"], ",") != "main" || strings.Join(props["koda:domain:cache-revision"], ",") != revision {
+			t.Fatalf("root=%s identity lost: %v %v", root, c, props)
+		}
+	}
+	bare := filepath.Join(t.TempDir(), "models--local--name")
+	modelFixture(t, bare, "config.json", `{"model_type":"qwen2","architectures":["Qwen2ForCausalLM"]}`)
+	if d, err := DiscoverModels(context.Background(), testPlan(t, bare, nil), ""); err != nil || len(d.Components) != 1 || d.Components[0]["purl"] != nil {
+		t.Fatalf("purl without snapshot revision: %v %v", err, d.Components)
+	}
+	for repo, want := range map[string]string{"gpt2": "", "Qwen/Qwen2.5-0.5B": "pkg:huggingface/Qwen/Qwen2.5-0.5B", "a/b/c": "", "../x": "", "/abs": ""} {
+		if got := huggingFacePURL(repo, ""); got != want {
+			t.Errorf("huggingFacePURL(%q) = %q, want %q", repo, got, want)
+		}
+	}
+}

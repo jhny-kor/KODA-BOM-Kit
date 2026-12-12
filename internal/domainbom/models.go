@@ -14,6 +14,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	packageurl "github.com/anchore/packageurl-go"
 )
 
 type modelDeclaration struct {
@@ -27,6 +29,14 @@ type modelDeclaration struct {
 	Architecture string            `json:"architecture,omitempty"`
 	BaseModels   []modelDependency `json:"baseModels,omitempty"`
 	Datasets     []modelDependency `json:"datasets,omitempty"`
+	// G7 SBOM-for-AI model elements; all optional publisher declarations.
+	PURL             string   `json:"purl,omitempty"`
+	Supplier         string   `json:"supplier,omitempty"`
+	Description      string   `json:"description,omitempty"`
+	Documentation    string   `json:"documentation,omitempty"`
+	TrainingApproach string   `json:"trainingApproach,omitempty"`
+	UseCases         []string `json:"useCases,omitempty"`
+	Limitations      []string `json:"limitations,omitempty"`
 }
 type modelDependency struct {
 	Name    string `json:"name"`
@@ -34,7 +44,14 @@ type modelDependency struct {
 	SHA256  string `json:"sha256,omitempty"`
 	Source  string `json:"source,omitempty"`
 	License string `json:"license,omitempty"`
+	// Datasets only: content description, classification and sensitive data categories.
+	Description    string   `json:"description,omitempty"`
+	Classification string   `json:"classification,omitempty"`
+	SensitiveData  []string `json:"sensitiveData,omitempty"`
 }
+
+// CycloneDX modelParameters.approach.type values.
+var trainingApproaches = map[string]bool{"supervised": true, "unsupervised": true, "reinforcement-learning": true, "semi-supervised": true, "self-supervised": true}
 
 func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	var decl modelDeclaration
@@ -54,13 +71,30 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	} else {
 		decl.Name = filepath.Base(input.Artifact)
 	}
-	for _, s := range []string{decl.Name, decl.Version, decl.License, decl.Task, decl.Architecture} {
+	for _, s := range append([]string{decl.Name, decl.Version, decl.License, decl.Task, decl.Architecture, decl.Supplier, decl.Description}, append(decl.UseCases, decl.Limitations...)...) {
 		if !textOK(s, false) {
 			return fmt.Errorf("invalid model metadata")
 		}
 	}
 	if decl.Source != "" && !safeURI(decl.Source) {
 		return fmt.Errorf("model source must be an absolute URL without credentials or query")
+	}
+	if decl.Documentation != "" && !safeURI(decl.Documentation) {
+		return fmt.Errorf("model documentation must be an absolute URL without credentials or query")
+	}
+	if len(decl.UseCases)+len(decl.Limitations) > 100 {
+		return fmt.Errorf("model consideration limit exceeded")
+	}
+	if decl.PURL != "" {
+		// Qualifiers and subpaths could carry URLs with credentials or tokens; source and documentation reject those too.
+		u, err := packageurl.FromString(decl.PURL)
+		if err != nil || !textOK(decl.PURL, true) || len(u.Qualifiers) > 0 || u.Subpath != "" || !textOK(u.Namespace, false) || !textOK(u.Name, true) || !textOK(u.Version, false) {
+			return fmt.Errorf("model purl must be a valid package URL without qualifiers or subpath")
+		}
+		decl.PURL = u.ToString()
+	}
+	if decl.TrainingApproach != "" && !trainingApproaches[decl.TrainingApproach] {
+		return fmt.Errorf("trainingApproach must be supervised, unsupervised, reinforcement-learning, semi-supervised or self-supervised")
 	}
 	f, sum, stat, err := openArtifact(ctx, input.Artifact, decl.SHA256)
 	if err != nil {
@@ -103,10 +137,29 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	if decl.License != "" {
 		model["licenses"] = []object{{"license": object{"name": decl.License}}}
 	}
+	var references []object
 	if decl.Source != "" {
-		model["externalReferences"] = []object{{"type": "distribution", "url": decl.Source}}
+		references = append(references, object{"type": "distribution", "url": decl.Source})
+	}
+	if decl.Documentation != "" {
+		references = append(references, object{"type": "documentation", "url": decl.Documentation})
+	}
+	if len(references) > 0 {
+		model["externalReferences"] = references
+	}
+	if decl.PURL != "" {
+		model["purl"] = decl.PURL
+	}
+	if decl.Supplier != "" {
+		model["supplier"] = object{"name": decl.Supplier}
+	}
+	if decl.Description != "" {
+		model["description"] = decl.Description
 	}
 	parameters := object{}
+	if decl.TrainingApproach != "" {
+		parameters["approach"] = object{"type": decl.TrainingApproach}
+	}
 	if decl.Task != "" {
 		parameters["task"] = decl.Task
 	}
@@ -123,6 +176,17 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 			if !textOK(item.Name, true) || !textOK(item.Version, false) || !textOK(item.License, false) || (item.SHA256 != "" && !digestOK(item.SHA256)) || (item.Source != "" && !safeURI(item.Source)) {
 				return fmt.Errorf("invalid declared model dependency")
 			}
+			if group.kind != "data" && (item.Description != "" || item.Classification != "" || len(item.SensitiveData) > 0) {
+				return fmt.Errorf("description, classification and sensitiveData apply to datasets only")
+			}
+			if len(item.SensitiveData) > 100 {
+				return fmt.Errorf("dataset sensitive data limit exceeded")
+			}
+			for _, text := range append([]string{item.Description, item.Classification}, item.SensitiveData...) {
+				if !textOK(text, false) {
+					return fmt.Errorf("invalid declared dataset metadata")
+				}
+			}
 			id := ref("model-input", r, group.kind, strconv.Itoa(index))
 			component := object{"type": group.kind, "bom-ref": id, "name": item.Name, "properties": []property{prop("observation", "declared-"+group.relation), prop("source-sha256", source)}}
 			if item.Version != "" {
@@ -138,7 +202,17 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 				component["licenses"] = []object{{"license": object{"name": item.License}}}
 			}
 			if group.kind == "data" {
-				component["data"] = []object{{"type": "dataset", "name": item.Name}}
+				data := object{"type": "dataset", "name": item.Name}
+				if item.Description != "" {
+					data["description"] = item.Description
+				}
+				if item.Classification != "" {
+					data["classification"] = item.Classification
+				}
+				if len(item.SensitiveData) > 0 {
+					data["sensitiveData"] = item.SensitiveData
+				}
+				component["data"] = []object{data}
 				dataRefs = append(dataRefs, object{"ref": id})
 			} else {
 				component["modelCard"] = object{"properties": []property{prop("observation", "declared-base-model")}}
@@ -150,7 +224,19 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	if len(dataRefs) > 0 {
 		parameters["datasets"] = dataRefs
 	}
-	model["modelCard"] = object{"modelParameters": parameters, "properties": []property{prop("coverage", "supplied model metadata; training and evaluation claims remain declarations")}}
+	card := object{"modelParameters": parameters}
+	considerations := object{}
+	if len(decl.UseCases) > 0 {
+		considerations["useCases"] = decl.UseCases
+	}
+	if len(decl.Limitations) > 0 {
+		considerations["technicalLimitations"] = decl.Limitations
+	}
+	if len(considerations) > 0 {
+		card["considerations"] = considerations
+	}
+	card["properties"] = []property{prop("coverage", "supplied model metadata; training and evaluation claims remain declarations")}
+	model["modelCard"] = card
 	d.add(&d.components, model)
 	d.edge(r, targets)
 	return nil

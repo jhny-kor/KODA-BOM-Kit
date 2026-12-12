@@ -214,3 +214,68 @@ func TestRepeatedProvenanceValidatesEveryArtifactAndPreservesSubjects(t *testing
 		t.Fatal("duplicate physical evidence skipped invalid artifact")
 	}
 }
+
+func TestModelDeclarationCarriesG7ModelAndDatasetElements(t *testing.T) {
+	raw, _ := os.ReadFile(fixture("model.json"))
+	var decl map[string]any
+	if err := json.Unmarshal(raw, &decl); err != nil {
+		t.Fatal(err)
+	}
+	decl["purl"] = "pkg:HuggingFace/example/example-model@0123456789ABCDEF0123456789abcdef01234567"
+	decl["supplier"] = "Example Labs"
+	decl["description"] = "Classifier fine-tuned from base-model"
+	decl["documentation"] = "https://models.example.invalid/card"
+	decl["trainingApproach"] = "supervised"
+	decl["useCases"] = []string{"ticket triage"}
+	decl["limitations"] = []string{"English only"}
+	dataset := decl["datasets"].([]any)[0].(map[string]any)
+	dataset["description"] = "Web crawl, deduplicated"
+	dataset["classification"] = "public"
+	dataset["sensitiveData"] = []string{"PII", "copyright"}
+	encode := func(v any) string {
+		b, _ := json.Marshal(v)
+		return temporary(t, b)
+	}
+	out, err := Generate(context.Background(), Options{Models: []ModelInput{{encode(decl), fixture("model.safetensors")}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := decode(t, out["aibom.cdx.json"])
+	var model, data object
+	for _, c := range doc["components"].([]any) {
+		switch c := c.(object); c["name"] {
+		case "example-model":
+			model = c
+		case "training-fixture":
+			data = c
+		}
+	}
+	card, _ := json.Marshal(model["modelCard"])
+	refs, _ := json.Marshal(model["externalReferences"])
+	if model["purl"] != "pkg:huggingface/example/example-model@0123456789abcdef0123456789abcdef01234567" || model["supplier"].(object)["name"] != "Example Labs" || model["description"] != decl["description"] ||
+		!strings.Contains(string(card), `"approach":{"type":"supervised"}`) || !strings.Contains(string(card), `"technicalLimitations":["English only"]`) ||
+		!strings.Contains(string(card), `"useCases":["ticket triage"]`) || !strings.Contains(string(refs), `"type":"documentation"`) {
+		t.Fatalf("model elements lost: %v", model)
+	}
+	if d, _ := json.Marshal(data["data"]); string(d) != `[{"classification":"public","description":"Web crawl, deduplicated","name":"training-fixture","sensitiveData":["PII","copyright"],"type":"dataset"}]` {
+		t.Fatalf("dataset elements lost: %s", d)
+	}
+	for _, mutate := range []func(map[string]any){
+		func(m map[string]any) { m["trainingApproach"] = "magic" },
+		func(m map[string]any) { m["purl"] = "not a purl" },
+		func(m map[string]any) { m["purl"] = "pkg:huggingface/a/b?token=secret" },
+		func(m map[string]any) { m["purl"] = "pkg:generic/x#sub/path" },
+		func(m map[string]any) { m["purl"] = "pkg:npm/%00x" },
+		func(m map[string]any) { m["limitations"] = make([]string, 101) },
+		func(m map[string]any) { m["documentation"] = "https://models.example.invalid/card?token=x" },
+		func(m map[string]any) { m["limitations"] = []string{" padded"} },
+		func(m map[string]any) { m["baseModels"].([]any)[0].(map[string]any)["sensitiveData"] = []string{"PII"} },
+	} {
+		var bad map[string]any
+		_ = json.Unmarshal(raw, &bad)
+		mutate(bad)
+		if _, err := Generate(context.Background(), Options{Models: []ModelInput{{encode(bad), fixture("model.safetensors")}}}); err == nil {
+			t.Fatalf("invalid declaration accepted: %v", bad)
+		}
+	}
+}

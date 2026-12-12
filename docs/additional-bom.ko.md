@@ -126,12 +126,21 @@ Hugging Face 캐시를 쓰면서 `snapshots/<리비전>/`의 가중치가 `blobs
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 모델은 `machine-learning-model`, 데이터셋은 `data` 구성요소로 출력합니다. 기반 모델·데이터셋과의 의존관계 및 `modelCard.modelParameters.datasets`의 참조를 유지합니다. 기반 모델과 데이터셋 항목은 `name`이 필수이며 `version`, `sha256`, `source`, `license`를 추가할 수 있습니다. 이들 항목은 공급자가 선언한 자료로 표시합니다. 별도로 지정한 주 모델 파일의 해시를 직접 검증합니다.
+
+G7 SBOM for AI 모델 항목에 맞춘 선택 필드 `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`를 지정할 수 있습니다. `purl`은 모델 식별자, `supplier`는 제공자, `documentation`은 모델 카드나 학습 문서 URL입니다. `trainingApproach`는 `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` 중 하나입니다. 이 값은 구성요소, `externalReferences`, `modelCard`(`approach`, `considerations`)에 기록합니다. 데이터셋에는 `description`, `classification`, `sensitiveData`(예: `PII`, `copyright`)를 추가할 수 있으며 `data` 항목에 기록합니다. Hugging Face 캐시 스냅숏(`models--<owner>--<name>/snapshots/<revision>`)에서 찾은 모델에는 `pkg:huggingface/<owner>/<name>@<revision>`를, 모델 카드에 `<owner>/<name>` 저장소 ID로 적힌 기반 모델에는 리비전 없는 같은 purl을 기록합니다. 모든 도메인 BOM은 생성 시각과 koda-bom 버전을 `metadata.timestamp`, `metadata.tools`에 기록하며, 호스트 수집에서는 수집 시작 시각을 씁니다.
 
 ## MBOM
 

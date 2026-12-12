@@ -125,12 +125,21 @@ Un archivo de pesos independiente registra SHA-256 completo y encabezados safete
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 Los modelos son `machine-learning-model` y los datos `data`. Se conservan dependencias y referencias `modelCard.modelParameters.datasets`. Cada modelo base/conjunto requiere `name` y admite `version`, `sha256`, `source`, `license`. Sus metadatos se consideran declaraciones del proveedor. El hash del artefacto principal se verifica directamente.
+
+Campos opcionales para los elementos de modelo de G7 SBOM for AI: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` es el identificador del modelo, `supplier` el productor y `documentation` la URL de la tarjeta de modelo o de la documentación de entrenamiento. `trainingApproach` admite `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Se escriben en el componente, `externalReferences` y `modelCard` (`approach`, `considerations`). Los conjuntos de datos admiten además `description`, `classification`, `sensitiveData` (por ejemplo `PII` o `copyright`), escritos en la entrada `data`. Un modelo hallado en una instantánea de la caché de Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) recibe `pkg:huggingface/<owner>/<name>@<revision>`, y un modelo base de la tarjeta nombrado con un ID de repositorio `<owner>/<name>` recibe el mismo purl sin revisión. Cada BOM de dominio registra la hora de generación y la versión de koda-bom en `metadata.timestamp`, `metadata.tools`; un escaneo de host usa la hora de inicio.
 
 ## MBOM
 

@@ -9,11 +9,13 @@ import (
 	"io"
 	"os"
 	"path"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
+	packageurl "github.com/anchore/packageurl-go"
 	"koda.local/security-sbom-linux/internal/localfs"
 	"koda.local/security-sbom-linux/internal/model"
 )
@@ -227,15 +229,19 @@ func (s *modelScanner) huggingFace(p string) {
 		}
 	}
 	// Repository names are recorded only when explicitly encoded in the cache path.
-	parts := strings.Split(p, "/")
-	repoDir, revision := "", ""
+	parts, offset := strings.Split(p, "/"), 0
+	// The documented layout passes the models--owner--name directory itself as the root.
+	if base := path.Base(s.plan.Root); strings.HasPrefix(base, "models--") {
+		parts, offset = append([]string{base}, parts...), 1
+	}
+	repoDir, revision, repoFound := "", "", false
 	for i, part := range parts {
 		if strings.HasPrefix(part, "models--") {
 			repo := strings.ReplaceAll(strings.TrimPrefix(part, "models--"), "--", "/")
 			if textOK(repo, true) {
 				props = append(props, prop("cache-repository", repo))
 				name = repo
-				repoDir = strings.Join(parts[:i+1], "/")
+				repoDir, repoFound = strings.Join(parts[offset:i+1], "/"), true
 			}
 		}
 		if part == "snapshots" && i+1 < len(parts)-1 && len(parts[i+1]) == 40 {
@@ -245,13 +251,19 @@ func (s *modelScanner) huggingFace(p string) {
 			}
 		}
 	}
-	if repoDir != "" && revision != "" {
+	if repoFound && revision != "" {
 		for _, refName := range s.cacheRefs(repoDir, revision) {
 			props = append(props, prop("cache-ref", refName))
 		}
 	}
 	id := ref("discovered-model", s.scope, s.plan.Root, p)
 	c := object{"type": "machine-learning-model", "bom-ref": id, "name": name, "properties": props, "modelCard": object{"properties": []property{prop("coverage", "local configuration; publisher, model lineage, training and evaluation data require evidence")}}}
+	// Only a snapshots/<revision> path is Hugging Face cache layout evidence.
+	if repoFound && revision != "" {
+		if purl := huggingFacePURL(name, revision); purl != "" {
+			c["purl"] = purl
+		}
+	}
 	var cardTargets []string
 	if readme := path.Join(path.Dir(p), "README.md"); s.admitted[readme] {
 		card, err := s.readModelCard(readme)
@@ -633,4 +645,17 @@ func MarkServingModels(discoveries []ModelDiscovery, links []model.ProcessLink) 
 			c["properties"] = props
 		}
 	}
+}
+
+// Hugging Face owner/name repository IDs; keep in step with hostcontext.repositoryID,
+// which MarkServingModels matches against cache-repository.
+var huggingFaceRepo = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}/[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$`)
+
+// huggingFacePURL returns pkg:huggingface/owner/name[@revision], or "" when repo is not an owner/name ID.
+func huggingFacePURL(repo, revision string) string {
+	if !huggingFaceRepo.MatchString(repo) {
+		return ""
+	}
+	owner, name, _ := strings.Cut(repo, "/")
+	return packageurl.NewPackageURL(packageurl.TypeHuggingface, owner, name, strings.ToLower(revision), nil, "").ToString()
 }

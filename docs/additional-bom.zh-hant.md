@@ -125,12 +125,21 @@ sudo ./koda-bom --output-dir ./koda-results
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 模型類型為 `machine-learning-model`，數據集為 `data`。保留依賴及 `modelCard.modelParameters.datasets` 引用。每個基礎模型/數據集要求 `name`，可附加 `version`、`sha256`、`source`、`license`，這些內容作為供應者聲明記錄。單獨提供的主要產物哈希會直接驗證。
+
+可指定對應 G7 SBOM for AI 模型項目的選填欄位 `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`。`purl` 為模型識別碼，`supplier` 為提供者，`documentation` 為模型卡或訓練文件 URL。`trainingApproach` 可為 `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`。這些值寫入組件、`externalReferences` 及 `modelCard`（`approach`、`considerations`）。數據集另可指定 `description`, `classification`, `sensitiveData`（例如 `PII`、`copyright`），寫入 `data` 項目。在 Hugging Face 快取快照（`models--<owner>--<name>/snapshots/<revision>`）中找到的模型會記錄 `pkg:huggingface/<owner>/<name>@<revision>`，模型卡中以 `<owner>/<name>` 儲存庫 ID 標示的基礎模型記錄不含修訂版本的相同 purl。每個領域 BOM 都在 `metadata.timestamp`, `metadata.tools` 記錄產生時間與 koda-bom 版本，主機收集使用收集開始時間。
 
 ## MBOM
 

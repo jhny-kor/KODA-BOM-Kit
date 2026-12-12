@@ -125,12 +125,21 @@ Kimlik, revizyon, lisans, kaynak, temel modeller ve veri kümelerini `koda-model
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 Modeller `machine-learning-model`, veri kümeleri `data` türündedir. Bağımlılıklar ve `modelCard.modelParameters.datasets` başvuruları korunur. Her temel model/veri kümesi `name` gerektirir, `version`, `sha256`, `source`, `license` kabul eder. Bu metaveri sağlayıcı beyanıdır. Ayrıca sağlanan ana çıktının hash'i doğrudan doğrulanır.
+
+G7 SBOM for AI model öğeleri için isteğe bağlı alanlar: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` model tanımlayıcısı, `supplier` üretici, `documentation` ise model kartı veya eğitim belgesi URL'sidir. `trainingApproach` şu değerleri kabul eder: `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Bunlar bileşene, `externalReferences` ve `modelCard` (`approach`, `considerations`) alanlarına yazılır. Veri kümeleri ayrıca `description`, `classification`, `sensitiveData` kabul eder (örneğin `PII` veya `copyright`); bunlar `data` girdisine yazılır. Hugging Face önbellek anlık görüntüsünde (`models--<owner>--<name>/snapshots/<revision>`) bulunan model `pkg:huggingface/<owner>/<name>@<revision>` alır; model kartında `<owner>/<name>` depo kimliğiyle adlandırılan temel model revizyonsuz aynı purl'ü alır. Her alan BOM'u oluşturma zamanını ve koda-bom sürümünü `metadata.timestamp`, `metadata.tools` alanlarına yazar; ana bilgisayar taraması tarama başlangıç zamanını kullanır.
 
 ## MBOM
 

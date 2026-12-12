@@ -125,12 +125,21 @@ sudo ./koda-bom --output-dir ./koda-results
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 โมเดลใช้ชนิดส่วนประกอบ `machine-learning-model` และชุดข้อมูลใช้ `data` เก็บ dependencies และการอ้างอิง `modelCard.modelParameters.datasets` ไว้ โมเดลฐาน/ชุดข้อมูลแต่ละรายการต้องมี `name` และอาจมี `version`, `sha256`, `source`, `license` เมทาดาทาเหล่านี้เป็นข้อประกาศจากผู้จัดหา แฮชของอาร์ติแฟกต์หลักที่ส่งมาแยกจะได้รับการตรวจสอบโดยตรง
+
+ฟิลด์เสริมสำหรับรายการโมเดลของ G7 SBOM for AI ได้แก่ `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations` โดย `purl` คือตัวระบุโมเดล `supplier` คือผู้ผลิต และ `documentation` คือ URL ของ model card หรือเอกสารการฝึก `trainingApproach` รับค่า `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised` ค่าเหล่านี้จะบันทึกในส่วนประกอบ, `externalReferences` และ `modelCard` (`approach`, `considerations`) ชุดข้อมูลรับ `description`, `classification`, `sensitiveData` เพิ่มเติม (เช่น `PII` หรือ `copyright`) ซึ่งบันทึกในรายการ `data` โมเดลที่พบในสแนปช็อตของแคช Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) จะได้ `pkg:huggingface/<owner>/<name>@<revision>` และโมเดลฐานใน model card ที่ระบุด้วย ID ที่เก็บแบบ `<owner>/<name>` จะได้ purl เดียวกันโดยไม่มีรีวิชัน BOM โดเมนทุกฉบับบันทึกเวลาที่สร้างและเวอร์ชัน koda-bom ใน `metadata.timestamp`, `metadata.tools` การสแกนโฮสต์ใช้เวลาที่เริ่มสแกน
 
 ## MBOM
 

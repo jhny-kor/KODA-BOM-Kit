@@ -28,8 +28,13 @@ def create_fixtures(work):
     write_document(model, {"schema": "koda-model-1", "name": "fixture model", "version": "1.0",
                            "sha256": checksum(weights), "license": "Apache-2.0", "task": "text-generation",
                            "architecture": "transformer", "source": "https://example.invalid/model",
+                           "purl": "pkg:huggingface/example/fixture-model", "supplier": "Fixture Labs",
+                           "description": "Fixture text generator", "documentation": "https://example.invalid/model-card",
+                           "trainingApproach": "self-supervised", "useCases": ["fixture replies"], "limitations": ["English only"],
                            "baseModels": [{"name": "base model", "version": "0.9"}],
-                           "datasets": [{"name": "training dataset", "version": "2026-11", "license": "CC0-1.0"}]})
+                           "datasets": [{"name": "training dataset", "version": "2026-11", "license": "CC0-1.0",
+                                         "description": "Synthetic dialogues", "classification": "public",
+                                         "sensitiveData": ["none declared"]}]})
     services = work / "services.json"
     write_document(services, {"schema": "koda-services-1", "services": [
         {"id": "frontend", "name": "frontend", "provider": "fixture provider", "version": "1.0",
@@ -154,6 +159,11 @@ def exercise(binary):
         require(properties(model)["koda:domain:format"] == "safetensors", "model format observation lost")
         for name in ("base model", "training dataset"):
             require((model["bom-ref"], "dependsOn", components[name]["bom-ref"]) in edges(model_doc), "model lineage lost")
+        require(model["purl"] == "pkg:huggingface/example/fixture-model" and model["supplier"]["name"] == "Fixture Labs"
+                and model["modelCard"]["modelParameters"]["approach"]["type"] == "self-supervised"
+                and model["modelCard"]["considerations"]["technicalLimitations"] == ["English only"]
+                and components["training dataset"]["data"][0]["sensitiveData"] == ["none declared"],
+                "declared G7 model or dataset elements lost")
         require(model["modelCard"]["modelParameters"]["datasets"] == [{"ref": components["training dataset"]["bom-ref"]}],
                 "model-card dataset reference lost")
         manufacturing = read_document(target / "mbom.cdx.json")

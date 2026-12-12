@@ -789,7 +789,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			return fail("domain-bom", err)
 		}
 	}
-	if err := writeDomainBOMs(dir, domainDocs); err != nil {
+	if err := writeDomainBOMs(dir, domainDocs, start); err != nil {
 		return fail("domain-bom", err)
 	}
 	sort.Strings(report.ExcludedPaths)

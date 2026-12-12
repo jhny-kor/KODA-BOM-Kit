@@ -125,12 +125,21 @@ Dùng `koda-model-1` để khai báo danh tính, phiên bản, giấy phép, ngu
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 Mô hình dùng kiểu thành phần `machine-learning-model`, bộ dữ liệu dùng `data`. Quan hệ phụ thuộc và tham chiếu `modelCard.modelParameters.datasets` được giữ lại. Mỗi mô hình cơ sở hoặc bộ dữ liệu phải có `name` và có thể có `version`, `sha256`, `source`, `license`. Các siêu dữ liệu này do nhà cung cấp khai báo. Giá trị băm của tệp mô hình chính được cung cấp riêng sẽ được kiểm tra trực tiếp.
+
+Các trường tùy chọn cho các phần tử mô hình của G7 SBOM for AI: `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` là định danh mô hình, `supplier` là nhà sản xuất và `documentation` là URL thẻ mô hình hoặc tài liệu huấn luyện. `trainingApproach` nhận `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Các giá trị này được ghi vào thành phần, `externalReferences` và `modelCard` (`approach`, `considerations`). Bộ dữ liệu còn nhận `description`, `classification`, `sensitiveData` (ví dụ `PII` hoặc `copyright`), ghi vào mục `data`. Mô hình tìm thấy trong ảnh chụp bộ nhớ đệm Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) nhận `pkg:huggingface/<owner>/<name>@<revision>`, còn mô hình cơ sở trong thẻ mô hình được ghi bằng ID kho `<owner>/<name>` nhận cùng purl nhưng không có bản sửa đổi. Mỗi BOM miền ghi thời điểm tạo và phiên bản koda-bom vào `metadata.timestamp`, `metadata.tools`; lần quét máy chủ dùng thời điểm bắt đầu quét.
 
 ## MBOM
 

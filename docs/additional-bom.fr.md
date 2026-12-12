@@ -125,12 +125,21 @@ Un artefact de poids seul fournit le SHA-256 complet et les en-têtes safetensor
   "source": "https://models.example.invalid/example-model",
   "task": "classification",
   "architecture": "transformer",
+  "purl": "pkg:huggingface/example/example-model",
+  "supplier": "Example Labs",
+  "description": "Ticket classifier fine-tuned from base-model",
+  "documentation": "https://models.example.invalid/example-model/card",
+  "trainingApproach": "supervised",
+  "useCases": ["support ticket triage"],
+  "limitations": ["English text only"],
   "baseModels": [{"name": "base-model", "version": "revision-1"}],
-  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training"}]
+  "datasets": [{"name": "training-data", "version": "v1", "source": "https://data.example.invalid/training", "classification": "internal", "sensitiveData": ["PII"]}]
 }
 ```
 
 Les modèles utilisent `machine-learning-model`, les jeux de données `data`. Dépendances et références `modelCard.modelParameters.datasets` sont conservées. Chaque modèle de base/jeu de données exige `name` et accepte `version`, `sha256`, `source`, `license`. Ces métadonnées sont déclarées par le fournisseur. Le hash de l'artefact principal fourni est vérifié directement.
+
+Champs facultatifs pour les éléments de modèle de G7 SBOM for AI : `purl`, `supplier`, `description`, `documentation`, `trainingApproach`, `useCases`, `limitations`. `purl` est l'identifiant du modèle, `supplier` le producteur et `documentation` l'URL de la fiche de modèle ou de la documentation d'entraînement. `trainingApproach` accepte `supervised`, `unsupervised`, `reinforcement-learning`, `semi-supervised`, `self-supervised`. Ils sont écrits dans le composant, `externalReferences` et `modelCard` (`approach`, `considerations`). Les jeux de données acceptent aussi `description`, `classification`, `sensitiveData` (par exemple `PII` ou `copyright`), écrits dans l'entrée `data`. Un modèle trouvé dans un instantané du cache Hugging Face (`models--<owner>--<name>/snapshots/<revision>`) reçoit `pkg:huggingface/<owner>/<name>@<revision>`, et un modèle de base de la fiche nommé par un identifiant de dépôt `<owner>/<name>` reçoit le même purl sans révision. Chaque BOM de domaine enregistre l'heure de génération et la version de koda-bom dans `metadata.timestamp`, `metadata.tools` ; une analyse d'hôte utilise l'heure de début.
 
 ## MBOM
 

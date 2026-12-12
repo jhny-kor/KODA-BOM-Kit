@@ -69,7 +69,7 @@ func (d domainFlags) generate(ctx context.Context, dual bool) (map[string][]byte
 	return domainbom.Generate(ctx, options)
 }
 
-func writeDomainBOMs(dir string, documents map[string][]byte) (err error) {
+func writeDomainBOMs(dir string, documents map[string][]byte, generated time.Time) (err error) {
 	var written []string
 	defer func() {
 		if err != nil {
@@ -79,7 +79,7 @@ func writeDomainBOMs(dir string, documents map[string][]byte) (err error) {
 		}
 	}()
 	// One timestamp for the whole set keeps the 1.6 and 1.7 companions identical.
-	stamp, _ := json.Marshal(time.Now().UTC().Format(time.RFC3339))
+	stamp, _ := json.Marshal(generated.UTC().Format(time.RFC3339))
 	tools, _ := json.Marshal(map[string]any{"components": []map[string]string{{"type": "application", "name": "koda-bom", "version": version}}})
 	for name, document := range documents {
 		if document, err = stampDomainBOM(document, stamp, tools); err != nil {
@@ -232,7 +232,7 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 			}
 		}
 		if err == nil {
-			err = writeDomainBOMs(staging, docs)
+			err = writeDomainBOMs(staging, docs, time.Now())
 		}
 	default:
 		return "", errors.New("unknown BOM command")
