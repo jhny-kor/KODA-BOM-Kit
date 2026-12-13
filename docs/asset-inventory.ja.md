@@ -43,7 +43,7 @@ Windows PowerShellでは `.\koda-bom.exe platform-inventory --output-dir .\repor
 
 | 領域 | 収集内容と解釈 |
 |---|---|
-| ハードウェア | CPU・マイクロコード、緩和策、基板、BIOS/UEFI、ESRT、PCI・ドライバー、NVMe/SCSI、USB、TPM。RAID/HBAの `mpt3sas`、`qla2xxx`、`lpfc`、`hpsa`、`smartpqi`、RDMAの `fw_ver`、NVIDIA Video BIOS、amdgpuの `vbios_version`。NICは `ethtool -i` 相当の読取専用ioctl。megaraid_sasはエクスポート証拠が必要です。PCIのベンダー名とデバイス名は、スキャン対象ルートに `pci.ids` データベースがあればそこから取得し、`nameSource=pci.ids` を付けます。なければ数値IDだけを記録します。root実行時はSMBIOSの生テーブルから、メモリーモジュールの製造元・部品番号・容量・速度、電源ユニットのモデル・定格出力、システムスロットと装着PCIアドレスを読み、シリアル番号はSHA-256のみ記録します |
+| ハードウェア | CPU・マイクロコード、緩和策、基板、BIOS/UEFI、ESRT、PCI・ドライバー、NVMe/SCSI、USB、TPM。RAID/HBAの `mpt3sas`、`qla2xxx`、`lpfc`、`hpsa`、`smartpqi`、RDMAの `fw_ver`、NVIDIA Video BIOS、amdgpuの `vbios_version`。NICは `ethtool -i` 相当の読取専用ioctl。megaraid_sasはエクスポート証拠が必要です。PCIのベンダー名とデバイス名は、収集ツールに内蔵したPCI IDデータベースから取得し、`nameSource=pci.ids:embedded` を付けます。スキャン対象ルートの `pci.ids` のほうが新しい場合はそのファイルを使い、`nameSource=pci.ids` を付けます。各デバイスの用途は `cdx:device:function` に、位置は `cdx:device:location` に記録します。位置はSMBIOSのスロット名やDIMMロケーターが分かればその値、分からなければPCIアドレス・USBポート・CPUソケットです。root実行時はSMBIOSの生テーブルから、メモリーモジュールの製造元・部品番号・容量・速度、電源ユニットのモデル・定格出力、システムスロットと装着PCIアドレスを読み、シリアル番号はSHA-256のみ記録します |
 | BMC | rootと `ipmi_si`・`ipmi_devintf` により `/dev/ipmi0` の読取専用 `Get Device ID` を使用。ファームウェアリビジョン、IANAメーカー、製品ID、補助リビジョンを記録。取得できない理由も記録し、必要に応じRedfishで公開ビルド番号と照合します |
 | CPU識別 | x86の `cpuidSignature`・`familyModelStepping`、ソケット・コア、ARMメーカー・コア名・`r3p1` 形式のリビジョン。不明なARMは元コードを保持。USBの `bcdDevice` はデバイスリリース識別子です |
 | 外部資産 | 展開済みRedfish、fwupd、devlink JSONと共通形式。稼働中・保存済みファームウェアを区別し、項目は機種に依存します |

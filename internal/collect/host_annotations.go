@@ -1,13 +1,16 @@
 package collect
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/anchore/syft/syft/sbom"
 	"koda.local/security-sbom-linux/internal/model"
@@ -134,9 +137,12 @@ func MergeProperties(sets ...ComponentProperties) ComponentProperties {
 
 // AnnotateSBOMs adds document properties (host or container identity) and
 // component properties (runtime exposure, integrity) to the SBOM files already
-// written in dir. It must run before Checksums.
-func AnnotateSBOMs(dir string, pairs [][2]string, components ComponentProperties) error {
-	if len(pairs) == 0 && len(components) == 0 {
+// written in dir. files holds {path, SHA-256} pairs of installed package
+// files; CycloneDX records them as file components nested in their package.
+// It must run before Checksums.
+// ponytail: SPDX gets no file entries; its File element needs SHA-1 and a filesAnalyzed package.
+func AnnotateSBOMs(dir string, pairs [][2]string, components, files ComponentProperties) error {
+	if len(pairs) == 0 && len(components) == 0 && len(files) == 0 {
 		return nil
 	}
 	for _, name := range []string{"sbom.cdx.json", CycloneDX17Filename, "sbom.spdx.json"} {
@@ -155,7 +161,7 @@ func AnnotateSBOMs(dir string, pairs [][2]string, components ComponentProperties
 		if name == "sbom.spdx.json" {
 			err = annotateSPDX(doc, pairs, components)
 		} else {
-			err = annotateCycloneDX(doc, pairs, components)
+			err = annotateCycloneDX(doc, pairs, components, files)
 		}
 		if err != nil {
 			return err
@@ -176,7 +182,7 @@ type namedValue struct {
 	Value string `json:"value"`
 }
 
-func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, components ComponentProperties) error {
+func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, components, files ComponentProperties) error {
 	if len(pairs) > 0 {
 		metadata := map[string]json.RawMessage{}
 		if raw := doc["metadata"]; len(raw) > 0 {
@@ -196,7 +202,7 @@ func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, compon
 			return err
 		}
 	}
-	if len(components) == 0 || len(doc["components"]) == 0 {
+	if len(components)+len(files) == 0 || len(doc["components"]) == 0 {
 		return nil
 	}
 	var rows []map[string]json.RawMessage
@@ -206,6 +212,22 @@ func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, compon
 	for _, row := range rows {
 		var purl string
 		_ = json.Unmarshal(row["purl"], &purl)
+		if hashed := files[purl]; len(hashed) > 0 {
+			var parent string
+			_ = json.Unmarshal(row["bom-ref"], &parent)
+			nested := make([]map[string]any, len(hashed))
+			for i, f := range hashed {
+				ref := sha256.Sum256([]byte(parent + "\x00" + f[0]))
+				nested[i] = map[string]any{"type": "file", "name": f[0], "bom-ref": fmt.Sprintf("koda-file-%x", ref[:12]),
+					"hashes": []map[string]string{{"alg": "SHA-256", "content": f[1]}}}
+			}
+			if err := appendRecords(row, "components", nested); err != nil {
+				return err
+			}
+			if err := hashKnown(row); err != nil {
+				return err
+			}
+		}
 		var props []namedValue
 		for _, p := range components[purl] {
 			props = append(props, namedValue{p[0], p[1]})
@@ -219,6 +241,28 @@ func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, compon
 	}
 	var err error
 	doc["components"], err = json.Marshal(rows)
+	return err
+}
+
+// hashKnown takes "hash" out of a component's unknown statement once the
+// hashes of its installed files are recorded.
+func hashKnown(row map[string]json.RawMessage) error {
+	var props []namedValue
+	if len(row["properties"]) == 0 || json.Unmarshal(row["properties"], &props) != nil {
+		return nil
+	}
+	for i, p := range props {
+		if p.Name != UnknownProperty {
+			continue
+		}
+		rest := slices.DeleteFunc(strings.Split(p.Value, ","), func(s string) bool { return s == "hash" })
+		if props[i].Value = strings.Join(rest, ","); len(rest) == 0 {
+			props = slices.Delete(props, i, i+1)
+		}
+		break
+	}
+	var err error
+	row["properties"], err = json.Marshal(props)
 	return err
 }
 

@@ -43,7 +43,7 @@ Windows PowerShell使用 `.\koda-bom.exe platform-inventory --output-dir .\repor
 
 | 領域 | 內容及解釋 |
 |---|---|
-| 硬件 | CPU/微碼、緩解措施、主板、BIOS/UEFI、ESRT、PCI/驅動、NVMe/SCSI、USB和TPM。讀取公開的RAID/HBA `mpt3sas`、`qla2xxx`、`lpfc`、`hpsa`、`smartpqi`，RDMA `fw_ver`，NVIDIA Video BIOS，amdgpu `vbios_version`。NIC使用相當於 `ethtool -i` 的只讀ioctl。megaraid_sas需要導出證據。PCI廠商和裝置名稱來自被掃描根目錄中已安裝的 `pci.ids` 資料庫，並標記為 `nameSource=pci.ids`；沒有該資料庫時只記錄數字ID。以root運行時，從SMBIOS原始表讀取內存模塊的製造商、零件號、容量和速度，電源型號和額定功率，以及系統插槽及其PCI地址；序列號僅記錄SHA-256 |
+| 硬件 | CPU/微碼、緩解措施、主板、BIOS/UEFI、ESRT、PCI/驅動、NVMe/SCSI、USB和TPM。讀取公開的RAID/HBA `mpt3sas`、`qla2xxx`、`lpfc`、`hpsa`、`smartpqi`，RDMA `fw_ver`，NVIDIA Video BIOS，amdgpu `vbios_version`。NIC使用相當於 `ethtool -i` 的只讀ioctl。megaraid_sas需要導出證據。PCI廠商和裝置名稱來自收集器內建的PCI ID資料庫，並標記為 `nameSource=pci.ids:embedded`；被掃描根目錄中的 `pci.ids` 較新時改用該檔案，並標記為 `nameSource=pci.ids`。每個裝置在 `cdx:device:function` 中說明用途，在 `cdx:device:location` 中說明位置：已知時為SMBIOS插槽名稱或DIMM定位符，否則為PCI位址、USB連接埠或CPU插座。以root運行時，從SMBIOS原始表讀取內存模塊的製造商、零件號、容量和速度，電源型號和額定功率，以及系統插槽及其PCI地址；序列號僅記錄SHA-256 |
 | BMC | 通過 `/dev/ipmi0` 的只讀IPMI `Get Device ID`，需要root及 `ipmi_si`/`ipmi_devintf`。記錄固件修訂、IANA製造商、產品ID和輔助修訂。缺失設備給出原因，需要時用Redfish核對廠商構建標籤 |
 | CPU標識 | x86 `cpuidSignature`、`familyModelStepping`、插槽/核心拓撲，ARM廠商/核心名及 `r3p1` 類修訂。未知ARM保留原始標識。USB `bcdDevice` 保持設備發行標識含義 |
 | 外部資產 | 展開的Redfish對象、fwupd、devlink JSON和下方通用格式。運行/存儲固件分別保留，字段取決於廠商型號 |

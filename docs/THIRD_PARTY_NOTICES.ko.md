@@ -26,7 +26,10 @@ KODA BOM Kit 소스 코드는 Apache-2.0으로 제공됩니다. [LICENSE](../LIC
 
 빌드 호스트 테스트에서만 쓰는 스키마 fixture는 CycloneDX 사양 1.6·1.7과 SPDX 사양 2.3에서 복사했습니다. 상위 프로젝트 라이선스 원문, 원본 URL, SHA-256은 `tests/schemas/`에 보존합니다. 대상 서버에는 이 fixture가 필요하지 않습니다.
 
+실행 파일에는 PCI 벤더와 장치 이름을 붙이기 위한 PCI ID Project 데이터베이스(`pci.ids`, 2026.12.12판)도 내장되어 있습니다. 3-clause BSD 라이선스로 사용하며, 릴리스에는 그 원문이 `licenses/PCI-IDS-LICENSE`로 들어갑니다.
+
 - [Anchore Syft v1.57.1](https://github.com/anchore/syft/tree/v1.57.1)
 - [CycloneDX 1.6](https://github.com/CycloneDX/specification/tree/1.6)
 - [CycloneDX 1.7](https://github.com/CycloneDX/specification/tree/1.7.1)
 - [SPDX 2.3](https://github.com/spdx/spdx-spec/tree/v2.3)
+- [PCI ID database 2026.12.12](https://pci-ids.ucw.cz/)

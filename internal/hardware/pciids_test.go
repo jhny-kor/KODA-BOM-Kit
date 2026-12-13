@@ -11,7 +11,8 @@ import (
 	"koda.local/security-sbom-linux/internal/model"
 )
 
-const fixturePCIIDs = "# comment\n" +
+// A header newer than the built-in database, so the scanned root's file is used.
+const fixturePCIIDs = "#\tVersion: 9999.01.01\n" +
 	"1af4  Red Hat, Inc.\n" +
 	"\t1041  Virtio 1.0 network device\n" +
 	"\t\t1af4 1100  QEMU Virtual Machine\n" +
@@ -79,13 +80,16 @@ func TestPCINamesFromDatabase(t *testing.T) {
 	if a.Vendor != "Red Hat, Inc." || a.Model != "Virtio 1.0 network device" || a.Properties["nameSource"] != "pci.ids" || a.Name != "PCI device" {
 		t.Fatalf("resolved device: %+v", a)
 	}
+	if a.Properties[functionProperty] != "network" || a.Properties[locationProperty] != "PCI 0000:00:03.0" {
+		t.Fatalf("device taxonomy: %+v", a.Properties)
+	}
 	if a.Properties["vendorId"] != "0x1af4" || a.Properties["deviceId"] != "0x1041" || a.Properties["subsystemDeviceId"] != "0x1100" {
 		t.Fatalf("numeric IDs changed: %+v", a.Properties)
 	}
 	if v := got["0000:00:04.0"]; v.Vendor != "Intel Corporation" || v.Model != "" || v.Properties["nameSource"] != "pci.ids" {
 		t.Fatalf("vendor only: %+v", v)
 	}
-	if u := got["0000:00:05.0"]; !reflect.DeepEqual(u, base["0000:00:05.0"]) {
+	if u := got["0000:00:05.0"]; u.Vendor != "" || u.Model != "" || u.Properties["nameSource"] != "" {
 		t.Fatalf("unresolved device changed: %+v", u)
 	}
 	if s := got["0000:00:06.0"]; s.Model != "Virtio block device" {
@@ -96,13 +100,35 @@ func TestPCINamesFromDatabase(t *testing.T) {
 			t.Fatalf("PCI device must not gain a CPE: %+v", d)
 		}
 	}
-	for id, d := range base {
-		if d.Vendor != "" || d.Model != "" || d.Properties["nameSource"] != "" {
-			t.Fatalf("baseline %s: %+v", id, d)
+	// Without a database in the scanned root, the built-in one names the device.
+	if b := base["0000:00:03.0"]; b.Vendor != "Red Hat, Inc." || b.Model != "Virtio 1.0 network device" || b.Properties["nameSource"] != "pci.ids:embedded" {
+		t.Fatalf("built-in database: %+v", b)
+	}
+}
+
+func TestDeviceTaxonomy(t *testing.T) {
+	asset := func(name, source string, props map[string]string) model.Asset {
+		return model.Asset{Kind: "device", Name: name, Source: source, Properties: props}
+	}
+	c := collector{assets: []model.Asset{
+		asset("System slot", "smbios/9/1", map[string]string{"designation": "PCIe Slot 3", "pciAddress": "0000:3b:00.0"}),
+		asset("PCI device", "sys/bus/pci/devices/0000:3b:00.1", map[string]string{"class": "0x010802"}), // second function of the card in the slot
+		asset("Memory module", "smbios/17/2", map[string]string{"locator": "DIMM_A1"}),
+		asset("CPU", "proc/cpuinfo/0", map[string]string{"socket": "1"}),
+		asset("USB device", "sys/bus/usb/devices/1-1.2", map[string]string{}),
+		asset("System board", "sys/class/dmi/id", map[string]string{}),
+		{Kind: "firmware", Name: "CPU microcode", Properties: map[string]string{}},
+	}}
+	c.taxonomy()
+	want := [][2]string{{"connector", "PCIe Slot 3"}, {"storage", "PCIe Slot 3"}, {"memory", "DIMM_A1"}, {"microprocessor", "socket 1"}, {"", "USB 1-1.2"}, {"", ""}, {"", ""}}
+	for i, a := range c.assets {
+		if got := [2]string{a.Properties[functionProperty], a.Properties[locationProperty]}; got != want[i] {
+			t.Fatalf("%s: %v, want %v", a.Name, got, want[i])
 		}
 	}
 }
 
+// A root database without a version header never outranks the built-in one.
 func TestPCINamesAbsentDatabaseUnchanged(t *testing.T) {
 	files := pciFiles("0000:00:03.0", "0x1af4", "0x1041")
 	r1, r2 := t.TempDir(), t.TempDir()
@@ -127,7 +153,7 @@ func TestPCINamesOversizedDatabaseAndLongName(t *testing.T) {
 	writeTree(t, root, files)
 	writeTree(t, root, map[string]string{"usr/share/misc/pci.ids": "1af4  " + strings.Repeat("é", 200) + "\n" + strings.Repeat("x", 9<<20)})
 	assets, issues := Collect(context.Background(), root)
-	if a := pciAssets(assets)["0000:00:03.0"]; a.Vendor != "" || a.Properties["nameSource"] != "" {
+	if a := pciAssets(assets)["0000:00:03.0"]; a.Vendor != "Red Hat, Inc." || a.Properties["nameSource"] != "pci.ids:embedded" {
 		t.Fatalf("over-limit database used: %+v", a)
 	}
 	if len(issues) == 0 {

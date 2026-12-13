@@ -42,6 +42,7 @@ for (name,version),module in sorted(modules.items()):
  records.append({'module':name,'version':version,'status':'included' if has_license else 'missing','texts':copied})
 goroot=Path(go('env','GOROOT').strip())
 if (goroot/'LICENSE').is_file():shutil.copyfile(goroot/'LICENSE',args.output/'GO-LICENSE')
+shutil.copyfile(Path(__file__).resolve().parents[1]/'internal/hardware/PCI-IDS-LICENSE',args.output/'PCI-IDS-LICENSE')
 (args.output/'inventory.json').write_text(json.dumps({'modules':records,'missing':missing},ensure_ascii=False,indent=2)+'\n')
 print(f'License inventory: {len(records)} modules, {len(missing)} missing',file=sys.stderr)
 for name in missing:print('Missing license: '+name,file=sys.stderr)

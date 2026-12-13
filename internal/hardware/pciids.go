@@ -1,6 +1,9 @@
 package hardware
 
 import (
+	"bytes"
+	"compress/gzip"
+	_ "embed"
 	"io"
 	"strings"
 	"unicode"
@@ -11,10 +14,18 @@ var pciIDPaths = []string{"usr/share/hwdata/pci.ids", "usr/share/misc/pci.ids", 
 
 const pciIDsLimit = 8 << 20
 
-// pciNames sets vendor and product names on PCI devices from the pci.ids
-// database found in the scanned root. The database is read once, only when a
-// PCI device exists, and only the observed IDs are kept. Names are a lookup
-// by numeric ID, not a device self-report, so nameSource records the origin.
+// The PCI ID Project database (https://pci-ids.ucw.cz/), used under its
+// 3-clause BSD option; see PCI-IDS-LICENSE. Refresh with
+// `curl -s https://pci-ids.ucw.cz/v2.2/pci.ids | gzip -9 -n > pci.ids.gz`.
+//
+//go:embed pci.ids.gz
+var embeddedPCIIDs []byte
+
+// pciNames sets vendor and product names on PCI devices from the newer of the
+// pci.ids database in the scanned root and the one built into this program.
+// The database is read once, only when a PCI device exists, and only the
+// observed IDs are kept. Names are a lookup by numeric ID, not a device
+// self-report, so nameSource records the origin.
 func (c *collector) pciNames() {
 	type key struct{ vendor, device string }
 	wantVendor, wantDevice := map[string]string{}, map[key]string{}
@@ -37,7 +48,15 @@ func (c *collector) pciNames() {
 	if len(idx) == 0 {
 		return
 	}
-	data := c.readPCIIDs()
+	if c.ctx.Err() != nil {
+		return
+	}
+	data, source := c.readPCIIDs(), "pci.ids"
+	if zr, err := gzip.NewReader(bytes.NewReader(embeddedPCIIDs)); err == nil {
+		if b, err := io.ReadAll(io.LimitReader(zr, pciIDsLimit)); err == nil && pciIDsVersion(string(b)) > pciIDsVersion(data) {
+			data, source = string(b), "pci.ids:embedded"
+		}
+	}
 	if data == "" {
 		return
 	}
@@ -76,7 +95,7 @@ func (c *collector) pciNames() {
 			continue
 		}
 		a.Vendor, a.Model = name, product
-		a.Properties["nameSource"] = "pci.ids"
+		a.Properties["nameSource"] = source
 	}
 }
 
@@ -94,11 +113,18 @@ func pciHex(s string) string {
 	return s
 }
 
+// pciIDsVersion returns the date of a database's "Version: 2026.12.12" header
+// line, or "" when it has none: such a file never outranks the built-in one.
+func pciIDsVersion(data string) string {
+	_, rest, _ := strings.Cut(data[:min(len(data), 1024)], "Version:")
+	if fields := strings.Fields(rest); len(fields) > 0 && len(fields[0]) == 10 && strings.Trim(fields[0], "0123456789.") == "" {
+		return fields[0]
+	}
+	return ""
+}
+
 // readPCIIDs reads the first pci.ids below the scanned root, capped at 8 MiB.
 func (c *collector) readPCIIDs() string {
-	if c.ctx.Err() != nil {
-		return ""
-	}
 	for _, p := range pciIDPaths {
 		f, err := c.root.Open(p)
 		if err != nil {

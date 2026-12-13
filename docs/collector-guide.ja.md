@@ -123,7 +123,7 @@ KODA SBOM Tracker は 1 回の登録につき SBOM ファイルを 1 つ受け�
 
 `--author 'Example Agency'` は、コレクターを実行した組織を SBOM の作成者として、実行で生成されるすべての文書の `metadata.authors` と SPDX の `Organization:` 作成者に記録します。スキャン、`aix-import`、`asset-import`、`platform-inventory`、`obom`、`domain-bom`、`ai-bom` で指定できます。指定しない場合は作成者を書き込まず、`metadata.tools` には koda-bom だけが入ります。`metadata.lifecycles` は、稼働中のホスト、そのコンテナ、取り込んだホスト記録では `operations`、ディレクトリ、イメージ、単独の `domain-bom` では `post-build` です。起動スクリプト `scan-directory.sh` と `collect-livepatch-status.sh` も `--author` をそのまま渡します。`sbom.cdx.json` とその1.7ファイルは同じ `serialNumber` を持ちます。
 
-RPM のベンダーなど記録された組織は、コンポーネントの `supplier` になります。各ソフトウェアコンポーネントは、コレクターが判定できなかった項目を `koda:component:unknown` に、把握していても書き出さない項目を `koda:component:withheld` に、`producer`、`version`、`identifier`、`hash`、`license` のカンマ区切りの一覧で示します。パッケージに記録されたメンテナーや作者は個人の連絡先なので書き出しません。パッケージデータベースにはインストール済みパッケージのハッシュがないため、OS パッケージの `hash` は unknown になります。スキャン対象は、ほかのどのコンポーネントからも依存されていないすべてのコンポーネントに依存し、`compositions` は `incomplete` の主張が対象とするターゲットを示します。
+RPM のベンダーなど記録された組織は、コンポーネントの `supplier` になります。各ソフトウェアコンポーネントは、コレクターが判定できなかった項目を `koda:component:unknown` に、把握していても書き出さない項目を `koda:component:withheld` に、`producer`、`version`、`identifier`、`hash`、`license` のカンマ区切りの一覧で示します。パッケージに記録されたメンテナーや作者は個人の連絡先なので書き出しません。パッケージデータベースにはインストール済みパッケージ自体のハッシュがありません。そのため、RPM・dpkg・apk が記録した実行ファイルと共有ライブラリを読み取り、SHA-256 を付けた `file` コンポーネントとしてそのパッケージの下に入れます。そうしたファイルがないパッケージだけ `hash` が unknown のままです。SPDX 出力にはこのファイル項目は入りません。スキャン対象は、ほかのどのコンポーネントからも依存されていないすべてのコンポーネントに依存し、`compositions` は `incomplete` の主張が対象とするターゲットを示します。
 
 コレクターは出力に署名しません。作成者の署名が必要な場合は、組織の鍵で、たとえば `gpg --detach-sign SHA256SUMS` のように `SHA256SUMS` に署名し、署名を収集結果と一緒に渡してください。
 

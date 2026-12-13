@@ -26,7 +26,10 @@ KODA BOM Kit 原始碼採用 Apache-2.0。請參閱 [LICENSE](../LICENSE) 和[�
 
 僅供建置主機測試的 schema fixture 複製自 CycloneDX 1.6、1.7 和 SPDX 2.3 規範。上游授權原文、來源 URL 和 SHA-256 保存在 `tests/schemas/`。目標伺服器無需這些 fixture。
 
+可執行檔還內建了PCI ID Project資料庫（`pci.ids`，2026.12.12版），用於標註PCI廠商和裝置名稱。該資料庫依3條款BSD授權使用，發行套件中以 `licenses/PCI-IDS-LICENSE` 附帶其全文。
+
 - [Anchore Syft v1.57.1](https://github.com/anchore/syft/tree/v1.57.1)
 - [CycloneDX 1.6](https://github.com/CycloneDX/specification/tree/1.6)
 - [CycloneDX 1.7](https://github.com/CycloneDX/specification/tree/1.7.1)
 - [SPDX 2.3](https://github.com/spdx/spdx-spec/tree/v2.3)
+- [PCI ID database 2026.12.12](https://pci-ids.ucw.cz/)

@@ -65,6 +65,7 @@ func Collect(ctx context.Context, root string) ([]model.Asset, []model.Issue) {
 	c.nvidia()
 	c.devices("sys/bus/usb/devices", "USB device", map[string]string{"idVendor": "vendorId", "idProduct": "deviceId", "manufacturer": "vendor", "product": "model", "bcdDevice": "deviceRelease"})
 	c.devices("sys/class/tpm", "TPM", map[string]string{"tpm_version_major": "specificationMajor"})
+	c.taxonomy()
 	ids := map[string]bool{}
 	for _, a := range c.assets {
 		ids[a.ID] = true

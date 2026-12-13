@@ -52,6 +52,13 @@ type IntegrityResult struct {
 	BytesHashed   int64              `json:"bytesHashed"`
 	Findings      []IntegrityFinding `json:"findings,omitempty"`
 	Limitations   []string           `json:"limitations,omitempty"`
+	hashes        []fileHash
+}
+
+// fileHash is the SHA-256 of one installed package file as it was read.
+type fileHash struct {
+	id                 artifact.ID
+	purl, path, sha256 string
 }
 
 type packageFile struct {
@@ -180,15 +187,23 @@ func VerifyPackageFiles(ctx context.Context, inventory *sbom.SBOM, plan localfs.
 				result.SkippedFiles++
 				continue
 			}
-			n, err := io.Copy(h, io.LimitReader(file, maxIntegrityFileBytes))
+			// The package database may record MD5 or SHA-1; the SBOM gets SHA-256.
+			sum := h
+			var w io.Writer = h
+			if f.algorithm != "sha256" {
+				sum = sha256.New()
+				w = io.MultiWriter(h, sum)
+			}
+			n, err := io.Copy(w, io.LimitReader(file, maxIntegrityFileBytes))
 			file.Close()
 			budget -= n
 			result.BytesHashed += n
-			if err != nil {
+			if err != nil || n != st.Size() { // changed while it was read
 				result.SkippedFiles++
 				continue
 			}
 			result.CheckedFiles++
+			result.hashes = append(result.hashes, fileHash{id: item.ID(), path: name, sha256: hex.EncodeToString(sum.Sum(nil))})
 			if encode(h.Sum(nil)) != f.digest {
 				finding.State = "modified"
 				result.ModifiedFiles++
@@ -225,6 +240,24 @@ func (r *IntegrityResult) ResolvePURLs(inventory *sbom.SBOM) {
 			r.Findings[i].PURL = item.PURL
 		}
 	}
+	for i := range r.hashes {
+		if item := inventory.Artifacts.Packages.Package(r.hashes[i].id); item != nil {
+			r.hashes[i].purl = item.PURL
+		}
+	}
+}
+
+// FileHashes returns {path, SHA-256} pairs of the files read during
+// verification, keyed by component PURL. A modified file carries the digest of
+// what is installed, not of what was packaged.
+func (r IntegrityResult) FileHashes() ComponentProperties {
+	out := ComponentProperties{}
+	for _, f := range r.hashes {
+		if f.purl != "" {
+			out[f.purl] = append(out[f.purl], [2]string{"/" + f.path, f.sha256})
+		}
+	}
+	return out
 }
 
 // Properties returns per-component SBOM properties for the findings.

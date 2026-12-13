@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/anchore/syft/syft/pkg"
@@ -40,7 +41,7 @@ func TestAnnotateSBOMsAddsHostIdentityAndListeningSockets(t *testing.T) {
 		t.Fatalf("only the comparable executable owner should be linked once per socket: %+v", exposure)
 	}
 	host := model.HostIdentity{AssetTag: "web-01", MachineIDSHA256: "ab"}
-	if err := AnnotateSBOMs(dir, HostProperties(host), exposure.Properties()); err != nil {
+	if err := AnnotateSBOMs(dir, HostProperties(host), exposure.Properties(), ComponentProperties{purl: {{"/usr/sbin/nginx", "ab12"}}}); err != nil {
 		t.Fatal(err)
 	}
 	type property struct{ Name, Value string }
@@ -50,6 +51,10 @@ func TestAnnotateSBOMsAddsHostIdentityAndListeningSockets(t *testing.T) {
 			Components []struct {
 				PURL       string
 				Properties []property
+				Components []struct {
+					Type, Name string
+					Hashes     []struct{ Alg, Content string }
+				}
 			}
 		}
 		readJSON(t, filepath.Join(dir, name), &cdx)
@@ -62,6 +67,16 @@ func TestAnnotateSBOMsAddsHostIdentityAndListeningSockets(t *testing.T) {
 			!slices.Contains(props, property{RuntimeListeningProperty, "tcp6/[::]:443 (all-interfaces)"}) ||
 			!slices.Contains(props, property{RuntimeListeningProperty, "tcp/127.0.0.1:8080 (loopback)"}) {
 			t.Fatalf("%s: runtime exposure missing: %+v", name, props)
+		}
+		// The installed file is nested with its hash, so the hash is no longer unknown.
+		files := cdx.Components[0].Components
+		if len(files) != 1 || files[0].Type != "file" || files[0].Name != "/usr/sbin/nginx" || files[0].Hashes[0].Alg != "SHA-256" || files[0].Hashes[0].Content != "ab12" {
+			t.Fatalf("%s: nested file hashes: %+v", name, files)
+		}
+		for _, p := range props {
+			if p.Name == UnknownProperty && (strings.Contains(p.Value, "hash") || !strings.Contains(p.Value, "license")) {
+				t.Fatalf("%s: unknown statement %q", name, p.Value)
+			}
 		}
 	}
 	var spdx struct {
@@ -90,7 +105,7 @@ func TestAnnotateSBOMsWithoutDataLeavesFilesUnchanged(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "sbom.cdx.json"), []byte("not json"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := AnnotateSBOMs(dir, nil, nil); err != nil {
+	if err := AnnotateSBOMs(dir, nil, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 }

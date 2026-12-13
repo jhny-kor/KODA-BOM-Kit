@@ -80,12 +80,20 @@ func addCycloneDXAssets(doc map[string]json.RawMessage, assets []model.Asset, sp
 			"model": asset.Model, "revision": asset.Revision, "parent-id": asset.ParentID,
 		}
 		for k, v := range asset.Properties {
-			values["evidence:"+k] = v
+			if !strings.HasPrefix(k, "cdx:") {
+				values["evidence:"+k] = v
+			}
 		}
 		props := make([]assetProperty, 0, len(values))
 		for _, k := range slices.Sorted(maps.Keys(values)) {
 			if values[k] != "" {
 				props = append(props, assetProperty{Name: AssetPropertyPrefix + k, Value: values[k]})
+			}
+		}
+		// Names from the CycloneDX property taxonomy keep their registered form.
+		for _, k := range slices.Sorted(maps.Keys(asset.Properties)) {
+			if strings.HasPrefix(k, "cdx:") && asset.Properties[k] != "" {
+				props = append(props, assetProperty{Name: k, Value: asset.Properties[k]})
 			}
 		}
 		row := map[string]any{"type": asset.Kind, "name": asset.Name, "bom-ref": asset.ID, "properties": props}

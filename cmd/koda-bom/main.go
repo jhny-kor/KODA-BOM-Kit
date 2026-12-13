@@ -759,7 +759,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	}
 	e = collect.WriteSBOMsWithAssets(ctx, dir, format, inventory, report.Status == "partial", &coverage, assets, cyclonedx17, phase)
 	if e == nil {
-		e = collect.AnnotateSBOMs(dir, collect.HostProperties(host), collect.MergeProperties(collect.ListeningByPURL(contextData).Properties(), integrity.Properties(), origins.Properties(), services))
+		e = collect.AnnotateSBOMs(dir, collect.HostProperties(host), collect.MergeProperties(collect.ListeningByPURL(contextData).Properties(), integrity.Properties(), origins.Properties(), services), integrity.FileHashes())
 	}
 	if e != nil {
 		finishPhase("sbomOutput")

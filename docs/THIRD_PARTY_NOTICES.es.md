@@ -26,7 +26,10 @@ Este ejecutable integra Anchore Syft v1.57.1 y sus dependencias transitivas de G
 
 Los fixtures de esquema usados solo en pruebas del equipo de compilación proceden de las especificaciones CycloneDX 1.6 y 1.7 y SPDX 2.3. Sus licencias originales, URL de origen y valores SHA-256 se conservan en `tests/schemas/`. No son necesarios en el servidor de destino.
 
+El ejecutable también integra la base de datos del PCI ID Project (`pci.ids`, versión 2026.12.12) para nombrar fabricantes y dispositivos PCI. Se usa bajo la licencia BSD de 3 cláusulas; cada versión publicada incluye el texto como `licenses/PCI-IDS-LICENSE`.
+
 - [Anchore Syft v1.57.1](https://github.com/anchore/syft/tree/v1.57.1)
 - [CycloneDX 1.6](https://github.com/CycloneDX/specification/tree/1.6)
 - [CycloneDX 1.7](https://github.com/CycloneDX/specification/tree/1.7.1)
 - [SPDX 2.3](https://github.com/spdx/spdx-spec/tree/v2.3)
+- [PCI ID database 2026.12.12](https://pci-ids.ucw.cz/)

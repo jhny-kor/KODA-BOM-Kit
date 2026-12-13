@@ -26,7 +26,10 @@
 
 fixture สคีมาที่ใช้เฉพาะทดสอบบนเครื่องบิลด์คัดลอกจากข้อกำหนด CycloneDX 1.6, 1.7 และ SPDX 2.3 ข้อความใบอนุญาตต้นฉบับ URL แหล่งที่มา และค่า SHA-256 เก็บไว้ใน `tests/schemas/` เซิร์ฟเวอร์เป้าหมายไม่จำเป็นต้องมี fixture เหล่านี้
 
+ไฟล์ปฏิบัติการยังฝังฐานข้อมูลของ PCI ID Project (`pci.ids` รุ่น 2026.12.12) เพื่อระบุชื่อผู้ผลิตและอุปกรณ์ PCI โดยใช้ภายใต้สัญญาอนุญาต BSD แบบ 3 ข้อ และรุ่นที่เผยแพร่มีข้อความสัญญาอนุญาตอยู่ที่ `licenses/PCI-IDS-LICENSE`
+
 - [Anchore Syft v1.57.1](https://github.com/anchore/syft/tree/v1.57.1)
 - [CycloneDX 1.6](https://github.com/CycloneDX/specification/tree/1.6)
 - [CycloneDX 1.7](https://github.com/CycloneDX/specification/tree/1.7.1)
 - [SPDX 2.3](https://github.com/spdx/spdx-spec/tree/v2.3)
+- [PCI ID database 2026.12.12](https://pci-ids.ucw.cz/)

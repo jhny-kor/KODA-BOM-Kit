@@ -26,7 +26,10 @@ Tệp thực thi này nhúng Anchore Syft v1.57.1 cùng các phụ thuộc Go b�
 
 Fixture schema chỉ dùng trong kiểm thử trên máy dựng được sao chép từ đặc tả CycloneDX 1.6, 1.7 và SPDX 2.3. Nguyên văn giấy phép thượng nguồn, URL nguồn và giá trị SHA-256 được giữ trong `tests/schemas/`. Máy chủ đích không cần các fixture này.
 
+Tệp thực thi cũng tích hợp cơ sở dữ liệu của PCI ID Project (`pci.ids`, phiên bản 2026.12.12) để đặt tên nhà sản xuất và thiết bị PCI. Cơ sở dữ liệu này được dùng theo giấy phép BSD 3 điều khoản; bản phát hành kèm nội dung giấy phép tại `licenses/PCI-IDS-LICENSE`.
+
 - [Anchore Syft v1.57.1](https://github.com/anchore/syft/tree/v1.57.1)
 - [CycloneDX 1.6](https://github.com/CycloneDX/specification/tree/1.6)
 - [CycloneDX 1.7](https://github.com/CycloneDX/specification/tree/1.7.1)
 - [SPDX 2.3](https://github.com/spdx/spdx-spec/tree/v2.3)
+- [PCI ID database 2026.12.12](https://pci-ids.ucw.cz/)

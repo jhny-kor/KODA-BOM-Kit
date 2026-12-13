@@ -26,7 +26,10 @@ Bu yürütülebilir dosya Anchore Syft v1.57.1 ve geçişli Go bağımlılıklar
 
 Yalnızca derleme makinesi testlerinde kullanılan şema fixture’ları CycloneDX 1.6 ve 1.7 ile SPDX 2.3 belirtimlerinden kopyalanmıştır. Üst proje lisans metinleri, kaynak URL’leri ve SHA-256 değerleri `tests/schemas/` altında korunur. Hedef sunucuda bu fixture’lar gerekmez.
 
+Çalıştırılabilir dosya, PCI üretici ve aygıt adlarını vermek için PCI ID Project veritabanını da (`pci.ids`, sürüm 2026.12.12) içerir. Veritabanı 3 maddeli BSD Lisansı altında kullanılır; her sürüm lisans metnini `licenses/PCI-IDS-LICENSE` olarak içerir.
+
 - [Anchore Syft v1.57.1](https://github.com/anchore/syft/tree/v1.57.1)
 - [CycloneDX 1.6](https://github.com/CycloneDX/specification/tree/1.6)
 - [CycloneDX 1.7](https://github.com/CycloneDX/specification/tree/1.7.1)
 - [SPDX 2.3](https://github.com/spdx/spdx-spec/tree/v2.3)
+- [PCI ID database 2026.12.12](https://pci-ids.ucw.cz/)

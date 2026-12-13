@@ -123,7 +123,7 @@ KODA SBOM Tracker 每次登錄只接受一個 SBOM 檔案。以下上限為 Trac
 
 `--author 'Example Agency'` 將執行收集器的組織記錄為 SBOM 作者，寫入本次執行每份文件的 `metadata.authors`，以及 SPDX 的 `Organization:` 建立者。掃描、`aix-import`、`asset-import`、`platform-inventory`、`obom`、`domain-bom` 與 `ai-bom` 皆可使用。未指定時不寫入作者，`metadata.tools` 只包含 koda-bom。`metadata.lifecycles` 對線上主機、其容器與匯入的主機紀錄為 `operations`，對目錄、映像與獨立的 `domain-bom` 為 `post-build`。啟動腳本 `scan-directory.sh` 與 `collect-livepatch-status.sh` 也會原樣傳遞 `--author`。`sbom.cdx.json` 與其1.7檔案使用同一個 `serialNumber`。
 
-記錄到的組織（例如 RPM 的 vendor）會成為元件的 `supplier`。每個軟體元件在 `koda:component:unknown` 中說明收集器無法判定的內容，在 `koda:component:withheld` 中說明已知但刻意省略的內容，值為 `producer`、`version`、`identifier`、`hash`、`license` 的逗號分隔清單。套件中記錄的維護者或作者屬於個人聯絡資訊，因此省略。套件資料庫不保存已安裝套件的雜湊，所以作業系統套件的 `hash` 為 unknown。被掃描的目標相依於所有未被其他元件相依的元件，`compositions` 列出其 `incomplete` 聲明所涵蓋的目標。
+記錄到的組織（例如 RPM 的 vendor）會成為元件的 `supplier`。每個軟體元件在 `koda:component:unknown` 中說明收集器無法判定的內容，在 `koda:component:withheld` 中說明已知但刻意省略的內容，值為 `producer`、`version`、`identifier`、`hash`、`license` 的逗號分隔清單。套件中記錄的維護者或作者屬於個人聯絡資訊，因此省略。套件資料庫不保存已安裝套件本身的雜湊。因此收集器會讀取 RPM、dpkg 或 apk 記錄的可執行檔和共享程式庫，並將其連同 SHA-256 作為 `file` 元件巢狀放在所屬套件下；只有沒有這類檔案的套件，`hash` 才維持 unknown。SPDX 輸出不包含這些檔案項目。被掃描的目標相依於所有未被其他元件相依的元件，`compositions` 列出其 `incomplete` 聲明所涵蓋的目標。
 
 收集器不會為其輸出簽章。如需作者簽章，請以貴組織的金鑰對 `SHA256SUMS` 簽章，例如 `gpg --detach-sign SHA256SUMS`，並將簽章隨收集結果一併交付。
 

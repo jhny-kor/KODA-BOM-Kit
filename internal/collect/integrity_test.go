@@ -75,6 +75,18 @@ func TestVerifyPackageFiles(t *testing.T) {
 	if len(props) != 2 || props[0] != [2]string{IntegrityModifiedProperty, "/usr/bin/replaced"} || props[1] != [2]string{IntegrityMissingProperty, "/usr/bin/removed"} {
 		t.Fatalf("properties %v", props)
 	}
+	// Every file that was read carries the SHA-256 of what is installed,
+	// whatever algorithm the package database used.
+	hashes := result.FileHashes()
+	if got := hashes["pkg:apk/alpine/nginx@1"]; len(got) != 1 || got[0] != [2]string{"/usr/sbin/nginx", sha256hex("nginx")} {
+		t.Fatalf("apk file hashes %v", got)
+	}
+	if got := hashes["pkg:deb/debian/tools@1"]; len(got) != 3 || got[2] != [2]string{"/usr/bin/replaced", sha256hex("patched by hand")} {
+		t.Fatalf("deb file hashes %v", got)
+	}
+	if got := hashes["pkg:rpm/redhat/openssl-libs@3"]; len(got) != 1 || got[0][1] != sha256hex("ssl") {
+		t.Fatalf("rpm file hashes %v", got)
+	}
 	if budget := VerifyPackageFiles(context.Background(), inventory, plan, 1); budget.Status != "partial" {
 		t.Fatalf("exhausted budget must be partial: %+v", budget)
 	}
