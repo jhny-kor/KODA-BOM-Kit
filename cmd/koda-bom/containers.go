@@ -347,7 +347,7 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 	}
 	err = collect.WriteSBOMsWithAssets(ctx, out, options.format, inventory, report.Status == "partial", &coverage, certificates, options.cyclonedx17, phase)
 	if err == nil {
-		err = collect.AnnotateSBOMs(out, append(collect.HostProperties(options.host), containerProperties(s.Container)...), collect.MergeProperties(exposure.Properties(), integrity.Properties(), origins.Properties()), integrity.FileHashes())
+		err = collect.AnnotateSBOMs(out, append(collect.HostProperties(options.host), containerProperties(s.Container)...), collect.MergeProperties(exposure.Properties(), integrity.Properties(), origins.Properties()))
 	}
 	if err != nil {
 		for _, name := range []string{"inventory.syft.json", "sbom.cdx.json", "sbom.spdx.json", collect.CycloneDX17Filename} {

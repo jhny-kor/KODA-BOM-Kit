@@ -72,19 +72,19 @@ func TestVerifyPackageFiles(t *testing.T) {
 	}
 	result.ResolvePURLs(inventory)
 	props := result.Properties()["pkg:deb/debian/tools@1"]
-	if len(props) != 2 || props[0] != [2]string{IntegrityModifiedProperty, "/usr/bin/replaced"} || props[1] != [2]string{IntegrityMissingProperty, "/usr/bin/removed"} {
+	if len(props) != 5 || props[0] != [2]string{IntegrityModifiedProperty, "/usr/bin/replaced"} || props[1] != [2]string{IntegrityMissingProperty, "/usr/bin/removed"} {
 		t.Fatalf("properties %v", props)
 	}
 	// Every file that was read carries the SHA-256 of what is installed,
 	// whatever algorithm the package database used.
-	hashes := result.FileHashes()
-	if got := hashes["pkg:apk/alpine/nginx@1"]; len(got) != 1 || got[0] != [2]string{"/usr/sbin/nginx", sha256hex("nginx")} {
+	hashes := result.Properties()
+	if got := hashes["pkg:apk/alpine/nginx@1"]; len(got) != 1 || got[0] != [2]string{IntegrityHashProperty, sha256hex("nginx") + "  /usr/sbin/nginx"} {
 		t.Fatalf("apk file hashes %v", got)
 	}
-	if got := hashes["pkg:deb/debian/tools@1"]; len(got) != 3 || got[2] != [2]string{"/usr/bin/replaced", sha256hex("patched by hand")} {
-		t.Fatalf("deb file hashes %v", got)
+	if props[4] != [2]string{IntegrityHashProperty, sha256hex("patched by hand") + "  /usr/bin/replaced"} {
+		t.Fatalf("deb file hashes %v", props)
 	}
-	if got := hashes["pkg:rpm/redhat/openssl-libs@3"]; len(got) != 1 || got[0][1] != sha256hex("ssl") {
+	if got := hashes["pkg:rpm/redhat/openssl-libs@3"]; len(got) != 1 || got[0][1] != sha256hex("ssl")+"  /usr/lib64/libssl.so.3" {
 		t.Fatalf("rpm file hashes %v", got)
 	}
 	if budget := VerifyPackageFiles(context.Background(), inventory, plan, 1); budget.Status != "partial" {

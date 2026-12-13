@@ -25,8 +25,11 @@ import (
 const (
 	IntegrityModifiedProperty = "koda:integrity:modified"
 	IntegrityMissingProperty  = "koda:integrity:missing"
-	maxIntegrityFindings      = 1000
-	maxIntegrityFileBytes     = 512 << 20
+	// IntegrityHashProperty holds "<sha256>  <path>" of one installed package
+	// file, in the form `sha256sum -c` reads.
+	IntegrityHashProperty = "koda:integrity:sha256"
+	maxIntegrityFindings  = 1000
+	maxIntegrityFileBytes = 512 << 20
 	// DefaultIntegrityBudget bounds hashing on large servers.
 	DefaultIntegrityBudget = int64(8) << 30
 )
@@ -247,20 +250,11 @@ func (r *IntegrityResult) ResolvePURLs(inventory *sbom.SBOM) {
 	}
 }
 
-// FileHashes returns {path, SHA-256} pairs of the files read during
-// verification, keyed by component PURL. A modified file carries the digest of
+// Properties returns per-component SBOM properties: the findings, then the
+// SHA-256 of every file that was read. A modified file carries the digest of
 // what is installed, not of what was packaged.
-func (r IntegrityResult) FileHashes() ComponentProperties {
-	out := ComponentProperties{}
-	for _, f := range r.hashes {
-		if f.purl != "" {
-			out[f.purl] = append(out[f.purl], [2]string{"/" + f.path, f.sha256})
-		}
-	}
-	return out
-}
-
-// Properties returns per-component SBOM properties for the findings.
+// ponytail: properties, not nested file components, which a consumer such as
+// KODA Tracker lists as one inventory row per file.
 func (r IntegrityResult) Properties() ComponentProperties {
 	out := ComponentProperties{}
 	for _, f := range r.Findings {
@@ -270,6 +264,11 @@ func (r IntegrityResult) Properties() ComponentProperties {
 		}
 		if f.PURL != "" && !slices.Contains(out[f.PURL], [2]string{name, "/" + f.Path}) {
 			out[f.PURL] = append(out[f.PURL], [2]string{name, "/" + f.Path})
+		}
+	}
+	for _, f := range r.hashes {
+		if f.purl != "" {
+			out[f.purl] = append(out[f.purl], [2]string{IntegrityHashProperty, f.sha256 + "  /" + f.path})
 		}
 	}
 	return out

@@ -241,10 +241,23 @@ func Rows(raw []byte, o Options) ([][]string, error) {
 				hashes = append(hashes, h.Alg+":"+h.Content)
 			}
 		}
+		var files, fileHashes []string
 		for _, p := range c.Properties {
 			if pathProperty.MatchString(p.Name) {
 				paths = append(paths, p.Value)
 			}
+			if digest, file, ok := strings.Cut(p.Value, "  "); ok && p.Name == "koda:integrity:sha256" {
+				fileHashes, files = append(fileHashes, "SHA-256:"+digest), append(files, file)
+			}
+		}
+		// An installed package has no hash of its own; its executables do.
+		// Its hashed files then are its paths, in the same order.
+		if len(hashes) == 0 && len(files) > 0 {
+			if extra := len(files) - maxParents; extra > 0 {
+				more := fmt.Sprintf("(+%d more)", extra)
+				fileHashes, files = append(fileHashes[:maxParents], more), append(files[:maxParents], more)
+			}
+			hashes, paths = fileHashes, files
 		}
 		for _, l := range c.Licenses {
 			for _, v := range []string{l.License.ID, l.License.Name, l.Expression} {

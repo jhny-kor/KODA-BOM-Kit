@@ -130,3 +130,19 @@ func TestSPDXNamespace(t *testing.T) {
 		}
 	}
 }
+
+// An installed package has no hash of its own: the row lists its hashed
+// executables and their paths.
+func TestRowsUseInstalledFileHashes(t *testing.T) {
+	doc := `{"bomFormat":"CycloneDX","metadata":{"timestamp":"2026-11-25T01:02:03Z"},"components":[
+	 {"bom-ref":"p","type":"library","name":"dash","version":"0.5","properties":[{"name":"syft:location:0:path","value":"var/lib/dpkg/status"},
+	  {"name":"koda:integrity:sha256","value":"aa  /usr/bin/dash"},{"name":"koda:integrity:sha256","value":"bb  /usr/bin/sh"}]},
+	 {"bom-ref":"q","type":"library","name":"data","version":"1","properties":[{"name":"syft:location:0:path","value":"var/lib/dpkg/status"}]}]}`
+	rows, err := Rows([]byte(doc), Options{Organization: "KODA", Sequence: 1})
+	if err != nil || len(rows) != 3 {
+		t.Fatalf("%v %q", err, rows)
+	}
+	if rows[1][11] != "SHA-256:aa; SHA-256:bb" || rows[1][12] != "/usr/bin/dash; /usr/bin/sh" || rows[2][11] != "" || rows[2][12] != "var/lib/dpkg/status" {
+		t.Fatalf("hash and path columns: %q %q", rows[1][11:13], rows[2][11:13])
+	}
+}
