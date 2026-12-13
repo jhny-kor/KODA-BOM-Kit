@@ -15,14 +15,14 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.10"><img src="badges/release.svg" alt="v0.1.10"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><img src="badges/release.svg" alt="v0.1.11"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-KODA BOM Kit ve önceki sürümlerin kayıtları tarih, özet, ortam, kısmi sonuçlar ve doğrulanmayan alanları içerir. Resmi 0.1.10 yayını arşivi, sağlama toplamını ve kapsamı tanımlar. Her yeni dosya kendi testini gerektirir.
+KODA BOM Kit ve önceki sürümlerin kayıtları tarih, özet, ortam, kısmi sonuçlar ve doğrulanmayan alanları içerir. Resmi 0.1.11 yayını arşivi, sağlama toplamını ve kapsamı tanımlar. Her yeni dosya kendi testini gerektirir.
 
-[Yayın 0.1.10](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.10)
+[Yayın 0.1.11](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11)
 
 ## 2026-11-21 — ayırma ve birleştirme
 
