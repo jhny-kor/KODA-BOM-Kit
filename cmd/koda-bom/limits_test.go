@@ -59,7 +59,7 @@ func TestPureScanOptionValidation(t *testing.T) {
 	for _, args := range [][]string{
 		{}, {"--timeout", "0", "--max-files", "0"}, {"--separate-boms", "--cyclonedx-17"},
 		{"--timeout", "1h30m", "--max-files", "9223372036854775807"},
-		{"--timeout=1.5s", "--exclude", "/data/docker/**"},
+		{"--timeout=1.5s", "--exclude", "/data/docker/**"}, {"--author", "Example Agency"},
 	} {
 		if got := validateScanOptions(args); got != 0 {
 			t.Fatalf("valid options %v returned %d", args, got)
@@ -70,7 +70,7 @@ func TestPureScanOptionValidation(t *testing.T) {
 		{"--timeout", "999999999999999999999999h"},
 		{"--max-files", "9223372036854775808"}, {"--max-files", "-1"},
 		{"--exclude", "[invalid"}, {"--target", "/"}, {"--separate-boms=maybe"},
-		{"--output-dir", "/must-not-be-created"}, {"extra-positional"},
+		{"--output-dir", "/must-not-be-created"}, {"extra-positional"}, {"--author", ""}, {"--author", " padded "},
 	} {
 		if got := validateScanOptions(args); got != 2 {
 			t.Fatalf("invalid options %v returned %d", args, got)

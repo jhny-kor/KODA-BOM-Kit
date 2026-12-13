@@ -120,6 +120,7 @@ func WriteSBOMsWithAssets(ctx context.Context, dir, selected string, s *sbom.SBO
 		keys = append(keys, key)
 	}
 	sort.Strings(keys)
+	var serial json.RawMessage
 	for _, name := range keys {
 		type encoded struct {
 			data []byte
@@ -169,7 +170,7 @@ func WriteSBOMsWithAssets(ctx context.Context, dir, selected string, s *sbom.SBO
 			}
 		}
 		if name == "sbom.cdx.json" || name == CycloneDX17Filename {
-			b, e = standardizeCycloneDX(b, phase)
+			b, e = standardizeCycloneDX(b, phase, &serial)
 			if e != nil {
 				return fmt.Errorf("encode CycloneDX document fields: %w", e)
 			}

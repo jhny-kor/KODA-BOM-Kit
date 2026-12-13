@@ -79,8 +79,10 @@ def exercise(stage):
                             'outsideAndSymlinkCanaryAbsent': True})
             return result, collection
 
-        scan(['/work/application with spaces', '/work/results with spaces',
-              '--timeout', '0', '--max-files', '0'], work / 'results with spaces')
+        authored, _ = scan(['/work/application with spaces', '/work/results with spaces',
+                            '--timeout', '0', '--max-files', '0', '--author', 'Example Agency'], work / 'results with spaces')
+        metadata = json.loads((authored / 'sbom.cdx.json').read_text())['metadata']
+        assert metadata['authors'] == [{'name': 'Example Agency'}] and metadata['lifecycles'] == [{'phase': 'post-build'}], metadata
         scan(['../application with spaces', '--timeout=0', '--max-files=0'],
              default_work / 'sbom-output', cwd='/work/default run')
 

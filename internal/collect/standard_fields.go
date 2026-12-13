@@ -22,16 +22,25 @@ const (
 	PhasePostBuild  = "post-build" // analysis of a directory, archive or image
 )
 
+var softwareTypes = map[string]bool{"application": true, "framework": true, "library": true, "container": true, "operating-system": true, "platform": true}
+
 // standardizeCycloneDX fills the document fields that minimum-element
 // baselines ask for and the Syft encoder leaves out or attributes to Anchore:
 // SBOM author, generation context, component producer and hash, explicit
 // unknowns, a root dependency entry and the scope of the completeness claim.
 // It runs after hardware and cryptographic assets are appended, so the root
 // reaches them too.
-func standardizeCycloneDX(raw []byte, phase string) ([]byte, error) {
+// serial carries the serial number from the first file to its companion: the
+// 1.6 and 1.7 files are one BOM in two specification versions.
+func standardizeCycloneDX(raw []byte, phase string, serial *json.RawMessage) ([]byte, error) {
 	var document map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &document); err != nil {
 		return nil, err
+	}
+	if len(*serial) == 0 {
+		*serial = document["serialNumber"]
+	} else {
+		document["serialNumber"] = *serial
 	}
 	metadata := map[string]json.RawMessage{}
 	if value := document["metadata"]; len(value) > 0 {
@@ -113,22 +122,20 @@ func standardizeComponent(raw json.RawMessage) (json.RawMessage, string, error) 
 	_ = json.Unmarshal(c["publisher"], &publisher)
 	var properties []assetProperty
 	_ = json.Unmarshal(c["properties"], &properties)
-	imported := slices.ContainsFunc(properties, func(p assetProperty) bool { return strings.HasPrefix(p.Name, AssetPropertyPrefix) })
 	// What survives the privacy filter as publisher is an organization, such as an RPM vendor.
 	if len(c["supplier"]) == 0 && publisher != "" {
 		c["supplier"], _ = json.Marshal(map[string]string{"name": publisher})
 	}
 	var kind string
 	_ = json.Unmarshal(c["type"], &kind)
-	// The minimum elements describe software components. Files and the assets
-	// of the hardware and cryptography inventories carry their own evidence.
-	// ponytail: imported software assets are not marked; mark them when one needs it.
-	if kind == "file" || imported {
+	// The minimum elements describe software components. Files, devices,
+	// firmware and cryptographic assets carry their own evidence.
+	if !softwareTypes[kind] {
 		out, err := json.Marshal(c)
 		return out, ref, err
 	}
 	var unknown, withheld []string
-	if len(c["supplier"]) == 0 {
+	if len(c["supplier"]) == 0 && len(c["manufacturer"]) == 0 {
 		id := ref
 		if _, after, found := strings.Cut(ref, "package-id="); found {
 			id, _, _ = strings.Cut(after, "&") // other qualifiers such as upstream may follow

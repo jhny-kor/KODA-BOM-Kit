@@ -121,7 +121,7 @@ KODA SBOM Tracker 每次登记只接受一个 SBOM 文件。以下上限为 Trac
 (cd "$run_dir" && sha256sum -c SHA256SUMS)
 ```
 
-`--author 'Example Agency'` 将运行采集器的组织记录为 SBOM 作者，写入本次运行每份文档的 `metadata.authors`，以及 SPDX 的 `Organization:` 创建者。扫描、`aix-import`、`asset-import`、`platform-inventory`、`obom`、`domain-bom` 和 `ai-bom` 均可使用。不指定时不写入作者，`metadata.tools` 只包含 koda-bom。`metadata.lifecycles` 对在线主机、其容器和导入的主机记录为 `operations`，对目录、镜像和独立的 `domain-bom` 为 `post-build`。
+`--author 'Example Agency'` 将运行采集器的组织记录为 SBOM 作者，写入本次运行每份文档的 `metadata.authors`，以及 SPDX 的 `Organization:` 创建者。扫描、`aix-import`、`asset-import`、`platform-inventory`、`obom`、`domain-bom` 和 `ai-bom` 均可使用。不指定时不写入作者，`metadata.tools` 只包含 koda-bom。`metadata.lifecycles` 对在线主机、其容器和导入的主机记录为 `operations`，对目录、镜像和独立的 `domain-bom` 为 `post-build`。启动脚本 `scan-directory.sh` 和 `collect-livepatch-status.sh` 也会原样传递 `--author`。`sbom.cdx.json` 与其1.7文件使用同一个 `serialNumber`。
 
 记录到的组织（例如 RPM 的 vendor）成为组件的 `supplier`。每个软件组件在 `koda:component:unknown` 中说明采集器无法确定的内容，在 `koda:component:withheld` 中说明已知但有意省略的内容，取值为 `producer`、`version`、`identifier`、`hash`、`license` 的逗号分隔列表。软件包中记录的维护者或作者属于个人联系方式，因此被省略。软件包数据库不保存已安装软件包的哈希，所以操作系统软件包的 `hash` 为 unknown。被扫描的目标依赖所有未被其他组件依赖的组件，`compositions` 列出其 `incomplete` 声明所涵盖的目标。
 

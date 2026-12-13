@@ -35,6 +35,7 @@ func validateScanOptions(args []string) int {
 	flags.Bool("separate-boms", false, "")
 	flags.Var(&excludes, "exclude", "")
 	flags.Var(&excludedDirs, "exclude-dir", "")
+	bindAuthor(flags)
 	invalid := flags.Parse(args) != nil || flags.NArg() != 0 || timeout < 0 || maxFiles < 0
 	for _, pattern := range excludes {
 		invalid = invalid || !doublestar.ValidatePattern(pattern)
@@ -43,7 +44,7 @@ func validateScanOptions(args []string) int {
 		invalid = invalid || strings.TrimSpace(directory) == "" || strings.ContainsAny(directory, "\x00\r\n\t")
 	}
 	if invalid {
-		fmt.Fprintln(os.Stderr, "invalid scan option value; check --timeout, --max-files, --exclude, --exclude-dir and CycloneDX output flags")
+		fmt.Fprintln(os.Stderr, "invalid scan option value; check --timeout, --max-files, --exclude, --exclude-dir, --author and CycloneDX output flags")
 		return 2
 	}
 	return 0

@@ -19,12 +19,14 @@ func TestStandardizeCycloneDXFillsMinimumElements(t *testing.T) {
 	  {"bom-ref":"pkg:deb/debian/zlib@1?package-id=d1&upstream=zlib","type":"library","name":"zlib","version":"1","purl":"pkg:deb/debian/zlib@1"},
 	  {"bom-ref":"go","type":"library","name":"m","version":"v1","purl":"pkg:golang/m@v1","properties":[{"name":"syft:metadata:h1Digest","value":"h1:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="}]},
 	  {"bom-ref":"bare","type":"library","name":"x"},
-	  {"bom-ref":"board","type":"device","name":"System board","properties":[{"name":"koda:asset:id","value":"board"}]}],
+	  {"bom-ref":"board","type":"device","name":"System board","properties":[{"name":"koda:asset:id","value":"board"}]},
+	  {"bom-ref":"db","type":"application","name":"database","version":"19","manufacturer":{"name":"Example Corp"},"properties":[{"name":"koda:asset:id","value":"db"}]}],
 	 "dependencies":[{"ref":"rpm","dependsOn":["pkg:deb/debian/zlib@1?package-id=d1&upstream=zlib"]}]}`
 	// The privacy filter removed this package's maintainer.
 	producerWithheld.Store("d1", struct{}{})
 	defer producerWithheld.Delete("d1")
-	raw, err := standardizeCycloneDX([]byte(in), PhaseOperations)
+	var serial json.RawMessage
+	raw, err := standardizeCycloneDX([]byte(in), PhaseOperations, &serial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,17 +79,18 @@ func TestStandardizeCycloneDXFillsMinimumElements(t *testing.T) {
 		}
 	}
 	want := map[string][2]string{"rpm": {"hash", ""}, "pkg:deb/debian/zlib@1?package-id=d1&upstream=zlib": {"hash,license", "producer"}, "go": {"producer,hash,license", ""},
-		"bare": {"producer,version,identifier,hash,license", ""}, "board": {"", ""}}
+		"bare": {"producer,version,identifier,hash,license", ""}, "board": {"", ""},
+		"db": {"identifier,hash,license", ""}} // imported software is marked too; its manufacturer is its producer
 	for ref, state := range want {
 		if got[ref] != state {
 			t.Errorf("%s unknown/withheld = %q, want %q", ref, got[ref], state)
 		}
 	}
-	// The deb is a dependency of rpm, so the target depends on the other four only.
+	// The deb is a dependency of rpm, so the target depends on the other five only.
 	rooted := false
 	for _, d := range doc.Dependencies {
 		if d.Ref == "root" {
-			rooted = strings.Join(d.DependsOn, ",") == "bare,board,go,rpm"
+			rooted = strings.Join(d.DependsOn, ",") == "bare,board,db,go,rpm"
 		}
 	}
 	if !rooted || len(doc.Compositions) != 1 || len(doc.Compositions[0].Assemblies) != 1 || doc.Compositions[0].Assemblies[0] != "root" {
@@ -95,7 +98,7 @@ func TestStandardizeCycloneDXFillsMinimumElements(t *testing.T) {
 	}
 	// Without --author nothing is invented.
 	model.SBOMAuthor = ""
-	raw, _ = standardizeCycloneDX([]byte(in), "")
+	raw, _ = standardizeCycloneDX([]byte(in), "", new(json.RawMessage))
 	var bare struct{ Metadata map[string]json.RawMessage }
 	if json.Unmarshal(raw, &bare) != nil || bare.Metadata["authors"] != nil || bare.Metadata["lifecycles"] != nil {
 		t.Fatalf("invented metadata: %s", raw)
@@ -133,5 +136,21 @@ func TestHadProducerSeesOnlyRecordedPeople(t *testing.T) {
 	type entry struct{ Maintainer, Vendor string }
 	if !hadProducer(entry{Maintainer: "someone"}) || !hadProducer(&entry{Maintainer: "someone"}) || hadProducer(entry{Vendor: "Example"}) || hadProducer(nil) {
 		t.Fatal("producer detection")
+	}
+}
+
+func TestCompanionFilesShareOneSerialNumber(t *testing.T) {
+	var serial json.RawMessage
+	first, err := standardizeCycloneDX([]byte(`{"serialNumber":"urn:uuid:11111111-1111-4111-8111-111111111111"}`), "", &serial)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := standardizeCycloneDX([]byte(`{"serialNumber":"urn:uuid:22222222-2222-4222-8222-222222222222"}`), "", &serial)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var a, b struct{ SerialNumber string }
+	if json.Unmarshal(first, &a) != nil || json.Unmarshal(second, &b) != nil || a.SerialNumber != b.SerialNumber || !strings.HasSuffix(a.SerialNumber, "1111") {
+		t.Fatalf("%s %s", a.SerialNumber, b.SerialNumber)
 	}
 }

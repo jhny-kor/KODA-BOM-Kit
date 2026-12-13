@@ -72,7 +72,8 @@ os.execv(sys.argv[3], sys.argv[3:])
             return result, calls, clients, output
 
         options = ['--timeout', '0', '--max-files', '0', '--exclude', '/qa/**',
-                   '--exclude', '/path with spaces/**', '--timeout=10m', '--timeout=0', '--cyclonedx-17']
+                   '--exclude', '/path with spaces/**', '--timeout=10m', '--timeout=0', '--cyclonedx-17',
+                   '--author', 'Example Agency']
         result, calls, clients, output = invoke('valid', options)
         assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
         history = [json.loads(line) for line in calls.read_text().splitlines()]
@@ -90,7 +91,7 @@ os.execv(sys.argv[3], sys.argv[3:])
 
         invalid = [
             ['--unknown'], ['--timeout'], ['--max-files'], ['--exclude'],
-            ['--timeout='], ['--max-files='], ['--exclude='],
+            ['--timeout='], ['--max-files='], ['--exclude='], ['--author'], ['--author='],
             ['--timeout', '--max-files', '0'], ['--max-files', '-1'],
             ['--timeout=-1s'], ['--output-dir', '/elsewhere'], ['--output-dir=/elsewhere'],
             ['--target', '/opt/app'], ['--target=/'], ['--image-archive', 'image.tar'],

@@ -4,7 +4,7 @@ set -eu
 umask 077
 
 usage_error() {
-    echo "usage: $0 TARGET_DIRECTORY [RESULT_PARENT_DIRECTORY] [--cyclonedx-17] [--separate-boms] [--timeout DURATION] [--max-files N] [--exclude GLOB]... [--exclude-dir DIRECTORY]..." >&2
+    echo "usage: $0 TARGET_DIRECTORY [RESULT_PARENT_DIRECTORY] [--cyclonedx-17] [--separate-boms] [--timeout DURATION] [--max-files N] [--author NAME] [--exclude GLOB]... [--exclude-dir DIRECTORY]..." >&2
     exit 2
 }
 
@@ -16,11 +16,11 @@ validate_option_names() {
                 shift
                 continue
                 ;;
-            --timeout|--max-files|--exclude|--exclude-dir)
+            --timeout|--max-files|--exclude|--exclude-dir|--author)
                 [ "$#" -ge 2 ] || usage_error
                 shift 2
                 ;;
-            --timeout=*|--max-files=*|--exclude=*|--exclude-dir=*) shift ;;
+            --timeout=*|--max-files=*|--exclude=*|--exclude-dir=*|--author=*) shift ;;
             *) usage_error ;;
         esac
     done

@@ -5,7 +5,7 @@ set -eu
 umask 077
 
 usage_error() {
-    echo "usage: $0 RESULT_PARENT_DIRECTORY [--cyclonedx-17] [--separate-boms] [--timeout DURATION] [--max-files N] [--exclude GLOB]..." >&2
+    echo "usage: $0 RESULT_PARENT_DIRECTORY [--cyclonedx-17] [--separate-boms] [--timeout DURATION] [--max-files N] [--author NAME] [--exclude GLOB]..." >&2
     exit 2
 }
 
@@ -20,13 +20,13 @@ validate_scan_options() {
                 shift
                 continue
                 ;;
-            --timeout|--max-files|--exclude)
+            --timeout|--max-files|--exclude|--author)
                 [ "$#" -ge 2 ] || usage_error
                 option=$1
                 value=$2
                 shift 2
                 ;;
-            --timeout=*|--max-files=*|--exclude=*)
+            --timeout=*|--max-files=*|--exclude=*|--author=*)
                 option=${1%%=*}
                 value=${1#*=}
                 shift
