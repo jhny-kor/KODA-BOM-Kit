@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.16 · Çevrimdışı imzalar
+
+Ed25519 özel anahtarını (PKCS#8 PEM) sonuçların dışında tutun. Güvenilirliği ayrıca doğrulanmış açık anahtarla (SPKI PEM) doğrulayın. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
+
 ## 0.1.15 · Süreç ve sertifika kanıtı
 
 Süreç kimliğini ve yüklenen kitaplıkları birlikte inceleyin. Yapılandırmadaki yol, istemcinin aldığı sertifikayı doğrulamaz.

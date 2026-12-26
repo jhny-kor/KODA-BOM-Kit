@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.16 · 离线签名
+
+将 Ed25519 私钥（PKCS#8 PEM）保存在结果目录外。使用独立确认可信的公钥（SPKI PEM）验证。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
+
 ## 0.1.15 · 进程和证书证据
 
 同时核对进程标识和已加载的库。服务配置中声明的证书路径无法证明客户端实际收到的证书。

@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.16 · Offline signatures
+
+Keep the Ed25519 private key (PKCS#8 PEM) outside the results. Verify with an independently trusted public key (SPKI PEM). `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
+
 ## 0.1.15 · Process and certificate evidence
 
 Check the process identity and loaded library together. A certificate path in a service configuration records a declaration. It does not establish which certificate clients received.

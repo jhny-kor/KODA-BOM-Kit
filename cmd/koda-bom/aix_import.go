@@ -72,11 +72,12 @@ func importAIXEvidence(args []string) int {
 	}()
 
 	catalogers := []string{collect.AIXFilesetsCollector, collect.AIXOracleCollector}
+	tool, toolIssues := collectionToolInfo(ctx)
 	report := summary{
 		Schema: "koda-sbom-collection-v1", Status: "completed", Source: sourceInfo{Type: "aix-evidence", Path: "."},
-		Tool: toolInfo{version, revision, builtAt, collect.SyftVersion}, StartedAt: start.UTC().Format(time.RFC3339),
+		Tool: tool, StartedAt: start.UTC().Format(time.RFC3339),
 		PackageCount: bom.Artifacts.Packages.PackageCount(), PackageTypes: map[string]int{},
-		Catalogers: catalogers, Issues: inventory.Issues, AIXEvidence: &inventory,
+		Catalogers: catalogers, Issues: append(inventory.Issues, toolIssues...), AIXEvidence: &inventory,
 		Limitations: []string{
 			"Imported AIX command output for one capture; no live filesystem scan",
 			"Oracle inventory describes only the selected homes; Listener installation does not prove it is running",

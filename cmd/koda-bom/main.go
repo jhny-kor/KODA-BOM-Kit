@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.1.15"
+var version = "0.1.16"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -50,10 +50,11 @@ type sourceInfo struct {
 	Path string `json:"path"`
 }
 type toolInfo struct {
-	Version     string `json:"version"`
-	Revision    string `json:"revision"`
-	BuiltAt     string `json:"builtAt"`
-	SyftVersion string `json:"syftVersion"`
+	Version          string `json:"version"`
+	Revision         string `json:"revision"`
+	BuiltAt          string `json:"builtAt"`
+	SyftVersion      string `json:"syftVersion"`
+	ExecutableSHA256 string `json:"executableSha256,omitempty"`
 }
 type collectorResult struct {
 	Name         string `json:"name"`
@@ -143,6 +144,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --output-dir DIR [--asset-evidence FILE]...\n  koda-bom asset-import --asset-evidence FILE [--asset-evidence FILE]... --output-dir DIR\n  koda-bom assess --sbom FILE [--advisories FILE] [--context FILE] [--kev FILE] --output FILE\n  koda-bom nis-sbom --sbom FILE.cdx.json --organization NAME --output FILE.csv [--product NAME] [--product-version VERSION] [--author NAME] [--sequence 1] [--spdx FILE.spdx.json]")
 	fmt.Fprintln(os.Stderr, "  koda-bom platform-inventory --output-dir DIR (macOS or Windows)")
 	fmt.Fprintln(os.Stderr, "  koda-bom diff --before DIR --after DIR --output-dir DIR")
+	fmt.Fprintln(os.Stderr, "  koda-bom sign --input DIR --private-key FILE\n  koda-bom verify --input DIR --public-key FILE")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --nvidia-observation FILE (Linux live-host scan)")
 }
 func run(args []string) int {
@@ -153,7 +155,7 @@ func run(args []string) int {
 	}
 	switch args[0] {
 	case "version", "--version":
-		json.NewEncoder(os.Stdout).Encode(toolInfo{version, revision, builtAt, collect.SyftVersion})
+		json.NewEncoder(os.Stdout).Encode(baseToolInfo())
 		return 0
 	case "bom-split", "bom-merge", "domain-bom", "ai-bom":
 		return runBOMCommand(args[0], args[1:])
@@ -179,6 +181,8 @@ func run(args []string) int {
 		return reconcileDeployment(args[1:])
 	case "diff":
 		return diffCollections(args[1:])
+	case "sign", "verify":
+		return signOrVerify(args[0], args[1:])
 	case "nvidia-observation":
 		return captureNVIDIAObservation(args[1:])
 	case "help", "--help", "-h":
@@ -421,7 +425,9 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	}
 	start := time.Now()
 	catalogers := append(append([]string{}, collect.Catalogers...), "koda-product-metadata", staticjs.Collector)
-	report := summary{Schema: "koda-sbom-collection-v1", Status: "failed", Tool: toolInfo{version, revision, builtAt, collect.SyftVersion}, StartedAt: start.UTC().Format(time.RFC3339), PackageTypes: map[string]int{}, Products: []model.Product{}, Catalogers: catalogers, Issues: assetIssues, Limitations: []string{"Scan produces observations for later advisory correlation", "Missing metadata and unreadable paths cannot establish absence", "Installed and observed context do not prove active exploitability", "Hardware coverage depends on local kernel attributes and supplied evidence; imported assets are reported observations", "JEUS product/patch identification is unverified; bundled JAR discovery is separate", "Patch observations are not proof that a patch is applied", "Static JavaScript identification covers selected libraries and bounded archive inspection"}}
+	tool, toolIssues := collectionToolInfo(ctx)
+	assetIssues = append(assetIssues, toolIssues...)
+	report := summary{Schema: "koda-sbom-collection-v1", Status: "failed", Tool: tool, StartedAt: start.UTC().Format(time.RFC3339), PackageTypes: map[string]int{}, Products: []model.Product{}, Catalogers: catalogers, Issues: assetIssues, Limitations: []string{"Scan produces observations for later advisory correlation", "Missing metadata and unreadable paths cannot establish absence", "Installed and observed context do not prove active exploitability", "Hardware coverage depends on local kernel attributes and supplied evidence; imported assets are reported observations", "JEUS product/patch identification is unverified; bundled JAR discovery is separate", "Patch observations are not proof that a patch is applied", "Static JavaScript identification covers selected libraries and bounded archive inspection"}}
 	if host != (model.HostIdentity{}) {
 		report.Host = &host
 	}
@@ -848,7 +854,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	// Runs before scratch removal: Syft's temporary files live there.
 	if !multiple && image == "" && target == "/" && !noContext && !noContainers {
 		var discoveryIssues []model.Issue
-		options := containerOptions{dir: dir, format: format, cyclonedx17: cyclonedx17, maxFiles: maxFiles, host: host, stored: !noImages}
+		options := containerOptions{dir: dir, format: format, cyclonedx17: cyclonedx17, maxFiles: maxFiles, host: host, tool: report.Tool, stored: !noImages}
 		if *separateBOMs {
 			options.modelDiscoveries = &discoveries
 		}

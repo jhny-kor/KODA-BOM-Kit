@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.16 · 離線簽章
+
+將 Ed25519 私密金鑰（PKCS#8 PEM）存放於結果目錄外。使用另行確認可信的公開金鑰（SPKI PEM）驗證。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
+
 ## 0.1.15 · 程序與憑證證據
 
 同時核對程序識別資訊和已載入的函式庫。服務設定中的憑證路徑無法證明用戶端實際收到的憑證。

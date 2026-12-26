@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.16 · オフライン署名
+
+Ed25519 秘密鍵（PKCS#8 PEM）は結果の外に保管します。別途信頼を確認した公開鍵（SPKI PEM）で検証します。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
+
 ## 0.1.15 · プロセスと証明書の証拠
 
 プロセス識別情報と読み込んだライブラリを照合します。設定に記載された証明書のパスだけでは、クライアントが受け取った証明書を確認できません。

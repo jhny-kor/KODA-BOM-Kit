@@ -22,6 +22,10 @@
 
 처음 실행할 때는 [폐쇄망 반입 및 결과 확인](air-gapped.ko.md)을 참고하세요. 아래 예시는 실행 파일 또는 소스 트리를 기준으로 합니다.
 
+## 0.1.16 · 오프라인 서명
+
+Ed25519 개인키(PKCS#8 PEM)는 결과 폴더 밖에 둡니다. 별도 경로로 신뢰를 확인한 공개키(SPKI PEM)로 검증합니다. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
+
 ## 0.1.15 · 프로세스와 인증서 증거
 
 프로세스 식별 정보와 로드된 라이브러리를 함께 확인합니다. 서비스 설정의 인증서 경로는 선언값이며 클라이언트에 전달된 인증서는 별도 확인이 필요합니다.

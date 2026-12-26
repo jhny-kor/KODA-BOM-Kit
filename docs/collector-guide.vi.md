@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.16 · Chữ ký ngoại tuyến
+
+Giữ khóa riêng Ed25519 (PKCS#8 PEM) ngoài thư mục kết quả. Xác minh bằng khóa công khai (SPKI PEM) được tin cậy độc lập. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
+
 ## 0.1.15 · Bằng chứng về tiến trình và chứng chỉ
 
 Đối chiếu định danh tiến trình với thư viện đã nạp. Đường dẫn trong cấu hình không xác nhận chứng chỉ mà máy khách đã nhận.

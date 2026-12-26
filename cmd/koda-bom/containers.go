@@ -73,6 +73,7 @@ type containerOptions struct {
 	cyclonedx17 bool
 	maxFiles    int64
 	host        model.HostIdentity
+	tool        toolInfo
 	// stored adds stopped containers and images no container uses.
 	stored           bool
 	modelDiscoveries *[]domainbom.ModelDiscovery
@@ -239,9 +240,13 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 	}
 	s.Output = rel
 	out := filepath.Join(options.dir, filepath.FromSlash(rel))
+	tool := options.tool
+	if tool.Version == "" {
+		tool = baseToolInfo()
+	}
 	report := containerCollection{
 		Schema: "koda-sbom-container-collection-v1", Status: "failed", Container: s.Container,
-		Tool: toolInfo{version, revision, builtAt, collect.SyftVersion}, StartedAt: time.Now().UTC().Format(time.RFC3339),
+		Tool: tool, StartedAt: time.Now().UTC().Format(time.RFC3339),
 		Issues: []model.Issue{},
 		Limitations: []string{
 			"Only the container root filesystem is collected; volumes and bind mounts are not included",

@@ -168,3 +168,11 @@ func (p Plan) DebianAvailable(name string, linked map[string]bool) (read, unreso
 	}
 	return false, false
 }
+
+// OpenEvidenceDirectory opens a known child directory without following links.
+func OpenEvidenceDirectory(parent *os.Root, name string) (*os.Root, error) {
+	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\\") {
+		return nil, errOutsidePlan
+	}
+	return openRelativeDirectory(parent, name)
+}

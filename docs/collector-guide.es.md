@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.16 · Firmas sin conexión
+
+Guarde la clave privada Ed25519 (PKCS#8 PEM) fuera de los resultados. Verifique con una clave pública (SPKI PEM) de confianza independiente. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
+
 ## 0.1.15 · Evidencia de procesos y certificados
 
 Revise la identidad del proceso y las bibliotecas cargadas. La ruta declarada en la configuración no confirma qué certificado recibió el cliente.

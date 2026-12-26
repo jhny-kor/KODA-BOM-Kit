@@ -149,6 +149,8 @@ func exportAssetEvidence(ctx context.Context, inputs []string, output, format st
 	// These are observations read from files. The source path label identifies
 	// their provenance while using the existing filesystem coverage vocabulary.
 	origin := sourceInfo{Type: "filesystem", Path: label}
+	tool, toolIssues := collectionToolInfo(ctx)
+	issues = append(issues, toolIssues...)
 	status := collectionStatus(issues)
 	coverage := collect.NewCollectionCoverage(status, origin.Type, len(assets), 0, 0, issues)
 	inventory := &sbom.SBOM{Artifacts: sbom.Artifacts{Packages: pkg.NewCollection()},
@@ -161,7 +163,7 @@ func exportAssetEvidence(ctx context.Context, inputs []string, output, format st
 		return err
 	}
 	report := summary{Schema: "koda-sbom-collection-v1", Status: status, Source: origin,
-		Tool: toolInfo{version, revision, builtAt, collect.SyftVersion}, StartedAt: start.Format(time.RFC3339),
+		Tool: tool, StartedAt: start.Format(time.RFC3339),
 		FinishedAt: time.Now().UTC().Format(time.RFC3339), AssetCount: len(assets), Issues: issues,
 		Completeness: &collectionCompleteness{Firmware: firmwareCompleteness(assets)},
 		Limitations:  []string{"Imported reports are observations and may be incomplete or stale."}}
