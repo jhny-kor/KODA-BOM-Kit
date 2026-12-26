@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.14 · NVIDIA gözlemleri
+
+nvidia-smi kaydından hemen sonra aynı Linux makinesinde tarama yapın. Başlatma seçenekleri gerçek bağlam uzunluğunu doğrulamaz. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`
+
 ## 0.1.13 · Taramaları karşılaştırma
 
 İki sonuç dizini ve yeni bir çıktı yolu belirtin. Kapsam belirsizse `not_observed` silinmeyi doğrulamaz. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`

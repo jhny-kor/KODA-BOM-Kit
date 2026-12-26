@@ -11,8 +11,10 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"koda.local/security-sbom-linux/internal/model"
+	"koda.local/security-sbom-linux/internal/nvidia"
 )
 
 func kernelRelease() (string, error) {
@@ -122,6 +124,7 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 			break
 		}
 		prefix := "proc/" + entry.Name()
+		startTicks := nvidia.ProcessStartTicks(root, pid)
 		exe, err := root.Readlink(prefix + "/exe")
 		if err != nil {
 			if os.IsPermission(err) {
@@ -149,6 +152,13 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 		if data, err := readBounded(root, prefix+"/cmdline"); err == nil {
 			link.InstallHints = parseInstallHints(string(data), denied)
 			link.ModelReferences = parseModelReferences(string(data), denied)
+			link.ModelRuntime = parseModelRuntime(string(data))
+		}
+		if startTicks != 0 && startTicks == nvidia.ProcessStartTicks(root, pid) {
+			link.StartTicks = startTicks
+			link.IdentityObservedAt = time.Now().UTC().Format(time.RFC3339Nano)
+		} else {
+			link.ModelRuntime = nil
 		}
 		out.ProcessLinks = append(out.ProcessLinks, link)
 	}

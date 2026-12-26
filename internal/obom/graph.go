@@ -4,6 +4,7 @@ package obom
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"net"
 	"path"
@@ -114,6 +115,7 @@ func (g *graph) processes(scope string, processes []model.ProcessLink) {
 		}
 		g.components[ref] = component{Type: "application", Ref: ref, Name: name, Properties: props}
 		g.edge(scope, ref)
+		g.addNVIDIA(scope, ref, p)
 		owner := ""
 		if p.FilesystemComparable {
 			for _, f := range p.RuntimeFiles {
@@ -140,6 +142,37 @@ func (g *graph) processes(scope string, processes []model.ProcessLink) {
 			g.remote(scope, ref, c)
 		}
 	}
+}
+
+// addNVIDIA keeps OBOM resource dependencies within OBOM. Stable properties
+// refer to the corresponding HBOM device and AI-BOM model.
+func (g *graph) addNVIDIA(scope, process string, p model.ProcessLink) {
+	c := g.components[process]
+	if p.ModelRuntime != nil {
+		raw, _ := json.Marshal(p.ModelRuntime)
+		c.Properties = append(c.Properties, property{"koda:gpu:model-runtime", string(raw)})
+	}
+	if p.NVIDIAProcessKey != "" {
+		c.Properties = append(c.Properties, property{"koda:gpu:process-key", p.NVIDIAProcessKey})
+	}
+	if p.NVIDIAModelBinding != "" {
+		c.Properties = append(c.Properties, property{"koda:gpu:model-binding", p.NVIDIAModelBinding})
+	}
+	if p.NVIDIAModelRef != "" {
+		c.Properties = append(c.Properties, property{"koda:gpu:model-ref", p.NVIDIAModelRef},
+			property{"koda:gpu:model-binding-evidence", "process-launch-selector"})
+	}
+	for _, device := range p.NVIDIADevices {
+		raw, _ := json.Marshal(device)
+		c.Properties = append(c.Properties, property{"koda:gpu:process-device-observation", string(raw)})
+		ref := reference(scope, "nvidia-device", device.AssetRef)
+		g.components[ref] = component{Type: "device", Ref: ref, Name: "Observed NVIDIA GPU", Properties: []property{
+			{"koda:gpu:asset-ref", device.AssetRef}, {"koda:gpu:device-uuid", device.UUID},
+			{"koda:gpu:observation-sha256", device.EvidenceSHA256},
+		}}
+		g.edge(process, ref)
+	}
+	g.components[process] = c
 }
 
 // remote queues an endpoint a process was connected to; resolveRemotes links

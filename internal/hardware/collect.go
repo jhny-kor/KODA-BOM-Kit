@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"koda.local/security-sbom-linux/internal/model"
+	"koda.local/security-sbom-linux/internal/nvidia"
 )
 
 type collector struct {
@@ -151,7 +152,7 @@ func (c *collector) nvidia() {
 		}
 		p := "proc/driver/nvidia/gpus/" + entry.Name() + "/information"
 		props := map[string]string{"state": "reported-running", "versionFormat": "vendor"}
-		version := ""
+		version, uuid := "", ""
 		for _, line := range strings.Split(c.read(p), "\n") {
 			k, v, _ := strings.Cut(line, ":")
 			switch strings.TrimSpace(k) {
@@ -159,18 +160,24 @@ func (c *collector) nvidia() {
 				props["model"] = strings.TrimSpace(v)
 			case "Video BIOS":
 				version = strings.TrimSpace(v)
+			case "GPU UUID":
+				uuid = nvidia.GPUUUID(v)
 			}
 		}
 		parent := "sys/bus/pci/devices/" + entry.Name()
-		if name := props["model"]; name != "" && !identityPlaceholders[strings.ToLower(name)] {
-			for i := range c.assets {
-				device := &c.assets[i]
-				if device.Kind == "device" && device.Source == parent {
-					device.Model, device.Vendor = name, "NVIDIA"
-					device.Properties["modelSource"] = p
-					break
-				}
+		for i := range c.assets {
+			device := &c.assets[i]
+			if device.Kind != "device" || device.Source != parent {
+				continue
 			}
+			if name := props["model"]; name != "" && !identityPlaceholders[strings.ToLower(name)] {
+				device.Model, device.Vendor = name, "NVIDIA"
+				device.Properties["modelSource"] = p
+			}
+			if uuid != "" {
+				device.Properties["nvidiaGPUUUID"] = uuid
+			}
+			break
 		}
 		if version == "" || strings.Trim(version, "?.") == "" || identityPlaceholders[strings.ToLower(version)] {
 			continue

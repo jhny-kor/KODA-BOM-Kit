@@ -64,7 +64,15 @@ type ProcessLink struct {
 	// Established outbound TCP connections, aggregated per remote endpoint.
 	OutboundConnections []Connection `json:"outboundConnections,omitempty"`
 	// Model paths (root-relative) or repository IDs a model server was started with.
-	ModelReferences []string `json:"modelReferences,omitempty"`
+	ModelReferences    []string           `json:"modelReferences,omitempty"`
+	ModelRuntime       *ModelRuntime      `json:"modelRuntime,omitempty"`
+	NVIDIADevices      []NVIDIADeviceLink `json:"nvidiaDevices,omitempty"`
+	NVIDIAModelBinding string             `json:"nvidiaModelBinding,omitempty"`
+	NVIDIAProcessKey   string             `json:"nvidiaProcessKey,omitempty"`
+	NVIDIAModelRef     string             `json:"nvidiaModelRef,omitempty"`
+	// The collection uses these witnesses to bind GPU evidence before publication.
+	StartTicks         uint64 `json:"-"`
+	IdentityObservedAt string `json:"-"`
 }
 
 // Connection is an established TCP connection whose local port is not a
@@ -217,13 +225,14 @@ type LivepatchPatch struct {
 	CVEs          []string `json:"cves,omitempty"`
 }
 type Context struct {
-	Mode          string            `json:"mode"`
-	Status        string            `json:"status"`
-	RunningKernel string            `json:"runningKernel,omitempty"`
-	KernelFlavor  string            `json:"kernelFlavor,omitempty"`
-	LoadedModules []string          `json:"loadedModules,omitempty"`
-	ProcessLinks  []ProcessLink     `json:"processLinks,omitempty"`
-	Livepatch     []LivepatchStatus `json:"livepatch,omitempty"`
+	NVIDIA        *NVIDIAObservation `json:"nvidiaObservation,omitempty"`
+	Mode          string             `json:"mode"`
+	Status        string             `json:"status"`
+	RunningKernel string             `json:"runningKernel,omitempty"`
+	KernelFlavor  string             `json:"kernelFlavor,omitempty"`
+	LoadedModules []string           `json:"loadedModules,omitempty"`
+	ProcessLinks  []ProcessLink      `json:"processLinks,omitempty"`
+	Livepatch     []LivepatchStatus  `json:"livepatch,omitempty"`
 	// Loaded modules that taint the kernel: out-of-tree (O), unsigned (E) or
 	// proprietary (P). Distribution kernel advisories do not cover them.
 	TaintedModules []KernelModule `json:"taintedModules,omitempty"`

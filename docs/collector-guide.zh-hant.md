@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.14 · NVIDIA 觀測
+
+在同一 Linux 主機以 nvidia-smi 記錄後立即收集。僅靠啟動參數無法確認實際上下文長度。 `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`
+
 ## 0.1.13 · 比較收集結果
 
 指定兩個收集結果目錄與新的輸出路徑。範圍不明時，`not_observed` 不表示已刪除。 `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`

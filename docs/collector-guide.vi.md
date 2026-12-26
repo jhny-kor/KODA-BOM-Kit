@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.14 · Quan sát NVIDIA
+
+Thu thập trên cùng máy Linux ngay sau khi ghi bằng nvidia-smi. Tham số khởi chạy chưa xác nhận độ dài ngữ cảnh thực tế. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`
+
 ## 0.1.13 · So sánh kết quả
 
 Chọn hai thư mục kết quả và đường dẫn đầu ra mới. Khi phạm vi chưa rõ, `not_observed` không xác nhận việc xóa. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`

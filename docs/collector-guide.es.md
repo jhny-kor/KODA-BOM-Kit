@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.14 · Observaciones de NVIDIA
+
+Ejecute el análisis en el mismo host Linux justo después de usar nvidia-smi. Las opciones de inicio no confirman la longitud de contexto efectiva. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`
+
 ## 0.1.13 · Comparar análisis
 
 Indique dos directorios de resultados y una ruta de salida nueva. Si el alcance es incierto, `not_observed` no confirma una eliminación. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`

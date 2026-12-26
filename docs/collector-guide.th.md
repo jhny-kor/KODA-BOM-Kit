@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.14 · การสังเกต NVIDIA
+
+เก็บข้อมูลบนเครื่อง Linux เดิมทันทีหลังบันทึกด้วย nvidia-smi ตัวเลือกตอนเริ่มทำงานไม่ยืนยันความยาวบริบทที่ใช้จริง `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`
+
 ## 0.1.13 · เปรียบเทียบผลการเก็บข้อมูล
 
 ระบุโฟลเดอร์ผลลัพธ์สองชุดและตำแหน่งเอาต์พุตใหม่ หากขอบเขตไม่ชัดเจน `not_observed` ไม่ได้ยืนยันว่ามีการลบ `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`

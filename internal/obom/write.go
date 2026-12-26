@@ -171,7 +171,7 @@ func write(ctx context.Context, collectionDir, outputDir string, include17, veri
 	for _, entry := range []struct {
 		name  string
 		value any
-	}{{"distribution", source.Distribution}, {"running-kernel", hostContext.RunningKernel}, {"kernel-flavor", hostContext.KernelFlavor}, {"loaded-modules", hostContext.LoadedModules}, {"settings", hostContext.Settings}, {"livepatch", hostContext.Livepatch}, {"firewall-declarations", hostContext.Firewall}} {
+	}{{"distribution", source.Distribution}, {"running-kernel", hostContext.RunningKernel}, {"kernel-flavor", hostContext.KernelFlavor}, {"loaded-modules", hostContext.LoadedModules}, {"settings", hostContext.Settings}, {"nvidia-observation", hostContext.NVIDIA}, {"livepatch", hostContext.Livepatch}, {"firewall-declarations", hostContext.Firewall}} {
 		raw, marshalErr := json.Marshal(entry.value)
 		if marshalErr != nil {
 			return marshalErr

@@ -22,6 +22,10 @@
 
 처음 실행할 때는 [폐쇄망 반입 및 결과 확인](air-gapped.ko.md)을 참고하세요. 아래 예시는 실행 파일 또는 소스 트리를 기준으로 합니다.
 
+## 0.1.14 · NVIDIA 관측
+
+동일 Linux 호스트에서 nvidia-smi로 관측 파일을 만든 직후 수집합니다. 실행 옵션만으로 실제 적용된 모델 컨텍스트 길이를 확정할 수 없습니다. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`
+
 ## 0.1.13 · 수집 결과 비교
 
 두 수집 결과 디렉터리와 새 출력 경로를 지정합니다. 범위가 불확실할 때 `not_observed`는 삭제를 뜻하지 않습니다. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`

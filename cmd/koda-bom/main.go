@@ -28,6 +28,7 @@ import (
 	"koda.local/security-sbom-linux/internal/imagearchive"
 	"koda.local/security-sbom-linux/internal/localfs"
 	"koda.local/security-sbom-linux/internal/model"
+	"koda.local/security-sbom-linux/internal/nvidia"
 	"koda.local/security-sbom-linux/internal/obom"
 	"koda.local/security-sbom-linux/internal/products"
 	"koda.local/security-sbom-linux/internal/reconcile"
@@ -35,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.1.13"
+var version = "0.1.14"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -74,6 +75,7 @@ type summary struct {
 	Host                               *model.HostIdentity      `json:"host,omitempty"`
 	Integrity                          *collect.IntegrityResult `json:"integrity,omitempty"`
 	Completeness                       *collectionCompleteness  `json:"completeness,omitempty"`
+	NVIDIAObservation                  *gpuObservationSummary   `json:"nvidiaObservation,omitempty"`
 	PackageOrigin                      *collect.OriginResult    `json:"packageOrigin,omitempty"`
 	ImageIdentity                      *imagearchive.Identity   `json:"imageIdentity,omitempty"`
 	PackageTypes                       map[string]int           `json:"packageTypes"`
@@ -141,6 +143,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --output-dir DIR [--asset-evidence FILE]...\n  koda-bom asset-import --asset-evidence FILE [--asset-evidence FILE]... --output-dir DIR\n  koda-bom assess --sbom FILE [--advisories FILE] [--context FILE] [--kev FILE] --output FILE\n  koda-bom nis-sbom --sbom FILE.cdx.json --organization NAME --output FILE.csv [--product NAME] [--product-version VERSION] [--author NAME] [--sequence 1] [--spdx FILE.spdx.json]")
 	fmt.Fprintln(os.Stderr, "  koda-bom platform-inventory --output-dir DIR (macOS or Windows)")
 	fmt.Fprintln(os.Stderr, "  koda-bom diff --before DIR --after DIR --output-dir DIR")
+	fmt.Fprintln(os.Stderr, "  koda-bom scan --nvidia-observation FILE (Linux live-host scan)")
 }
 func run(args []string) int {
 	if len(args) == 0 {
@@ -176,6 +179,8 @@ func run(args []string) int {
 		return reconcileDeployment(args[1:])
 	case "diff":
 		return diffCollections(args[1:])
+	case "nvidia-observation":
+		return captureNVIDIAObservation(args[1:])
 	case "help", "--help", "-h":
 		usage()
 		return 0
@@ -229,6 +234,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	flags.BoolVar(&noContainers, "no-containers", false, "skip per-container SBOMs of running and stopped containers and local images (live host only)")
 	flags.BoolVar(&noImages, "no-images", false, "skip stopped containers and local images not used by a container (live host only)")
 	flags.Var(&livepatchEvidence, "livepatch-evidence", "local sanitized client status evidence (repeatable, live host only)")
+	nvidiaPath := flags.String("nvidia-observation", "", "import a sanitized local NVIDIA observation (Linux live host only)")
 	flags.Var(&assetEvidence, "asset-evidence", "local supplementary hardware/software evidence (repeatable)")
 	bindAuthor(flags)
 	flags.StringVar(&assetTag, "asset-tag", "", "operator label stored in the SBOM to identify this host (max 128 characters)")
@@ -339,6 +345,19 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	if !multiple && target == "" && image == "" {
 		target = "/"
 	}
+	var gpuEvidence *nvidia.Evidence
+	if *nvidiaPath != "" {
+		if runtime.GOOS != "linux" || multiple || image != "" || noContext {
+			fmt.Fprintln(os.Stderr, "--nvidia-observation requires a Linux live-host scan with context")
+			return 2
+		}
+		observation, err := nvidia.Load(*nvidiaPath)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "NVIDIA evidence:", err)
+			return 2
+		}
+		gpuEvidence = &observation
+	}
 	host := model.HostIdentity{AssetTag: assetTag}
 	if target != "" {
 		validation, e := localfs.BuildWithOptions(ctx, target, []string{"/**"}, localfs.Options{ExcludeDirs: excludedDirs})
@@ -351,6 +370,10 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			return 2
 		}
 		target = validation.Root
+	}
+	if gpuEvidence != nil && target != "/" {
+		fmt.Fprintln(os.Stderr, "--nvidia-observation requires the live host root")
+		return 2
 	}
 	var hostIssues []model.Issue
 	if target == "/" && image == "" {
@@ -670,6 +693,13 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			if live {
 				assetScope = true
 				localAssets, hardwareIssues := hardware.Collect(ctx, plan.Root)
+				if gpuEvidence != nil {
+					issued := bindNVIDIAObservation(*gpuEvidence, host, &contextData, localAssets)
+					if issued != nil {
+						issues = append(issues, *issued)
+					}
+					report.NVIDIAObservation = summarizeGPUObservation(contextData.NVIDIA)
+				}
 				assets = append(assets, localAssets...)
 				appendHardwareSettings(&contextData, localAssets)
 				issues = append(issues, hardwareIssues...)
@@ -845,6 +875,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		}
 		if !multiple && image == "" && target == "/" {
 			domainbom.MarkServingModels(discoveries, contextData.ProcessLinks)
+			domainbom.MarkNVIDIAModels(discoveries, contextData.ProcessLinks)
 		}
 		if err := domainbom.AddDiscoveredModels(ctx, domainDocs, discoveries, cyclonedx17); err != nil {
 			return fail("model-discovery", err)

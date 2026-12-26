@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.14 · NVIDIA observations
+
+On the same Linux host, capture a fresh observation with nvidia-smi and scan immediately. A launch option alone cannot confirm the effective model context. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`
+
 ## 0.1.13 · Compare scans
 
 Use two run directories and a fresh output path. If coverage is uncertain, review `not_observed` before inferring removals. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`
