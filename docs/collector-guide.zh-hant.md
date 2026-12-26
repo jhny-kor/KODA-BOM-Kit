@@ -24,6 +24,10 @@
 
 在 Linux 收集命令中加入下列選項。僅重用此次開機期間未變更檔案的已簽署完成紀錄。中斷的檔案從頭讀取。金鑰放在收集範圍外。 `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+ext4、XFS、Btrfs 和 tmpfs 的快取預設有效期為 24 小時。下列參數僅控制雜湊工作的執行時間比例（%）、緩衝區（MiB）和讀取速度（MiB/s）。
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · 離線簽章
 
 將 Ed25519 私密金鑰（PKCS#8 PEM）存放於結果目錄外。使用另行確認可信的公開金鑰（SPKI PEM）驗證。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -156,7 +160,7 @@ KODA SBOM Tracker 每次登錄只接受一個 SBOM 檔案。以下上限為 Trac
 建置主機需要 Go 與 Python 3。此版本使用 Go 1.26.11。使用其他 Go 時需提供已驗證的執行檔及 SHA-256。離線建置需要事先填妥的模組快取。發行封存檔適用於 Linux amd64，原始碼也能建置 Linux ARM64 執行檔。建置資訊寫入 `release.json`。
 
 ```sh
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

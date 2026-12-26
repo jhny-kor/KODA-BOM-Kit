@@ -88,3 +88,4 @@ jobs:
           as_root python tests/default_bom_integration.py --binary "$STAGE/koda-bom" --docker-platform linux/amd64
           as_root python tests/bomset_integration.py --binary "$STAGE/koda-bom" --docker-platform linux/amd64
           as_root python tests/runtime_smoke_integration.py --binary "$STAGE/koda-bom" --docker-platform linux/amd64
+          as_root python tests/offline_release_integration.py --binary "$STAGE/koda-bom" --docker-platform linux/amd64

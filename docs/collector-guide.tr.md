@@ -24,6 +24,10 @@
 
 Linux taramasına bu seçenekleri ekleyin. Yalnızca aynı açılışta tamamlanan ve değişmeyen dosyaların imzalı kayıtları kullanılır. Yarım kalan dosyalar baştan okunur. Anahtarları tarama alanının dışında tutun. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+ext4, XFS, Btrfs ve tmpfs için varsayılan önbellek süresi 24 saattir. Ayarlar yalnızca özet işleminin etkin süresini (%), arabelleğini (MiB) ve okuma hızını (MiB/s) sınırlar.
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · Çevrimdışı imzalar
 
 Ed25519 özel anahtarını (PKCS#8 PEM) sonuçların dışında tutun. Güvenilirliği ayrıca doğrulanmış açık anahtarla (SPKI PEM) doğrulayın. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -156,7 +160,7 @@ Toplayıcı çıktısını imzalamaz. Yazar imzası için `SHA256SUMS` dosyasın
 Derleme makinesinde Go ve Python 3 kullanılır. Bu sürüm Go 1.26.11 ile derlenmiştir. Farklı bir Go kullanıyorsanız doğrulanmış çalıştırılabilir dosyanın yolunu ve SHA-256 değerini verin. Çevrimdışı derleme için önceden doldurulmuş bir modül önbelleği gerekir. Yayımlanan arşiv Linux amd64 içindir, kaynak kod Linux ARM64 için de derlenebilir. Derleme kökeni `release.json` dosyasına yazılır.
 
 ```sh
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

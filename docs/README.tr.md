@@ -29,6 +29,8 @@
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Resmî depo</a>
 </p>
 
+> **[Kaynak derlemesi 0.2.0](collector-guide.tr.md)** — Kaynak kod tarama karşılaştırması, NVIDIA gözlemleri, çevrimdışı imza ve model özeti hesaplamasına devam etmeyi destekler. Yukarıdaki indirme 0.1.11 sürümüdür. Yeni komutlar için kaynaktan derleyin.
+
 ## Hızlı başlangıç
 
 Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her ikisini hedef sunucuda boş bir dizine kopyalayıp aşağıdaki komutları orada çalıştırın. Hedef sunucuda Go kurmanız, paket indirmeniz veya güvenlik açığı veritabanı bulundurmanız gerekmez.

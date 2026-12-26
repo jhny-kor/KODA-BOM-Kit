@@ -133,6 +133,40 @@ func findChange(t *testing.T, r *Report, category, location string) Change {
 	return Change{}
 }
 
+func TestCompareObservedWeightDigestAndOmitUnboundDigests(t *testing.T) {
+	scope := NewScope("directory", []string{"/models"}, nil, nil)
+	oldHash, newHash := strings.Repeat("1", 64), strings.Repeat("2", 64)
+	makeSnapshot := func(state, hash string) string {
+		return fixtureSnapshot(t, map[string]string{
+			"collection.json": fixtureReport("completed", scope, nil),
+			"aibom.cdx.json": fixtureBOM(fmt.Sprintf(`{"type":"file","name":"weight.safetensors","properties":[
+				{"name":"koda:domain:observation","value":"local-model-metadata"},
+				{"name":"koda:domain:path","value":"weight.safetensors"},
+				{"name":"koda:domain:weight-digest","value":%q}],
+				"hashes":[{"alg":"SHA-256","content":%q}]}`, state, hash)),
+		})
+	}
+	before := makeSnapshot("sha256-observed", oldHash)
+	after := makeSnapshot("sha256-observed", newHash)
+	r, err := Compare(context.Background(), before, after)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := findChange(t, r, "model_artifact", "weight.safetensors")
+	if c.Status != "changed" || !slices.Equal(c.Before["sha256"].([]string), []string{oldHash}) ||
+		!slices.Equal(c.After["sha256"].([]string), []string{newHash}) {
+		t.Fatalf("incorrect observed hash change: %+v", c)
+	}
+	r, err = Compare(context.Background(), before, makeSnapshot("not-collected", newHash))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c = findChange(t, r, "model_artifact", "weight.safetensors")
+	if c.Status != "not_observed" || c.After["sha256"] != nil || r.Counts["changed"] != 0 {
+		t.Fatalf("unbound hash used as recorded evidence: %+v", c)
+	}
+}
+
 func TestPartialAndNarrowedCollectionsDoNotProveRemoval(t *testing.T) {
 	root := "/scan/selected-root"
 	beforeScope := NewScope("directory", []string{root}, nil, nil)

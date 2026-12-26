@@ -26,6 +26,10 @@
 
 Linux 수집 명령에 아래 옵션을 추가합니다. 같은 부팅 세션에서 변경되지 않은 파일의 서명된 완료 기록만 재사용합니다. 중단된 파일은 처음부터 다시 읽습니다. 키는 수집 대상 밖에 둡니다. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+ext4, XFS, Btrfs, tmpfs에서 캐시 기본 유효기간은 24시간입니다. 아래 값은 해시 작업자 한 개에만 적용됩니다. 순서대로 작업 시간 비율(%), 버퍼 크기(MiB), 읽기 속도(MiB/s)입니다.
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · 오프라인 서명
 
 Ed25519 개인키(PKCS#8 PEM)는 결과 폴더 밖에 둡니다. 별도 경로로 신뢰를 확인한 공개키(SPKI PEM)로 검증합니다. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -514,10 +518,10 @@ RPM 공급자 같은 기록된 조직은 구성요소의 `supplier`가 됩니다
 
 ```bash
 # 현재 소스의 Linux x86_64 배포용 압축파일 생성
-VERSION=0.1.11 ./scripts/build-release.sh
+VERSION=0.2.0 ./scripts/build-release.sh
 
 # 별도로 검증한 Go 설치본과 미리 반입한 모듈 캐시로 빌드
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 
 # Linux ARM64용 단일 바이너리 빌드

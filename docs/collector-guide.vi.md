@@ -24,6 +24,10 @@
 
 Thêm các tùy chọn sau trên Linux. Chỉ dùng lại bản ghi đã ký của tệp hoàn tất và không đổi trong cùng lần khởi động. Tệp gián đoạn sẽ được đọc lại từ đầu. Đặt khóa ngoài phạm vi quét. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+Trên ext4, XFS, Btrfs và tmpfs, bộ nhớ đệm có hiệu lực mặc định 24 giờ. Các giới hạn chỉ áp dụng cho tác vụ băm theo tỷ lệ hoạt động (%), bộ đệm (MiB) và tốc độ đọc (MiB/s).
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · Chữ ký ngoại tuyến
 
 Giữ khóa riêng Ed25519 (PKCS#8 PEM) ngoài thư mục kết quả. Xác minh bằng khóa công khai (SPKI PEM) được tin cậy độc lập. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -156,7 +160,7 @@ Công cụ không ký kết quả đầu ra. Để có chữ ký tác giả, hã
 Máy biên dịch cần Go và Python 3. Phiên bản này được biên dịch bằng Go 1.26.11. Nếu dùng tệp Go khác, hãy cung cấp đường dẫn và SHA-256 đã xác minh. Biên dịch ngoại tuyến yêu cầu bộ đệm mô-đun đã nạp sẵn. Gói phát hành dành cho Linux amd64, còn mã nguồn cũng biên dịch được cho Linux ARM64. Nguồn gốc bản dựng được ghi vào `release.json`.
 
 ```sh
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

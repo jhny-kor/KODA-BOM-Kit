@@ -24,6 +24,10 @@
 
 Linux の収集コマンドに追加します。同じ起動中に完了した変更のないファイルの署名済み記録だけを再利用します。中断したファイルは先頭から読み直します。鍵は対象外に置きます。 `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+ext4、XFS、Btrfs、tmpfs でのキャッシュの既定期限は24時間です。次の値はハッシュ処理だけの稼働率（%）、バッファー（MiB）、読み取り速度（MiB/s）です。
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · オフライン署名
 
 Ed25519 秘密鍵（PKCS#8 PEM）は結果の外に保管します。別途信頼を確認した公開鍵（SPKI PEM）で検証します。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -156,7 +160,7 @@ RPM のベンダーなど記録された組織は、コンポーネントの `su
 ビルドホストには Go と Python 3 が必要です。このリリースでは Go 1.26.11 を使いました。別の Go を使う場合は検証済み実行ファイルと SHA-256 を指定します。オフラインビルドには取得済みモジュールのキャッシュが必要です。配布アーカイブは Linux amd64 用で、ソースからは Linux ARM64 にもビルドできます。来歴は `release.json` に保存されます。
 
 ```sh
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

@@ -24,6 +24,10 @@
 
 将以下选项添加到 Linux 采集命令。仅复用本次启动以来未更改文件的已签名完成记录。中断的文件从头读取。密钥放在采集范围外。 `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+ext4、XFS、Btrfs 和 tmpfs 上的缓存默认有效期为 24 小时。下列参数仅控制哈希任务的工作时间比例（%）、缓冲区（MiB）和读取速度（MiB/s）。
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · 离线签名
 
 将 Ed25519 私钥（PKCS#8 PEM）保存在结果目录外。使用独立确认可信的公钥（SPKI PEM）验证。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -156,7 +160,7 @@ KODA SBOM Tracker 每次登记只接受一个 SBOM 文件。以下上限为 Trac
 构建主机需要 Go 和 Python 3。此版本使用 Go 1.26.11。使用其他 Go 时需提供经过验证的可执行文件及其 SHA-256。离线构建需要已填充的模块缓存。发布的压缩包面向 Linux amd64，源码也支持构建 Linux ARM64。构建信息写入 `release.json`。
 
 ```sh
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

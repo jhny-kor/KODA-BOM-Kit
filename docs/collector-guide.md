@@ -24,6 +24,10 @@
 
 Append these flags to a Linux scan. Only signed entries for unchanged files from the same boot are reusable. Interrupted files restart from the beginning. Keep cache keys outside the scan target. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+On ext4, XFS, Btrfs and tmpfs the default cache lifetime is 24 hours. The following limits apply to the hashing worker alone. The percentage sets its active time, the buffer is in MiB and the read rate is in MiB/s.
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · Offline signatures
 
 Keep the Ed25519 private key (PKCS#8 PEM) outside the results. Verify with an independently trusted public key (SPKI PEM). `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -156,7 +160,7 @@ The collector does not sign its output. For an author signature, sign `SHA256SUM
 The release build uses Go and Python 3 on the build host. Go 1.26.11 was used for this release. Use a verified Go binary and SHA-256 for an alternate toolchain. Offline builds require a populated module cache. The release archive targets Linux amd64, and the source also builds for Linux ARM64. Build provenance is written to `release.json`.
 
 ```sh
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

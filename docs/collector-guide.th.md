@@ -24,6 +24,10 @@
 
 เพิ่มตัวเลือกเหล่านี้ใน Linux ใช้ซ้ำเฉพาะบันทึกที่ลงนามของไฟล์ที่อ่านเสร็จและไม่เปลี่ยนแปลงในการบูตครั้งเดียวกัน ไฟล์ที่ถูกขัดจังหวะจะเริ่มอ่านใหม่ เก็บกุญแจนอกขอบเขตการสแกน `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+แคชบน ext4, XFS, Btrfs และ tmpfs มีอายุเริ่มต้น 24 ชั่วโมง ค่าต่อไปนี้ควบคุมเฉพาะการแฮช โดยกำหนดสัดส่วนเวลาทำงาน (%) บัฟเฟอร์ (MiB) และความเร็วในการอ่าน (MiB/s)
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · ลายเซ็นออฟไลน์
 
 เก็บกุญแจส่วนตัว Ed25519 (PKCS#8 PEM) นอกโฟลเดอร์ผลลัพธ์ ตรวจสอบด้วยกุญแจสาธารณะ (SPKI PEM) ที่ยืนยันความน่าเชื่อถือแยกต่างหาก `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -156,7 +160,7 @@ KODA SBOM Tracker รับไฟล์ SBOM หนึ่งไฟล์ต่�
 เครื่องบิลด์ต้องมี Go และ Python 3 รุ่นนี้บิลด์ด้วย Go 1.26.11 หากใช้ไฟล์ปฏิบัติการ Go อื่น ให้ระบุพาธและค่า SHA-256 ที่ตรวจสอบแล้ว การบิลด์แบบออฟไลน์ต้องมีแคชโมดูลพร้อมใช้ ไฟล์เผยแพร่จัดทำสำหรับ Linux amd64 และซอร์สโค้ดยังบิลด์สำหรับ Linux ARM64 ได้ ข้อมูลที่มาของการบิลด์อยู่ใน `release.json`
 
 ```sh
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

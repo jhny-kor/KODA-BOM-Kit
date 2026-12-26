@@ -29,6 +29,8 @@
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Official repository</a>
 </p>
 
+> **[Source build 0.2.0](docs/collector-guide.md)** — The current source adds scan comparison, NVIDIA observations, offline signatures and resumable model hashing. The download above is 0.1.11. Build from source for these commands.
+
 ## Quick start
 
 Download the Linux amd64 archive and its matching SHA-256 file. Transfer both to an empty directory on the target server and run these commands there. The target needs no Go installation, package download or vulnerability database.

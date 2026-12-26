@@ -29,6 +29,8 @@
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Dépôt officiel</a>
 </p>
 
+> **[Compilation 0.2.0](collector-guide.fr.md)** — Les sources permettent de comparer les collectes, relever les données NVIDIA, signer hors ligne et reprendre le hachage des modèles. Le téléchargement ci-dessus est en version 0.1.11. Compilez les sources pour ces fonctions.
+
 ## Démarrage rapide
 
 Téléchargez l’archive Linux amd64 et son fichier SHA-256. Transférez les deux fichiers dans un répertoire vide du serveur cible, puis exécutez les commandes ci-dessous. Le serveur n’a besoin ni de Go, ni de télécharger des paquets, ni d’une base de vulnérabilités.

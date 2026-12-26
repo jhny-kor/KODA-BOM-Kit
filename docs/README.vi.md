@@ -29,6 +29,8 @@
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Kho mã chính thức</a>
 </p>
 
+> **[Bản dựng từ nguồn 0.2.0](collector-guide.vi.md)** — Mã nguồn hỗ trợ so sánh kết quả, quan sát NVIDIA, ký ngoại tuyến và tiếp tục băm mô hình. Bản tải ở trên là 0.1.11. Hãy biên dịch từ nguồn để dùng các lệnh mới.
+
 ## Bắt đầu nhanh
 
 Tải gói nén Linux amd64 cùng tệp SHA-256 tương ứng. Chép cả hai vào một thư mục trống trên máy chủ đích rồi chạy các lệnh sau tại đó. Máy chủ đích không cần cài Go, tải gói phần mềm hay cài cơ sở dữ liệu lỗ hổng.

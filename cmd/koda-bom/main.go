@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.1.17"
+var version = "0.2.0"
 var revision = "uncommitted"
 var builtAt = "unknown"
 

@@ -24,6 +24,10 @@
 
 Ajoutez ces options sous Linux. Seuls les résultats signés de fichiers inchangés et terminés depuis le même démarrage sont réutilisés. Un fichier interrompu est relu en entier. Gardez les clés hors du périmètre. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
 
+Sur ext4, XFS, Btrfs et tmpfs, le cache expire par défaut après 24 heures. Ces limites concernent uniquement le hachage et règlent le temps actif (%), le tampon (MiB) et la lecture (MiB/s).
+
+`--hash-cpu-percent 50 --hash-buffer-mib 4 --hash-read-mib-per-sec 64`
+
 ## 0.1.16 · Signatures hors ligne
 
 Conservez la clé privée Ed25519 (PKCS#8 PEM) hors des résultats. Vérifiez avec une clé publique (SPKI PEM) authentifiée séparément. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`
@@ -156,7 +160,7 @@ Le collecteur ne signe pas sa sortie. Pour une signature de l’auteur, signez `
 La machine de compilation utilise Go et Python 3. Cette version a été compilée avec Go 1.26.11. Pour un autre exécutable Go, fournissez son chemin et son SHA-256 vérifié. La compilation hors ligne requiert un cache de modules préchargé. L’archive distribuée cible Linux amd64 et le code source se compile également pour Linux ARM64. La provenance est enregistrée dans `release.json`.
 
 ```sh
-VERSION=0.1.11 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

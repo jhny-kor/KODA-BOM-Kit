@@ -29,6 +29,8 @@
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Repositório oficial</a>
 </p>
 
+> **[Compilação 0.2.0](collector-guide.pt.md)** — O código permite comparar coletas, registrar dados da NVIDIA, assinar offline e retomar o cálculo de hashes de modelos. O download acima é da versão 0.1.11. Compile o código para usar os novos comandos.
+
 ## Início rápido
 
 Baixe o pacote para Linux amd64 e o arquivo SHA-256 correspondente. Transfira ambos para um diretório vazio do servidor de destino e execute os comandos abaixo. O servidor não precisa de Go, de baixar pacotes nem de uma base de dados de vulnerabilidades.

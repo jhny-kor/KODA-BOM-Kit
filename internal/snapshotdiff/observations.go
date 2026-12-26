@@ -352,6 +352,7 @@ func (s *snapshot) readModels(r io.Reader) error {
 		values := fields{"name": c.Name}
 		assign(values, "version", c.Version)
 		category, location, evidence := "model", "", false
+		discoveredWeightHash := false
 		if c.Type == "file" {
 			category = "model_artifact"
 		}
@@ -369,6 +370,8 @@ func (s *snapshot) readModels(r io.Reader) error {
 				}
 			case "observation":
 				evidence = evidence || p.Value == "local-model-metadata"
+			case "weight-digest":
+				discoveredWeightHash = discoveredWeightHash || p.Value == "sha256-observed"
 			case "format", "artifact-size", "weight-files-referenced", "cache-repository", "tensor-count", "artifact-pickle-safety", "metadata-sha256":
 				assign(values, key, p.Value)
 			case "manifest:model-layer-sha256":
@@ -384,7 +387,7 @@ func (s *snapshot) readModels(r io.Reader) error {
 		if !evidence {
 			return nil
 		}
-		if category == "explicit_model" {
+		if category == "explicit_model" || discoveredWeightHash {
 			for _, h := range c.Hashes {
 				if h.Alg == "SHA-256" && validSHA256(h.Content) {
 					appendValue(values, "sha256", strings.ToLower(h.Content))
