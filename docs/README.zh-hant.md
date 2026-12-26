@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><img src="badges/release.svg" alt="v0.1.11"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.zh-hant.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>以單一離線執行檔收集 Linux 主機上的軟體、硬體及運作證據。KODA BOM Kit 會產生七種 CycloneDX 物料清單、一份合併清單及一份 SPDX 軟體清單。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><b>下載 v0.1.11</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>下載 v0.2.0</b></a> ·
   原作者 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">官方儲存庫</a>
 </p>
 
-> **[原始碼建置 0.2.0](collector-guide.zh-hant.md)** — 目前原始碼支援收集結果比較、NVIDIA 觀測、離線簽章和繼續計算模型雜湊。上方下載為 0.1.11。請從原始碼建置以使用新命令。
+> **[KODA BOM Kit 0.2.0](collector-guide.zh-hant.md)** — 瞭解如何比較收集結果、記錄 NVIDIA 觀測資料、離線簽章及繼續計算模型權重雜湊。
 
 ## 快速入門
 
@@ -38,7 +38,7 @@
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.1.11-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -69,7 +69,7 @@
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.1.11-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

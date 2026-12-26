@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><img src="badges/release.svg" alt="v0.1.11"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.tr.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Tek bir çevrimdışı çalıştırılabilir dosyayla bir Linux makinesindeki yazılım, donanım ve çalışma zamanı verilerini toplayın. KODA BOM Kit yedi CycloneDX malzeme listesi, bunların birleşik sürümünü ve SPDX biçiminde bir yazılım envanteri üretir.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><b>v0.1.11 sürümünü indir</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>v0.2.0 sürümünü indir</b></a> ·
   İlk yazar <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Resmî depo</a>
 </p>
 
-> **[Kaynak derlemesi 0.2.0](collector-guide.tr.md)** — Kaynak kod tarama karşılaştırması, NVIDIA gözlemleri, çevrimdışı imza ve model özeti hesaplamasına devam etmeyi destekler. Yukarıdaki indirme 0.1.11 sürümüdür. Yeni komutlar için kaynaktan derleyin.
+> **[KODA BOM Kit 0.2.0](collector-guide.tr.md)** — Taramaları karşılaştırın, NVIDIA verilerini kaydedin, sonuçları çevrimdışı imzalayın ve model ağırlıklarının özetini hesaplamaya devam edin.
 
 ## Hızlı başlangıç
 
@@ -38,7 +38,7 @@ Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her 
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.1.11-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -69,7 +69,7 @@ Listeleri yeniden birleştirmek için bildirim, ilişki ve sağlama toplamı dos
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.1.11-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

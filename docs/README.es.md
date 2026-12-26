@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><img src="badges/release.svg" alt="v0.1.11"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.es.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Recopila datos de software, hardware y actividad de un equipo Linux con un solo ejecutable sin conexión. KODA BOM Kit genera siete listas de materiales CycloneDX, una lista consolidada y un inventario de software en SPDX.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><b>Descargar v0.1.11</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>Descargar v0.2.0</b></a> ·
   Autor original <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Repositorio oficial</a>
 </p>
 
-> **[Compilación 0.2.0](collector-guide.es.md)** — El código permite comparar análisis, registrar datos de NVIDIA, firmar sin conexión y reanudar el cálculo de hashes. La descarga anterior es la 0.1.11. Compile el código para usar estas funciones.
+> **[KODA BOM Kit 0.2.0](collector-guide.es.md)** — Compare análisis, registre datos de NVIDIA, firme resultados sin conexión y reanude el cálculo de hashes de los pesos del modelo.
 
 ## Primeros pasos
 
@@ -38,7 +38,7 @@ Descarga el archivo para Linux amd64 y su fichero SHA-256. Copia ambos a un dire
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.1.11-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -69,7 +69,7 @@ Para volver a combinar las listas, copia el directorio `boms/` completo, con su 
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.1.11-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

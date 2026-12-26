@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><img src="badges/release.svg" alt="v0.1.11"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.th.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>เก็บข้อมูลซอฟต์แวร์ ฮาร์ดแวร์ และหลักฐานการทำงานของเครื่อง Linux ด้วยไฟล์ปฏิบัติการเพียงไฟล์เดียวแบบออฟไลน์ KODA BOM Kit สร้างบัญชีรายการส่วนประกอบ CycloneDX เจ็ดประเภท รายการรวม และบัญชีซอฟต์แวร์ในรูปแบบ SPDX</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.1.11"><b>ดาวน์โหลด v0.1.11</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>ดาวน์โหลด v0.2.0</b></a> ·
   ผู้เขียนต้นฉบับ <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">คลังโค้ดทางการ</a>
 </p>
 
-> **[รุ่นจากซอร์ส 0.2.0](collector-guide.th.md)** — ซอร์สรองรับการเปรียบเทียบผล การเก็บข้อมูล NVIDIA การลงนามออฟไลน์ และการแฮชโมเดลต่อจากเดิม ไฟล์ดาวน์โหลดด้านบนเป็นรุ่น 0.1.11 ให้สร้างจากซอร์สเพื่อใช้คำสั่งใหม่
+> **[KODA BOM Kit 0.2.0](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
 
 ## เริ่มต้นใช้งาน
 
@@ -38,7 +38,7 @@
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.1.11-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -69,7 +69,7 @@
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.1.11-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )
