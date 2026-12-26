@@ -7,10 +7,12 @@ import (
 	"strings"
 
 	"github.com/anchore/syft/syft"
+	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/cataloging"
 	"github.com/anchore/syft/syft/cataloging/pkgcataloging"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
+	"github.com/anchore/syft/syft/pkg/cataloger/redhat"
 	"github.com/anchore/syft/syft/sbom"
 	"github.com/anchore/syft/syft/source"
 	"koda.local/security-sbom-linux/internal/localfs"
@@ -43,10 +45,11 @@ func Config(version string) *syft.CreateSBOMConfig {
 	c := syft.DefaultCreateSBOMConfig().WithTool("koda-bom", version).WithParallelism(2).WithoutFiles()
 	// Make WithoutFiles explicit to the task selector too. Otherwise Syft
 	// auto-adds the file tag and emits a warning even for complete scans.
-	c.CatalogerSelection = cataloging.NewSelectionRequest().WithDefaults(syftCatalogers...).WithRemovals("file")
+	c.CatalogerSelection = cataloging.NewSelectionRequest().WithDefaults(syftCatalogers...).WithRemovals("file", "rpm-db-cataloger")
 	// Use our bounded ELF reader for Rust audit sections. The built-in Rust
 	// parser inflates the section without a size limit.
 	c.WithCatalogers(
+		pkgcataloging.NewAlwaysEnabledCatalogerReference(rpmIntegrityCataloger{redhat.NewDBCataloger()}),
 		pkgcataloging.NewAlwaysEnabledCatalogerReference(newKernelCataloger()),
 		pkgcataloging.NewAlwaysEnabledCatalogerReference(newRustBinaryCataloger()),
 		pkgcataloging.NewAlwaysEnabledCatalogerReference(newDotnetCataloger()),
@@ -71,6 +74,22 @@ func Config(version string) *syft.CreateSBOMConfig {
 	c.Packages.Golang.MainModuleVersion.FromBuildSettings = false
 	return c
 }
+
+// Syft omits RPM file records that HasPath cannot resolve. Retain integrity
+// targets from the DB even when the physical path is missing or outside the
+// plan. Content opens and all other resolver operations still use preflight.
+type rpmIntegrityCataloger struct{ pkg.Cataloger }
+
+func (c rpmIntegrityCataloger) Catalog(ctx context.Context, resolver file.Resolver) ([]pkg.Package, []artifact.Relationship, error) {
+	return c.Cataloger.Catalog(ctx, rpmIntegrityResolver{resolver})
+}
+
+type rpmIntegrityResolver struct{ file.Resolver }
+
+func (r rpmIntegrityResolver) HasPath(name string) bool {
+	return isBinaryPath(name) || r.Resolver.HasPath(name)
+}
+
 func Scan(ctx context.Context, plan localfs.Plan, version string) (*sbom.SBOM, error) {
 	DisableHTTP()
 	src, e := newPlanSource(ctx, plan)

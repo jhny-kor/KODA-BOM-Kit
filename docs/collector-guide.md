@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.12 · Collection completeness
+
+In `collection.json`, `completeness` counts observed license, executable ownership, firmware and model evidence where available. In `integrity.packages`, divide `checkedFiles` by `targetFiles` for coverage. A mismatch counts as checked. Review `modifiedFiles`, `missingFiles` and `skipReasons` separately. Shared paths count once globally and once per owner. For multiple targets, inspect `targets[].integrity`.
+
 ## Choose a scope
 
 Run the executable on the live host to inventory the operating system, packages, containers and readable hardware. A directory scan inventories that tree. An image scan reads an exported Docker or OCI archive. Choose one input type per run. The defaults are one million regular files and 30 minutes. Setting `--max-files 0 --timeout 0` removes those two limits. Permissions, filesystem boundaries and archive parsing limits still apply.

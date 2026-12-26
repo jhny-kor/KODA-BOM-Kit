@@ -40,21 +40,28 @@ func canonicalPath(p string, merged map[string]string) string {
 // LinkRuntimePackages identifies the installed owner of a mapped file. The
 // installed version is never asserted to be the version loaded in memory.
 func LinkRuntimePackages(context *model.Context, inventory *sbom.SBOM) {
-	if context == nil || inventory == nil || inventory.Artifacts.Packages == nil {
+	if context != nil {
+		LinkRuntimePackageOwners(context.ProcessLinks, inventory, "/")
+	}
+}
+
+// LinkRuntimePackageOwners joins runtime files to their unique package DB owner
+// in the filesystem being compared.
+func LinkRuntimePackageOwners(processes []model.ProcessLink, inventory *sbom.SBOM, root string) {
+	if len(processes) == 0 || inventory == nil || inventory.Artifacts.Packages == nil {
 		return
 	}
+	usrMergedRoot := usrMerged(root)
 	wanted := map[string]bool{}
-	for _, process := range context.ProcessLinks {
+	for _, process := range processes {
 		if !process.FilesystemComparable {
 			continue
 		}
 		for _, file := range process.RuntimeFiles {
-			wanted[file.Path] = true
+			wanted[canonicalPath(file.Path, usrMergedRoot)] = true
 		}
 	}
 	owners := map[string][]pkg.Package{}
-	// Process links are compared only when they share the collector's root.
-	merged := usrMerged("/")
 	for _, component := range inventory.Artifacts.Packages.Sorted() {
 		owner, ok := component.Metadata.(pkg.FileOwner)
 		if !ok {
@@ -62,20 +69,20 @@ func LinkRuntimePackages(context *model.Context, inventory *sbom.SBOM) {
 		}
 		seen := map[string]bool{}
 		for _, filename := range owner.OwnedFiles() {
-			filename = canonicalPath(filename, merged)
+			filename = canonicalPath(filename, usrMergedRoot)
 			if wanted[filename] && !seen[filename] {
 				owners[filename] = append(owners[filename], component)
 				seen[filename] = true
 			}
 		}
 	}
-	for i := range context.ProcessLinks {
-		if !context.ProcessLinks[i].FilesystemComparable {
+	for i := range processes {
+		if !processes[i].FilesystemComparable {
 			continue
 		}
-		for j := range context.ProcessLinks[i].RuntimeFiles {
-			file := &context.ProcessLinks[i].RuntimeFiles[j]
-			matches := owners[file.Path]
+		for j := range processes[i].RuntimeFiles {
+			file := &processes[i].RuntimeFiles[j]
+			matches := owners[canonicalPath(file.Path, usrMergedRoot)]
 			if len(matches) != 1 {
 				continue
 			}

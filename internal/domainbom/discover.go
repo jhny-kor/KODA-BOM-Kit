@@ -27,17 +27,26 @@ type ModelDiscovery struct {
 	Components   []map[string]any
 	Dependencies []map[string]any
 	Issues       []model.Issue
+	Artifacts    ModelArtifactObservations
+}
+
+// ModelArtifactObservations counts distinct candidate paths inside one
+// discovery scope. Metadata reads do not hash the artifact's contents.
+type ModelArtifactObservations struct {
+	CandidatePaths        int `json:"candidatePaths"`
+	MetadataObservedPaths int `json:"metadataObservedPaths"`
 }
 type modelScanner struct {
-	ctx      context.Context
-	plan     localfs.Plan
-	root     *os.Root
-	scope    string
-	admitted map[string]bool
-	claimed  map[string]bool
-	result   ModelDiscovery
-	reads    int
-	refs     map[string][]string // Hugging Face cache repository dir -> ref files
+	ctx       context.Context
+	plan      localfs.Plan
+	root      *os.Root
+	scope     string
+	admitted  map[string]bool
+	claimed   map[string]bool
+	artifacts map[string]bool // candidate path -> metadata observed
+	result    ModelDiscovery
+	reads     int
+	refs      map[string][]string // Hugging Face cache repository dir -> ref files
 }
 
 const maxModelReads = 2048
@@ -50,7 +59,7 @@ func DiscoverModels(ctx context.Context, plan localfs.Plan, scope string) (Model
 		return ModelDiscovery{}, err
 	}
 	defer root.Close()
-	s := modelScanner{ctx: ctx, plan: plan, root: root, scope: scope, admitted: map[string]bool{}, claimed: map[string]bool{}, result: ModelDiscovery{Scope: scope}}
+	s := modelScanner{ctx: ctx, plan: plan, root: root, scope: scope, admitted: map[string]bool{}, claimed: map[string]bool{}, artifacts: map[string]bool{}, result: ModelDiscovery{Scope: scope}}
 	candidates := append(append([]string{}, plan.Paths...), plan.IndexedLinks()...)
 	candidates = append(candidates, plan.ModelHeaderPaths...)
 	sort.Strings(candidates)
@@ -66,7 +75,7 @@ func DiscoverModels(ctx context.Context, plan localfs.Plan, scope string) (Model
 	}
 	for _, p := range candidates {
 		if err := ctx.Err(); err != nil {
-			return s.result, err
+			return s.discovery(), err
 		}
 		if path.Base(p) == "config.json" && s.admitted[p] {
 			s.huggingFace(p)
@@ -77,7 +86,7 @@ func DiscoverModels(ctx context.Context, plan localfs.Plan, scope string) (Model
 	}
 	for _, p := range candidates {
 		if err := ctx.Err(); err != nil {
-			return s.result, err
+			return s.discovery(), err
 		}
 		if !s.admitted[p] || s.claimed[p] || (!strings.HasSuffix(strings.ToLower(p), ".gguf") && !strings.HasSuffix(strings.ToLower(p), ".safetensors") && !pickleModelFile(p)) {
 			continue
@@ -92,8 +101,18 @@ func DiscoverModels(ctx context.Context, plan localfs.Plan, scope string) (Model
 	if s.reads >= maxModelReads {
 		s.issue("", "model_metadata_limit")
 	}
-	return s.result, ctx.Err()
+	return s.discovery(), ctx.Err()
 }
+func (s *modelScanner) discovery() ModelDiscovery {
+	s.result.Artifacts.CandidatePaths = len(s.artifacts)
+	for _, observed := range s.artifacts {
+		if observed {
+			s.result.Artifacts.MetadataObservedPaths++
+		}
+	}
+	return s.result
+}
+
 func (s *modelScanner) issue(p, code string) {
 	if len(s.result.Issues) >= 100 {
 		return
@@ -314,6 +333,7 @@ func (s *modelScanner) huggingFace(p string) {
 	unavailable := 0
 	for _, file := range list {
 		if !s.admitted[file] {
+			s.artifacts[file] = false
 			unavailable++
 			continue
 		}
@@ -386,6 +406,9 @@ func (s *modelScanner) huggingFace(p string) {
 	}
 }
 func (s *modelScanner) weight(p string, standalone bool) (object, error) {
+	if _, seen := s.artifacts[p]; !seen {
+		s.artifacts[p] = false
+	}
 	f, st, err := s.open(p)
 	if err != nil {
 		return nil, err
@@ -406,6 +429,7 @@ func (s *modelScanner) weight(p string, standalone bool) (object, error) {
 		kind = "machine-learning-model"
 		props = append(props, prop("model-completeness", "individual-file; sibling shards and serving state unverified"))
 	}
+	s.artifacts[p] = true
 	c := object{"type": kind, "bom-ref": ref("discovered-weight", s.scope, s.plan.Root, p), "name": path.Base(p), "properties": props}
 	return c, nil
 }
@@ -446,6 +470,7 @@ func (s *modelScanner) ollama(p string) {
 		props = append(props, prop("manifest:model-layer-sha256", sha))
 		blob := strings.TrimPrefix(path.Join(base[0], "models/blobs/sha256-"+sha), "/")
 		if !s.admitted[blob] {
+			s.artifacts[blob] = false
 			props = append(props, prop("manifest:model-layer-state", "outside-admitted-files"))
 			continue
 		}

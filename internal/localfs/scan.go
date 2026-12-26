@@ -62,13 +62,19 @@ type Plan struct {
 
 // ExcludesPath checks a path relative to the plan root against the scan filters.
 func (p Plan) ExcludesPath(relative string) bool {
-	if p.deniedPaths == nil {
-		return matches(relative, p.Excluded)
-	}
 	for name := strings.TrimPrefix(filepath.ToSlash(relative), "/"); name != "." && name != ""; name = filepath.ToSlash(filepath.Dir(name)) {
 		if p.deniedPaths[name] {
 			return true
 		}
+	}
+	return p.FiltersPath(relative)
+}
+
+// FiltersPath reports configured path and mount exclusions independently of
+// paths that preflight could not admit.
+func (p Plan) FiltersPath(relative string) bool {
+	if p.deniedPaths == nil {
+		return matches(relative, p.Excluded)
 	}
 	return matches(relative, p.Excluded[:p.patternCount])
 }

@@ -86,8 +86,14 @@ def main():
     parser.add_argument('--stage', type=Path, metavar='DIR',
                         help='verify and copy the documentation into a release staging directory')
     args = parser.parse_args()
-    version = re.search(r'^var version = "([^"]+)"', (ROOT / 'cmd/koda-bom/main.go').read_text(),
-                        flags=re.MULTILINE).group(1)
+    readme = (ROOT / 'README.md').read_text()
+    release_links = re.findall(
+        rf'<a href="{re.escape(REPOSITORY)}/releases/tag/v([0-9][0-9A-Za-z._-]*)">\s*<b>Download\b',
+        readme,
+    )
+    if len(release_links) != 1:
+        raise SystemExit('README.md must contain one versioned Download link')
+    version = release_links[0]
     errors = []
     files = []
 

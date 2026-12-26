@@ -41,7 +41,11 @@ func TestAnnotateSBOMsAddsHostIdentityAndListeningSockets(t *testing.T) {
 		t.Fatalf("only the comparable executable owner should be linked once per socket: %+v", exposure)
 	}
 	host := model.HostIdentity{AssetTag: "web-01", MachineIDSHA256: "ab"}
-	if err := AnnotateSBOMs(dir, HostProperties(host), MergeProperties(exposure.Properties(), ComponentProperties{purl: {{IntegrityHashProperty, "ab12  /usr/sbin/nginx"}}})); err != nil {
+	integrity := IntegrityResult{
+		Packages: []PackageIntegrityCoverage{{ID: p.ID(), TargetFiles: 1, CheckedFiles: 1}},
+		hashes:   []fileHash{{id: p.ID(), path: "usr/sbin/nginx", sha256: "ab12"}},
+	}
+	if err := AnnotateSBOMs(dir, HostProperties(host), exposure.Properties(), integrity); err != nil {
 		t.Fatal(err)
 	}
 	type property struct{ Name, Value string }
@@ -100,7 +104,7 @@ func TestAnnotateSBOMsWithoutDataLeavesFilesUnchanged(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "sbom.cdx.json"), []byte("not json"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := AnnotateSBOMs(dir, nil, nil); err != nil {
+	if err := AnnotateSBOMs(dir, nil, nil, IntegrityResult{}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -113,5 +117,82 @@ func readJSON(t *testing.T, p string, v any) {
 	}
 	if err := json.Unmarshal(data, v); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestIntegrityAnnotationsKeepPartialHashUnknownByOccurrence(t *testing.T) {
+	const purl = "pkg:deb/debian/example@1"
+	one := pkg.Package{Name: "example", Version: "1", Type: pkg.DebPkg, PURL: purl}
+	two := one
+	// These are separate package observations with the same public PURL.
+	one.OverrideID("1111111111111111")
+	two.OverrideID("2222222222222222")
+	inventory := &sbom.SBOM{
+		Artifacts:  sbom.Artifacts{Packages: pkg.NewCollection(one, two)},
+		Source:     source.Description{ID: "fixture", Name: "fixture", Metadata: source.DirectoryMetadata{Path: "."}},
+		Descriptor: sbom.Descriptor{Name: "koda-sbom", Version: "test"},
+	}
+	dir := t.TempDir()
+	if err := WriteSBOMsWithAssets(context.Background(), dir, "both", inventory, true, nil, nil, true, PhaseOperations); err != nil {
+		t.Fatal(err)
+	}
+	integrity := IntegrityResult{
+		Packages: []PackageIntegrityCoverage{
+			{ID: one.ID(), TargetFiles: 1, CheckedFiles: 1},
+			{ID: two.ID(), TargetFiles: 2, CheckedFiles: 1, MissingFiles: 1},
+		},
+		hashes: []fileHash{
+			{id: one.ID(), path: "usr/bin/one", sha256: "aaaa"},
+			{id: two.ID(), path: "usr/bin/two", sha256: "bbbb"},
+		},
+	}
+	if err := AnnotateSBOMs(dir, nil, nil, integrity); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"sbom.cdx.json", CycloneDX17Filename} {
+		var cdx struct {
+			Components []struct {
+				Ref        string `json:"bom-ref"`
+				Properties []namedValue
+			}
+		}
+		readJSON(t, filepath.Join(dir, name), &cdx)
+		if len(cdx.Components) != 2 {
+			t.Fatalf("%s: got %d packages", name, len(cdx.Components))
+		}
+		for _, c := range cdx.Components {
+			second := strings.Contains(c.Ref, string(two.ID()))
+			pair := namedValue{IntegrityHashProperty, "aaaa  /usr/bin/one"}
+			if second {
+				pair.Value = "bbbb  /usr/bin/two"
+			}
+			hashCount, unknown := 0, false
+			for _, p := range c.Properties {
+				if p.Name == IntegrityHashProperty {
+					hashCount++
+				}
+				unknown = unknown || p.Name == UnknownProperty && slices.Contains(strings.Split(p.Value, ","), "hash")
+			}
+			if hashCount != 1 || unknown != second || !slices.Contains(c.Properties, pair) {
+				t.Fatalf("%s: incorrect coverage for %s: %+v", name, c.Ref, c.Properties)
+			}
+		}
+	}
+	var spdx struct {
+		Packages []struct {
+			SPDXID      string
+			Annotations []spdxAnnotation
+		}
+	}
+	readJSON(t, filepath.Join(dir, "sbom.spdx.json"), &spdx)
+	matches := 0
+	for _, p := range spdx.Packages {
+		if strings.HasSuffix(p.SPDXID, string(one.ID())) && len(p.Annotations) == 1 && p.Annotations[0].Comment == IntegrityHashProperty+" aaaa  /usr/bin/one" ||
+			strings.HasSuffix(p.SPDXID, string(two.ID())) && len(p.Annotations) == 1 && p.Annotations[0].Comment == IntegrityHashProperty+" bbbb  /usr/bin/two" {
+			matches++
+		}
+	}
+	if matches != 2 {
+		t.Fatalf("SPDX occurrence annotations: %+v", spdx.Packages)
 	}
 }

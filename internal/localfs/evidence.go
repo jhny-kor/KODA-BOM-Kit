@@ -78,6 +78,26 @@ func (p Plan) OpenIndexedRegular(root *os.Root, name string) (*os.File, os.FileI
 	return f, info, nil
 }
 
+// LstatIndexed inspects a path without opening its contents, including paths
+// absent during preflight. It refuses terminal links and new parent links.
+func (p Plan) LstatIndexed(root *os.Root, name string) (os.FileInfo, error) {
+	canonical, terminalLink, err := p.ResolveIndexedPath(name)
+	if err != nil {
+		return nil, err
+	}
+	if terminalLink {
+		return nil, errOutsidePlan
+	}
+	parent, err := openRelativeDirectory(root, filepath.ToSlash(filepath.Dir(canonical)))
+	if err != nil {
+		return nil, err
+	}
+	if parent != root {
+		defer parent.Close()
+	}
+	return parent.Lstat(filepath.Base(canonical))
+}
+
 // OpenIndexedDirectory confines lookup to a directory permitted by preflight.
 func (p Plan) OpenIndexedDirectory(root *os.Root, name string) (*os.File, error) {
 	canonical, _, err := p.ResolveIndexedPath(name)

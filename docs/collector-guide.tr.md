@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.12 · Toplama kapsamı
+
+`collection.json` içindeki `completeness` lisans, çalıştırılabilir dosyaların sahibi olan paketler, aygıt yazılımı ve model gözlemlerini sayar. `integrity.packages` içinde `checkedFiles` değerini `targetFiles` değerine bölün. Uyumsuzluklar da sayılır. `modifiedFiles`, `missingFiles` ve `skipReasons` alanlarını inceleyin. Paylaşılan dosyalar toplamda bir kez ve her sahip için bir kez sayılır. Birden çok hedef için `targets[].integrity` alanına bakın.
+
 ## Kapsamı seçme
 
 Çalışan makinede işletim sistemini, paketleri, konteynerleri ve okunabilen donanımı envantere ekleyebilirsiniz. Dizin taraması o dizin ağacını kapsar. İmaj taraması dışa aktarılmış bir Docker veya OCI arşivini okur. Her çalıştırmada bir girdi türü seçin. Varsayılan sınırlar bir milyon normal dosya ve 30 dakikadır. `--max-files 0 --timeout 0` bu iki sınırı kaldırır. İzinler, dosya sistemi sınırları ve arşiv çözümleme sınırları geçerliliğini korur.

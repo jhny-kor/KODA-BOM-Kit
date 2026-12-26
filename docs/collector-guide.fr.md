@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.12 · Couverture de la collecte
+
+Dans `collection.json`, `completeness` recense les licences, paquets propriétaires des exécutables, micrologiciels et modèles observés. Dans `integrity.packages`, divisez `checkedFiles` par `targetFiles`. Les écarts sont inclus. Consultez aussi `modifiedFiles`, `missingFiles` et `skipReasons`. Un fichier partagé compte une fois au total et une fois par propriétaire. Pour plusieurs cibles, consultez `targets[].integrity`.
+
 ## Choisir le périmètre
 
 Sur un hôte actif, le collecteur inventorie le système, les paquets, les conteneurs et le matériel accessible. L’analyse d’un répertoire couvre son arborescence. Celle d’une image lit une archive Docker ou OCI exportée. Choisissez un type d’entrée par exécution. Les limites par défaut sont d’un million de fichiers ordinaires et de 30 minutes. `--max-files 0 --timeout 0` lève ces deux limites. Les droits d’accès et les limites du système de fichiers et des archives continuent de s’appliquer.

@@ -22,13 +22,14 @@ type scanTarget struct {
 }
 
 type targetSummary struct {
-	ID                  string         `json:"id"`
-	Status              string         `json:"status"`
-	FilesystemFileCount int64          `json:"filesystemFileCount"`
-	PackageCount        int            `json:"packageCount"`
-	Distribution        *linux.Release `json:"distribution,omitempty"`
-	ExcludedPaths       []string       `json:"excludedPaths"`
-	ExcludedDirectories []string       `json:"excludedDirectories"`
+	ID                  string                   `json:"id"`
+	Status              string                   `json:"status"`
+	FilesystemFileCount int64                    `json:"filesystemFileCount"`
+	PackageCount        int                      `json:"packageCount"`
+	Distribution        *linux.Release           `json:"distribution,omitempty"`
+	Integrity           *collect.IntegrityResult `json:"integrity,omitempty"`
+	ExcludedPaths       []string                 `json:"excludedPaths"`
+	ExcludedDirectories []string                 `json:"excludedDirectories"`
 }
 
 func validateScanTargets(ctx context.Context, targets, patterns, directories []string) ([]scanTarget, error) {

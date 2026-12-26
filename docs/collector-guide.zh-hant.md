@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.12 · 收集完整性
+
+`collection.json` 的 `completeness` 統計授權、執行檔所屬套件、韌體和模型的觀測資料。`integrity.packages` 中的 `checkedFiles` 除以 `targetFiles` 即為查核率。查核數包含不符項目，請一併查看 `modifiedFiles`、`missingFiles` 和 `skipReasons`。共用檔案在全域計一次，在每個所屬套件各計一次。多個目標請查看 `targets[].integrity`。
+
 ## 選擇收集範圍
 
 在運作中的主機上執行，可收集作業系統、套件、容器及有權讀取的硬體資料。目錄掃描僅涵蓋指定目錄樹，映像掃描則讀取已匯出的 Docker 或 OCI 封存檔。每次執行選擇一種輸入。預設上限為一百萬個一般檔案與 30 分鐘。`--max-files 0 --timeout 0` 可解除這兩項上限，但權限、檔案系統邊界及封存檔解析限制仍然有效。

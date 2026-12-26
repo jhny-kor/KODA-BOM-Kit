@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/sbom"
 	"koda.local/security-sbom-linux/internal/model"
 )
@@ -136,8 +137,9 @@ func MergeProperties(sets ...ComponentProperties) ComponentProperties {
 // AnnotateSBOMs adds document properties (host or container identity) and
 // component properties (runtime exposure, integrity) to the SBOM files already
 // written in dir. It must run before Checksums.
-func AnnotateSBOMs(dir string, pairs [][2]string, components ComponentProperties) error {
-	if len(pairs) == 0 && len(components) == 0 {
+func AnnotateSBOMs(dir string, pairs [][2]string, components ComponentProperties, integrity IntegrityResult) error {
+	packageChecks := integrity.annotations()
+	if len(pairs) == 0 && len(components) == 0 && len(packageChecks) == 0 {
 		return nil
 	}
 	for _, name := range []string{"sbom.cdx.json", CycloneDX17Filename, "sbom.spdx.json"} {
@@ -154,9 +156,9 @@ func AnnotateSBOMs(dir string, pairs [][2]string, components ComponentProperties
 			return err
 		}
 		if name == "sbom.spdx.json" {
-			err = annotateSPDX(doc, pairs, components)
+			err = annotateSPDX(doc, pairs, components, packageChecks)
 		} else {
-			err = annotateCycloneDX(doc, pairs, components)
+			err = annotateCycloneDX(doc, pairs, components, packageChecks)
 		}
 		if err != nil {
 			return err
@@ -177,7 +179,7 @@ type namedValue struct {
 	Value string `json:"value"`
 }
 
-func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, components ComponentProperties) error {
+func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, components ComponentProperties, packageChecks map[artifact.ID]integrityAnnotation) error {
 	if len(pairs) > 0 {
 		metadata := map[string]json.RawMessage{}
 		if raw := doc["metadata"]; len(raw) > 0 {
@@ -197,7 +199,7 @@ func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, compon
 			return err
 		}
 	}
-	if len(components) == 0 || len(doc["components"]) == 0 {
+	if (len(components) == 0 && len(packageChecks) == 0) || len(doc["components"]) == 0 {
 		return nil
 	}
 	var rows []map[string]json.RawMessage
@@ -205,18 +207,31 @@ func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, compon
 		return err
 	}
 	for _, row := range rows {
-		var purl string
+		var purl, ref string
 		_ = json.Unmarshal(row["purl"], &purl)
+		_ = json.Unmarshal(row["bom-ref"], &ref)
+		id := ref
+		if _, query, ok := strings.Cut(ref, "?"); ok {
+			query, _, _ = strings.Cut(query, "#")
+			for qualifier := range strings.SplitSeq(query, "&") {
+				if value, ok := strings.CutPrefix(qualifier, "package-id="); ok {
+					id = value
+					break
+				}
+			}
+		}
+		check := packageChecks[artifact.ID(id)]
 		var props []namedValue
-		hashed := false
 		for _, p := range components[purl] {
 			props = append(props, namedValue{p[0], p[1]})
-			hashed = hashed || p[0] == IntegrityHashProperty
+		}
+		for _, p := range check.properties {
+			props = append(props, namedValue{p[0], p[1]})
 		}
 		if len(props) == 0 {
 			continue
 		}
-		if hashed {
+		if check.complete {
 			if err := hashKnown(row); err != nil {
 				return err
 			}
@@ -230,8 +245,8 @@ func annotateCycloneDX(doc map[string]json.RawMessage, pairs [][2]string, compon
 	return err
 }
 
-// hashKnown takes "hash" out of a component's unknown statement once the
-// hashes of its installed files are recorded.
+// hashKnown clears the unknown flag after every targeted installed file
+// has been read and compared for this package occurrence.
 func hashKnown(row map[string]json.RawMessage) error {
 	var props []namedValue
 	if len(row["properties"]) == 0 || json.Unmarshal(row["properties"], &props) != nil {
@@ -259,7 +274,7 @@ type spdxAnnotation struct {
 	Comment        string `json:"comment"`
 }
 
-func annotateSPDX(doc map[string]json.RawMessage, pairs [][2]string, components ComponentProperties) error {
+func annotateSPDX(doc map[string]json.RawMessage, pairs [][2]string, components ComponentProperties, packageChecks map[artifact.ID]integrityAnnotation) error {
 	var creation struct {
 		Created string `json:"created"`
 	}
@@ -276,7 +291,7 @@ func annotateSPDX(doc map[string]json.RawMessage, pairs [][2]string, components 
 			return err
 		}
 	}
-	if len(components) == 0 || len(doc["packages"]) == 0 {
+	if (len(components) == 0 && len(packageChecks) == 0) || len(doc["packages"]) == 0 {
 		return nil
 	}
 	var packages []map[string]json.RawMessage
@@ -296,12 +311,25 @@ func annotateSPDX(doc map[string]json.RawMessage, pairs [][2]string, components 
 				break
 			}
 		}
-		if len(props) == 0 {
-			continue
+		var ref string
+		_ = json.Unmarshal(item["SPDXID"], &ref)
+		check := packageChecks[artifact.ID(ref)]
+		if name, ok := strings.CutPrefix(ref, "SPDXRef-"); ok && len(check.properties) == 0 {
+			check = packageChecks[artifact.ID(name)]
+			// Syft appends the package ID to generated SPDX package identifiers.
+			if len(check.properties) == 0 && strings.HasPrefix(name, "Package-") {
+				check = packageChecks[artifact.ID(name[strings.LastIndex(name, "-")+1:])]
+			}
 		}
 		var notes []spdxAnnotation
 		for _, p := range props {
 			notes = append(notes, note(p[0], p[1]))
+		}
+		for _, p := range check.properties {
+			notes = append(notes, note(p[0], p[1]))
+		}
+		if len(notes) == 0 {
+			continue
 		}
 		if err := appendRecords(item, "annotations", notes); err != nil {
 			return err

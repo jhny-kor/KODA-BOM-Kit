@@ -163,7 +163,8 @@ func exportAssetEvidence(ctx context.Context, inputs []string, output, format st
 	report := summary{Schema: "koda-sbom-collection-v1", Status: status, Source: origin,
 		Tool: toolInfo{version, revision, builtAt, collect.SyftVersion}, StartedAt: start.Format(time.RFC3339),
 		FinishedAt: time.Now().UTC().Format(time.RFC3339), AssetCount: len(assets), Issues: issues,
-		Limitations: []string{"Imported reports are observations and may be incomplete or stale."}}
+		Completeness: &collectionCompleteness{Firmware: firmwareCompleteness(assets)},
+		Limitations:  []string{"Imported reports are observations and may be incomplete or stale."}}
 	if err := collect.WriteJSON(dir, "collection.json", report); err != nil {
 		return err
 	}

@@ -34,7 +34,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.1.11"
+var version = "0.1.12"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -71,6 +71,7 @@ type summary struct {
 	AssetCount                         int                      `json:"assetCount,omitempty"`
 	Host                               *model.HostIdentity      `json:"host,omitempty"`
 	Integrity                          *collect.IntegrityResult `json:"integrity,omitempty"`
+	Completeness                       *collectionCompleteness  `json:"completeness,omitempty"`
 	PackageOrigin                      *collect.OriginResult    `json:"packageOrigin,omitempty"`
 	ImageIdentity                      *imagearchive.Identity   `json:"imageIdentity,omitempty"`
 	PackageTypes                       map[string]int           `json:"packageTypes"`
@@ -556,6 +557,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	var combined collect.DirectoryInventory
 	var catalogIssues, javascriptIssues, tempExcluded bool
 	var integrity collect.IntegrityResult
+	remainingIntegrityBudget := collect.DefaultIntegrityBudget
 	var origins collect.OriginResult
 	deployedIssues := map[string]bool{}
 	for i, scope := range scopes {
@@ -662,14 +664,15 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			catalogIssues = true
 			issues = append(issues, *auditIssue)
 		}
+		// Before Scrub: verification needs the package file lists.
+		checked := collect.VerifyPackageFiles(ctx, collected, plan, remainingIntegrityBudget)
+		remainingIntegrityBudget -= checked.BytesHashed
+		finishPhase("packageIntegrity")
+		if issue := checked.Issue(); issue != nil {
+			issues = append(issues, *issue)
+		}
 		if !multiple {
-			// Before Scrub: verification needs the package file lists.
-			integrity = collect.VerifyPackageFiles(ctx, collected, plan, collect.DefaultIntegrityBudget)
-			finishPhase("packageIntegrity")
 			origins = collect.PackageOrigins(ctx, collected, plan)
-			if integrity.Status == "partial" {
-				issues = append(issues, model.Issue{Collector: "package-integrity", Status: "incomplete", Message: "package file verification stopped at its time or size budget"})
-			}
 		}
 		for _, issue := range collect.DeployedCollectionIssues(collected, plan.Root) {
 			issues = append(issues, issue)
@@ -691,9 +694,14 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			identities = collect.MergeableDirectoryPackages(ctx, collected, plan)
 		}
 		collect.Scrub(collected)
-		if integrity.Status != "not_applicable" && integrity.Status != "" {
-			integrity.ResolvePURLs(collected)
-			report.Integrity = &integrity
+		if len(checked.Packages) > 0 {
+			checked.ResolvePURLs(collected)
+			if multiple {
+				progress.Integrity = &checked
+			} else {
+				integrity = checked
+				report.Integrity = &integrity
+			}
 		}
 		if origins.Status == "completed" {
 			origins.ResolvePURLs(collected)
@@ -723,7 +731,14 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	}
 	report.PackageCount = inventory.Artifacts.Packages.PackageCount()
 	report.AssetCount = len(assets)
+	report.Completeness = &collectionCompleteness{PackageLicenses: packageLicenseCompleteness(inventory)}
 	collect.LinkRuntimePackages(&contextData, inventory)
+	if contextData.Mode == "live-host" {
+		report.Completeness.ProcessOwners = processOwnerCompleteness(contextData.ProcessLinks)
+	}
+	if firmware := firmwareCompleteness(assets); firmware.ObservedRecords > 0 || contextData.Mode == "live-host" {
+		report.Completeness.Firmware = firmware
+	}
 	var services collect.ComponentProperties
 	if !multiple {
 		services = collect.LinkServices(&contextData, inventory, target)
@@ -759,7 +774,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	}
 	e = collect.WriteSBOMsWithAssets(ctx, dir, format, inventory, report.Status == "partial", &coverage, assets, cyclonedx17, phase)
 	if e == nil {
-		e = collect.AnnotateSBOMs(dir, collect.HostProperties(host), collect.MergeProperties(collect.ListeningByPURL(contextData).Properties(), integrity.Properties(), origins.Properties(), services))
+		e = collect.AnnotateSBOMs(dir, collect.HostProperties(host), collect.MergeProperties(collect.ListeningByPURL(contextData).Properties(), origins.Properties(), services), integrity)
 	}
 	if e != nil {
 		finishPhase("sbomOutput")
@@ -798,6 +813,9 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			report.Status = "partial"
 		}
 		finishPhase("containers")
+	}
+	if count := explicitModelHashes(domainDocs["aibom"]); *separateBOMs || count > 0 {
+		report.Completeness.ModelArtifacts = modelArtifactCompleteness(discoveries, count)
 	}
 	if *separateBOMs {
 		if domainDocs == nil {

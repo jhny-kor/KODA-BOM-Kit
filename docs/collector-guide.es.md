@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.12 · Cobertura de la recopilación
+
+En `collection.json`, `completeness` cuenta licencias, paquetes propietarios de ejecutables, firmware y modelos observados. En `integrity.packages`, divide `checkedFiles` por `targetFiles`. Se incluyen las discrepancias. Revisa `modifiedFiles`, `missingFiles` y `skipReasons`. Cada archivo compartido cuenta una vez en total y una por propietario. Para varios destinos, consulta `targets[].integrity`.
+
 ## Elegir el alcance
 
 En un equipo en ejecución, el recopilador registra el sistema operativo, los paquetes, los contenedores y el hardware accesible. El análisis de un directorio se limita a su árbol. El de una imagen lee un archivo Docker u OCI exportado. Elige un tipo de entrada por ejecución. Los límites iniciales son un millón de archivos regulares y 30 minutos. Con `--max-files 0 --timeout 0` se eliminan esos dos límites. Siguen vigentes los permisos y los límites del sistema de archivos y del análisis de archivos comprimidos.

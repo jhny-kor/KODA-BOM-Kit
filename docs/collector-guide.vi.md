@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.12 · Độ bao phủ thu thập
+
+Trong `collection.json`, `completeness` thống kê giấy phép, gói sở hữu tệp thực thi, phần sụn và mô hình quan sát được. Trong `integrity.packages`, chia `checkedFiles` cho `targetFiles`. Tệp không khớp vẫn được tính là đã kiểm tra. Xem thêm `modifiedFiles`, `missingFiles`, `skipReasons`. Tệp dùng chung tính một lần trong tổng số và một lần cho mỗi gói sở hữu. Với nhiều đích, xem `targets[].integrity`.
+
 ## Chọn phạm vi
 
 Chạy trên máy đang hoạt động để kiểm kê hệ điều hành, gói phần mềm, container và phần cứng có quyền đọc. Quét thư mục chỉ khảo sát cây thư mục đó. Quét ảnh đọc tệp Docker hoặc OCI đã xuất. Mỗi lần chạy chọn một loại đầu vào. Giới hạn mặc định là một triệu tệp thông thường và 30 phút. `--max-files 0 --timeout 0` bỏ hai giới hạn này. Quyền truy cập, ranh giới hệ thống tệp và giới hạn phân tích tệp nén vẫn áp dụng.

@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.12 · Cobertura da coleta
+
+Em `collection.json`, `completeness` contabiliza licenças, pacotes proprietários dos executáveis, firmware e modelos observados. Em `integrity.packages`, divida `checkedFiles` por `targetFiles`. As divergências entram na contagem. Confira `modifiedFiles`, `missingFiles` e `skipReasons`. Cada arquivo compartilhado conta uma vez no total e uma por proprietário. Para vários destinos, consulte `targets[].integrity`.
+
 ## Escolher o escopo
 
 No host em execução, o coletor inventaria o sistema operacional, os pacotes, os contêineres e o hardware acessível. Uma varredura de diretório cobre sua árvore. A de imagem lê um arquivo Docker ou OCI exportado. Escolha um tipo de entrada por execução. Os limites padrão são um milhão de arquivos regulares e 30 minutos. Com `--max-files 0 --timeout 0` esses limites são removidos. As permissões e os limites de sistema de arquivos e de análise de arquivos compactados continuam em vigor.

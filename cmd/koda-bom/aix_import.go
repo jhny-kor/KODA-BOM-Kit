@@ -112,6 +112,7 @@ func importAIXEvidence(args []string) int {
 		}
 		report.Collectors = append(report.Collectors, collectorResult{Name: name, Status: state, PackageCount: counts[name]})
 	}
+	report.Completeness = &collectionCompleteness{PackageLicenses: packageLicenseCompleteness(bom)}
 	coverage := collect.NewCollectionCoverage(report.Status, report.Source.Type, report.PackageCount, 0, 0, report.Issues)
 	if err = collect.WriteSBOMsWithAssets(ctx, dir, *format, bom, true, &coverage, nil, *cyclonedx17, collect.PhaseOperations); err != nil {
 		fmt.Fprintln(os.Stderr, "cannot encode AIX SBOM")

@@ -64,6 +64,9 @@ func TestDiscoveredModelConfigurationShardsAndExclusions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if d.Artifacts.CandidatePaths != 3 || d.Artifacts.MetadataObservedPaths != 1 {
+		t.Fatalf("model artifact coverage: %+v", d.Artifacts)
+	}
 	if len(d.Components) != 2 || len(d.Dependencies) != 1 {
 		t.Fatalf("observations: %d components %d dependencies", len(d.Components), len(d.Dependencies))
 	}

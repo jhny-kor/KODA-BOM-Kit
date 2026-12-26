@@ -98,6 +98,8 @@ func coverageIssueCode(issue model.Issue) string {
 		return "asset_evidence_incomplete"
 	case "syft":
 		return "package_catalog_incomplete"
+	case "package-integrity":
+		return "package_integrity_incomplete"
 	case "inventory":
 		return "no_identified_components"
 	}

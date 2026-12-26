@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.12 · 采集完整性
+
+`collection.json` 的 `completeness` 统计许可证、可执行文件所属包、固件和模型的观测数据。`integrity.packages` 中的 `checkedFiles` 除以 `targetFiles` 得到核查率。核查数包含不匹配项，请同时查看 `modifiedFiles`、`missingFiles` 和 `skipReasons`。共享文件在全局计一次，在每个所属包中各计一次。多个目标请查看 `targets[].integrity`。
+
 ## 选择采集范围
 
 在运行中的主机上执行，可采集操作系统、软件包、容器和有权读取的硬件信息。目录扫描仅采集指定目录树。镜像扫描读取已导出的 Docker 或 OCI 压缩包。每次运行选择一种输入。默认上限为一百万个普通文件和 30 分钟。`--max-files 0 --timeout 0` 可解除这两项上限，权限、文件系统边界和归档解析限制仍然有效。

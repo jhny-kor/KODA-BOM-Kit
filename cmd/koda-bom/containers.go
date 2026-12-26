@@ -55,6 +55,7 @@ type containerCollection struct {
 	ProcessLinks        []model.ProcessLink      `json:"processLinks,omitempty"`
 	RuntimeObservation  string                   `json:"runtimeObservation,omitempty"`
 	Integrity           *collect.IntegrityResult `json:"integrity,omitempty"`
+	Completeness        *collectionCompleteness  `json:"completeness,omitempty"`
 	PackageOrigin       *collect.OriginResult    `json:"packageOrigin,omitempty"`
 	Issues              []model.Issue            `json:"issues"`
 	Limitations         []string                 `json:"limitations"`
@@ -273,6 +274,7 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 		finish(err)
 		return
 	}
+	report.Completeness = &collectionCompleteness{}
 	if options.modelDiscoveries != nil {
 		found, err := domainbom.DiscoverModels(ctx, plan, rel)
 		if err != nil {
@@ -281,6 +283,7 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 		}
 		report.Issues = append(report.Issues, found.Issues...)
 		*options.modelDiscoveries = append(*options.modelDiscoveries, found)
+		report.Completeness.ModelArtifacts = modelArtifactCompleteness([]domainbom.ModelDiscovery{found}, 0)
 	}
 	productList, productIssues := products.Collect(ctx, plan)
 	javascript, javascriptIssues := staticjs.Collect(ctx, plan)
@@ -301,7 +304,10 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 	collect.AddProducts(inventory, productList)
 	collect.AddStaticJavaScript(inventory, javascript)
 	collect.Scrub(inventory)
-	if integrity.Status != "not_applicable" {
+	if issue := integrity.Issue(); issue != nil {
+		report.Issues = append(report.Issues, *issue)
+	}
+	if len(integrity.Packages) > 0 {
 		integrity.ResolvePURLs(inventory)
 		report.Integrity = &integrity
 	}
@@ -310,6 +316,7 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 		report.PackageOrigin = &origins
 	}
 	report.PackageCount = inventory.Artifacts.Packages.PackageCount()
+	report.Completeness.PackageLicenses = packageLicenseCompleteness(inventory)
 	report.RuntimeObservation = "not_running"
 	byExecutable := map[string][]model.Socket{}
 	if s.State == "running" {
@@ -323,6 +330,8 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 		if len(runtimeIssues) > 0 || len(report.ProcessLinks) == 0 {
 			report.RuntimeObservation = "partial"
 		}
+		collect.LinkRuntimePackageOwners(report.ProcessLinks, inventory, s.RootFS)
+		report.Completeness.ProcessOwners = processOwnerCompleteness(report.ProcessLinks)
 		linkContainerRuntime(report.ProcessLinks, inventory, s.RootFS)
 		for _, process := range report.ProcessLinks {
 			if process.ExecutableDeleted {
@@ -347,7 +356,7 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 	}
 	err = collect.WriteSBOMsWithAssets(ctx, out, options.format, inventory, report.Status == "partial", &coverage, certificates, options.cyclonedx17, phase)
 	if err == nil {
-		err = collect.AnnotateSBOMs(out, append(collect.HostProperties(options.host), containerProperties(s.Container)...), collect.MergeProperties(exposure.Properties(), integrity.Properties(), origins.Properties()))
+		err = collect.AnnotateSBOMs(out, append(collect.HostProperties(options.host), containerProperties(s.Container)...), collect.MergeProperties(exposure.Properties(), origins.Properties()), integrity)
 	}
 	if err != nil {
 		for _, name := range []string{"inventory.syft.json", "sbom.cdx.json", "sbom.spdx.json", collect.CycloneDX17Filename} {
