@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.15 · Süreç ve sertifika kanıtı
+
+Süreç kimliğini ve yüklenen kitaplıkları birlikte inceleyin. Yapılandırmadaki yol, istemcinin aldığı sertifikayı doğrulamaz.
+
 ## 0.1.14 · NVIDIA gözlemleri
 
 nvidia-smi kaydından hemen sonra aynı Linux makinesinde tarama yapın. Başlatma seçenekleri gerçek bağlam uzunluğunu doğrulamaz. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`

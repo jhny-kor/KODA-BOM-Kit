@@ -462,8 +462,8 @@ func validateCryptoRefs(raw json.RawMessage, known map[string]bool) error {
 
 func classify(raw json.RawMessage, field string) string {
 	var row struct {
-		Type       string                  `json:"type"`
-		Properties []struct{ Name string } `json:"properties"`
+		Type       string                         `json:"type"`
+		Properties []struct{ Name, Value string } `json:"properties"`
 	}
 	_ = json.Unmarshal(raw, &row)
 	if field == "services" {
@@ -479,9 +479,14 @@ func classify(raw json.RawMessage, field string) string {
 		return "hbom"
 	case "cryptographic-asset":
 		return "cbom"
-	default:
-		return "sbom"
+	case "library":
+		for _, p := range row.Properties {
+			if p.Name == "koda:asset:evidence:cryptoLibraryObservation" && p.Value == "mapped-executable-segment" {
+				return "cbom"
+			}
+		}
 	}
+	return "sbom"
 }
 
 func validateSource(s source, data *spool) error {

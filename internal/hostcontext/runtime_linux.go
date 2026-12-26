@@ -109,6 +109,9 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 	connections := map[uint64]model.Connection{}
 	owners := socketOwner{ctx: ctx, root: root, out: out, sockets: listeningSockets(root, out, os.Getpid(), connections), connections: connections, owned: map[uint64]bool{}, budget: maxSocketFDs}
 	defer func() { out.UnattributedSockets = owners.unattributed() }()
+	cgroups := newCgroupReader(root)
+	initName, _ := readBounded(root, "proc/1/comm")
+	systemdHost := strings.TrimSpace(string(initName)) == "systemd"
 	count := 0
 	for _, entry := range entries {
 		if ctx.Err() != nil {
@@ -125,6 +128,7 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 		}
 		prefix := "proc/" + entry.Name()
 		startTicks := nvidia.ProcessStartTicks(root, pid)
+		group := processCgroup(root, prefix)
 		exe, err := root.Readlink(prefix + "/exe")
 		if err != nil {
 			if os.IsPermission(err) {
@@ -132,6 +136,7 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 			}
 			continue
 		}
+		initialExecutable := exe
 		executableDeleted := strings.HasSuffix(exe, " (deleted)")
 		exe = safeRuntimePath(exe)
 		if exe == "" || blocked(exe, denied) {
@@ -149,12 +154,39 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 		} else if !os.IsNotExist(err) {
 			issue(out, statusFor(err), prefix+"/maps", "process library links unavailable")
 		}
+		var tlsConfig *model.TLSConfiguration
 		if data, err := readBounded(root, prefix+"/cmdline"); err == nil {
 			link.InstallHints = parseInstallHints(string(data), denied)
 			link.ModelReferences = parseModelReferences(string(data), denied)
 			link.ModelRuntime = parseModelRuntime(string(data))
+			if link.FilesystemComparable && !link.ExecutableDeleted {
+				tlsConfig = runtimeTLSConfig(string(data), link.Executable)
+			}
 		}
-		if startTicks != 0 && startTicks == nvidia.ProcessStartTicks(root, pid) {
+		credentials := processCredentials(root, prefix)
+		limits := cgroups.limits(group)
+		endGroup := processCgroup(root, prefix)
+		endExecutable, exeErr := root.Readlink(prefix + "/exe")
+		if startTicks != 0 && startTicks == nvidia.ProcessStartTicks(root, pid) && exeErr == nil && endExecutable == initialExecutable {
+			link.Credentials = credentials
+			if link.FilesystemComparable && !sameProcessFilesystem(root, prefix) {
+				link.FilesystemComparable = false
+				tlsConfig = nil
+			}
+			if group == endGroup {
+				link.Limits = limits
+				if systemdHost && link.FilesystemComparable && !link.ExecutableDeleted {
+					link.ServiceUnit = group.serviceUnit()
+				}
+			}
+			link.TLSConfig = tlsConfig
+			link.MappedCryptoLibraries = mappedCryptoLibraries(link.RuntimeFiles)
+			if !link.FilesystemComparable {
+				for i := range link.MappedCryptoLibraries {
+					link.MappedCryptoLibraries[i].DiskState = "namespace_unknown"
+				}
+			}
+
 			link.StartTicks = startTicks
 			link.IdentityObservedAt = time.Now().UTC().Format(time.RFC3339Nano)
 		} else {

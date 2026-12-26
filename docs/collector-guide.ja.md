@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.15 · プロセスと証明書の証拠
+
+プロセス識別情報と読み込んだライブラリを照合します。設定に記載された証明書のパスだけでは、クライアントが受け取った証明書を確認できません。
+
 ## 0.1.14 · NVIDIA の観測
 
 同じ Linux ホストで nvidia-smi による記録直後に収集します。起動引数だけでは実際のコンテキスト長は確定できません。 `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`

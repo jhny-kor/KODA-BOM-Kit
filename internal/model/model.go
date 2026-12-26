@@ -53,14 +53,20 @@ type Setting struct {
 	State   string `json:"state"`
 }
 type ProcessLink struct {
-	PID                  int           `json:"pid"`
-	Executable           string        `json:"executable"`
-	Libraries            []string      `json:"libraries,omitempty"`
-	InstallHints         []string      `json:"installHints,omitempty"`
-	ExecutableDeleted    bool          `json:"executableDeleted,omitempty"`
-	FilesystemComparable bool          `json:"filesystemComparable,omitempty"`
-	RuntimeFiles         []RuntimeFile `json:"runtimeFiles,omitempty"`
-	ListeningSockets     []Socket      `json:"listeningSockets,omitempty"`
+	Credentials           *ProcessCredentials    `json:"credentials,omitempty"`
+	Limits                *ProcessLimits         `json:"cgroupLimits,omitempty"`
+	ServiceUnit           string                 `json:"observedServiceUnit,omitempty"`
+	TLSConfig             *TLSConfiguration      `json:"tlsConfigurationSelector,omitempty"`
+	CertificateReferences []CertificateReference `json:"certificateReferences,omitempty"`
+	MappedCryptoLibraries []MappedCryptoLibrary  `json:"mappedCryptoLibraries,omitempty"`
+	PID                   int                    `json:"pid"`
+	Executable            string                 `json:"executable"`
+	Libraries             []string               `json:"libraries,omitempty"`
+	InstallHints          []string               `json:"installHints,omitempty"`
+	ExecutableDeleted     bool                   `json:"executableDeleted,omitempty"`
+	FilesystemComparable  bool                   `json:"filesystemComparable,omitempty"`
+	RuntimeFiles          []RuntimeFile          `json:"runtimeFiles,omitempty"`
+	ListeningSockets      []Socket               `json:"listeningSockets,omitempty"`
 	// Established outbound TCP connections, aggregated per remote endpoint.
 	OutboundConnections []Connection `json:"outboundConnections,omitempty"`
 	// Model paths (root-relative) or repository IDs a model server was started with.
@@ -131,15 +137,17 @@ type KernelModule struct {
 // Service is a systemd unit enabled at boot. State is set on a live host:
 // "running" when the service's cgroup holds processes, else "stopped".
 type Service struct {
-	Unit       string   `json:"unit"`
-	UnitFile   string   `json:"unitFile,omitempty"`
-	WantedBy   []string `json:"wantedBy"`
-	Executable string   `json:"executable,omitempty"`
-	Activates  string   `json:"activates,omitempty"` // service started by a socket unit
-	Listen     []string `json:"listen,omitempty"`
-	Schedule   []string `json:"schedule,omitempty"` // [Timer] On* declarations of a timer unit
-	State      string   `json:"state,omitempty"`
-	PURL       string   `json:"purl,omitempty"`
+	TLSConfig             *TLSConfiguration      `json:"tlsConfigurationSelector,omitempty"`
+	CertificateReferences []CertificateReference `json:"certificateReferences,omitempty"`
+	Unit                  string                 `json:"unit"`
+	UnitFile              string                 `json:"unitFile,omitempty"`
+	WantedBy              []string               `json:"wantedBy"`
+	Executable            string                 `json:"executable,omitempty"`
+	Activates             string                 `json:"activates,omitempty"` // service started by a socket unit
+	Listen                []string               `json:"listen,omitempty"`
+	Schedule              []string               `json:"schedule,omitempty"` // [Timer] On* declarations of a timer unit
+	State                 string                 `json:"state,omitempty"`
+	PURL                  string                 `json:"purl,omitempty"`
 }
 
 // KernelConfig lists the CONFIG_ options built in (y) or as modules (m).
@@ -166,15 +174,16 @@ type HostIdentity struct {
 }
 
 type RuntimeFile struct {
-	Path             string `json:"path"`
-	Deleted          bool   `json:"deleted,omitempty"`
-	Device           string `json:"device,omitempty"`
-	Inode            uint64 `json:"inode,omitempty"`
-	DiskInode        uint64 `json:"diskInode,omitempty"`
-	State            string `json:"state"`
-	Package          string `json:"package,omitempty"`
-	PURL             string `json:"purl,omitempty"`
-	InstalledVersion string `json:"installedVersion,omitempty"`
+	ExecutableMapping bool   `json:"-"`
+	Path              string `json:"path"`
+	Deleted           bool   `json:"deleted,omitempty"`
+	Device            string `json:"device,omitempty"`
+	Inode             uint64 `json:"inode,omitempty"`
+	DiskInode         uint64 `json:"diskInode,omitempty"`
+	State             string `json:"state"`
+	Package           string `json:"package,omitempty"`
+	PURL              string `json:"purl,omitempty"`
+	InstalledVersion  string `json:"installedVersion,omitempty"`
 }
 
 // Asset is a bounded observation of hardware, software or a cryptographic asset.

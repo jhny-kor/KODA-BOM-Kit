@@ -12,6 +12,7 @@ import (
 
 	"golang.org/x/sys/unix"
 	"koda.local/security-sbom-linux/internal/model"
+	"koda.local/security-sbom-linux/internal/nvidia"
 )
 
 // ContainerProcesses observes only the supplied container's current processes.
@@ -42,6 +43,7 @@ func containerProcesses(ctx context.Context, procRoot, diskRoot *os.Root, pids [
 	seen := map[int]bool{}
 	socketTables := map[string]map[uint64]model.Socket{}
 	remainingFDs := maxSocketFDs
+	cgroups := newCgroupReader(procRoot)
 	for _, pid := range pids {
 		if ctx.Err() != nil {
 			issue(out, "incomplete", "proc", "container process observation interrupted")
@@ -56,6 +58,8 @@ func containerProcesses(ctx context.Context, procRoot, diskRoot *os.Root, pids [
 		}
 		seen[pid] = true
 		prefix := "proc/" + strconv.Itoa(pid)
+		startTicks := nvidia.ProcessStartTicks(procRoot, pid)
+		group := processCgroup(procRoot, prefix)
 		if !containerProcessMatches(procRoot, diskRoot, prefix, containerID) {
 			issue(out, "incomplete", prefix, "container process membership or filesystem identity unavailable")
 			continue
@@ -107,10 +111,19 @@ func containerProcesses(ctx context.Context, procRoot, diskRoot *os.Root, pids [
 			link.ListeningSockets = nil
 			issue(out, "incomplete", prefix+"/ns/net", "process network namespace changed during observation")
 		}
+		credentials := processCredentials(procRoot, prefix)
+		limits := cgroups.limits(group)
 		after, err := procRoot.Readlink(prefix + "/exe")
 		if err != nil || after != exe || !containerProcessMatches(procRoot, diskRoot, prefix, containerID) {
 			issue(out, "incomplete", prefix, "container process changed during observation")
 			continue
+		}
+		if startTicks != 0 && startTicks == nvidia.ProcessStartTicks(procRoot, pid) {
+			link.Credentials = credentials
+			if group == processCgroup(procRoot, prefix) {
+				link.Limits = limits
+			}
+			link.MappedCryptoLibraries = mappedCryptoLibraries(link.RuntimeFiles)
 		}
 		links = append(links, link)
 	}

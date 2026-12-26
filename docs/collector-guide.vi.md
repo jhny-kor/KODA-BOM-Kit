@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.15 · Bằng chứng về tiến trình và chứng chỉ
+
+Đối chiếu định danh tiến trình với thư viện đã nạp. Đường dẫn trong cấu hình không xác nhận chứng chỉ mà máy khách đã nhận.
+
 ## 0.1.14 · Quan sát NVIDIA
 
 Thu thập trên cùng máy Linux ngay sau khi ghi bằng nvidia-smi. Tham số khởi chạy chưa xác nhận độ dài ngữ cảnh thực tế. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`

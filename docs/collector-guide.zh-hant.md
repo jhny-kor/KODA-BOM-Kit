@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.15 · 程序與憑證證據
+
+同時核對程序識別資訊和已載入的函式庫。服務設定中的憑證路徑無法證明用戶端實際收到的憑證。
+
 ## 0.1.14 · NVIDIA 觀測
 
 在同一 Linux 主機以 nvidia-smi 記錄後立即收集。僅靠啟動參數無法確認實際上下文長度。 `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`

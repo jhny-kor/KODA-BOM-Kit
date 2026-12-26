@@ -102,6 +102,8 @@ func coverageIssueCode(issue model.Issue) string {
 		return "package_integrity_incomplete"
 	case "nvidia-observation":
 		return "nvidia_observation_unverified"
+	case "service-crypto":
+		return "service_crypto_limit"
 	case "inventory":
 		return "no_identified_components"
 	}

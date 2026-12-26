@@ -90,7 +90,7 @@ func runtimeFiles(root *os.Root, data string, denied []string, comparable bool) 
 
 func parseRuntimeFiles(data string, denied []string) []model.RuntimeFile {
 	files := []model.RuntimeFile{}
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	for _, line := range strings.Split(data, "\n") {
 		fields := strings.Fields(line)
 		if len(fields) < 6 {
@@ -113,14 +113,19 @@ func parseRuntimeFiles(data string, denied []string) []model.RuntimeFile {
 			continue
 		}
 		key := p + "\x00" + fields[3] + "\x00" + fields[4]
-		if seen[key] {
+		executable := len(fields[1]) == 4 && fields[1][2] == 'x'
+		deleted := strings.HasSuffix(raw, " (deleted)")
+		if index, ok := seen[key]; ok {
+			files[index].ExecutableMapping = files[index].ExecutableMapping || executable
+			files[index].Deleted = files[index].Deleted || deleted
 			continue
 		}
-		seen[key] = true
-		files = append(files, model.RuntimeFile{Path: p, Deleted: strings.HasSuffix(raw, " (deleted)"), Device: fields[3], Inode: inode, State: "unknown"})
-		if len(files) >= maxLibraries {
-			break
+		if len(files) == maxLibraries {
+			continue // still inspect segments of mappings already admitted
 		}
+		seen[key] = len(files)
+		files = append(files, model.RuntimeFile{Path: p, Deleted: deleted, Device: fields[3], Inode: inode,
+			State: "unknown", ExecutableMapping: executable})
 	}
 	sort.Slice(files, func(i, j int) bool {
 		if files[i].Path == files[j].Path {

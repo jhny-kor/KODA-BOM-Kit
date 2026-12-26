@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.1.14"
+var version = "0.1.15"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -782,6 +782,9 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		return fail("build-evidence", err)
 	}
 	report.PackageCount = inventory.Artifacts.Packages.PackageCount()
+	var cryptoIssues []model.Issue
+	assets, cryptoIssues = collect.LinkServiceCrypto(&contextData, assets)
+	report.Issues = append(report.Issues, cryptoIssues...)
 	report.AssetCount = len(assets)
 	report.Completeness = &collectionCompleteness{PackageLicenses: packageLicenseCompleteness(inventory)}
 	collect.LinkRuntimePackages(&contextData, inventory)

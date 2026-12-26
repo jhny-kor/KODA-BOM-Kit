@@ -133,6 +133,11 @@ func (s *snapshot) addSoftware(name, version, purl string) string {
 func (s *snapshot) readSoftware(r io.Reader) error {
 	var visit func(cdxRecord)
 	visit = func(c cdxRecord) {
+		for _, p := range c.Properties {
+			if p.Name == "koda:asset:evidence:cryptoLibraryObservation" && p.Value == "mapped-executable-segment" {
+				return // runtime mapping evidence is not an installed package row
+			}
+		}
 		if (c.Type == "application" || c.Type == "framework" || c.Type == "library" ||
 			c.Type == "container" || c.Type == "operating-system" || c.Type == "platform") && c.Name != "" {
 			key := s.addSoftware(c.Name, c.Version, c.PURL)

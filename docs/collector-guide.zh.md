@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.15 · 进程和证书证据
+
+同时核对进程标识和已加载的库。服务配置中声明的证书路径无法证明客户端实际收到的证书。
+
 ## 0.1.14 · NVIDIA 观测
 
 在同一 Linux 主机上用 nvidia-smi 记录后立即采集。仅凭启动参数无法确认实际上下文长度。 `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`

@@ -111,6 +111,9 @@ func collectServices(root *os.Root, out *model.Context, live bool, allowed map[s
 			_, keys, _ = readUnit(root, dirs, activated, allowed)
 		}
 		service.Executable = execPath(keys["ExecStart"])
+		if strings.HasSuffix(service.Unit, ".service") {
+			service.TLSConfig = declaredTLSConfig(keys["ExecStart"], service.Executable)
+		}
 		if live {
 			service.State = "stopped"
 			if serviceRunning(root, unit) || (service.Activates != "" && serviceRunning(root, service.Activates)) {

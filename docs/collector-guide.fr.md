@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.15 · Preuves de processus et de certificats
+
+Vérifiez le processus et les bibliothèques chargées. Le chemin déclaré dans la configuration ne confirme pas le certificat reçu par le client.
+
 ## 0.1.14 · Observations NVIDIA
 
 Lancez la collecte sur le même hôte Linux juste après le relevé nvidia-smi. Les options de démarrage ne confirment pas la longueur réelle du contexte. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`

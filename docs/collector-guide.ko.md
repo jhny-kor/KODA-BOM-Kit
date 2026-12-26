@@ -22,6 +22,10 @@
 
 처음 실행할 때는 [폐쇄망 반입 및 결과 확인](air-gapped.ko.md)을 참고하세요. 아래 예시는 실행 파일 또는 소스 트리를 기준으로 합니다.
 
+## 0.1.15 · 프로세스와 인증서 증거
+
+프로세스 식별 정보와 로드된 라이브러리를 함께 확인합니다. 서비스 설정의 인증서 경로는 선언값이며 클라이언트에 전달된 인증서는 별도 확인이 필요합니다.
+
 ## 0.1.14 · NVIDIA 관측
 
 동일 Linux 호스트에서 nvidia-smi로 관측 파일을 만든 직후 수집합니다. 실행 옵션만으로 실제 적용된 모델 컨텍스트 길이를 확정할 수 없습니다. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`

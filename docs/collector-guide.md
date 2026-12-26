@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.15 · Process and certificate evidence
+
+Check the process identity and loaded library together. A certificate path in a service configuration records a declaration. It does not establish which certificate clients received.
+
 ## 0.1.14 · NVIDIA observations
 
 On the same Linux host, capture a fresh observation with nvidia-smi and scan immediately. A launch option alone cannot confirm the effective model context. `./collect-nvidia-observation.sh --output gpu.json && ./koda-bom scan --nvidia-observation gpu.json`

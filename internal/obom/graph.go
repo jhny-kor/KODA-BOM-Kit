@@ -116,6 +116,7 @@ func (g *graph) processes(scope string, processes []model.ProcessLink) {
 		g.components[ref] = component{Type: "application", Ref: ref, Name: name, Properties: props}
 		g.edge(scope, ref)
 		g.addNVIDIA(scope, ref, p)
+		g.addProcessSecurity(scope, ref, p)
 		owner := ""
 		if p.FilesystemComparable {
 			for _, f := range p.RuntimeFiles {
@@ -173,6 +174,43 @@ func (g *graph) addNVIDIA(scope, process string, p model.ProcessLink) {
 		g.edge(process, ref)
 	}
 	g.components[process] = c
+}
+
+func (g *graph) addProcessSecurity(scope, process string, p model.ProcessLink) {
+	c := g.components[process]
+	if p.Credentials != nil {
+		raw, _ := json.Marshal(p.Credentials)
+		c.Properties = append(c.Properties, prop("process-credentials", string(raw)))
+	}
+	if p.Limits != nil {
+		raw, _ := json.Marshal(p.Limits)
+		c.Properties = append(c.Properties, prop("cgroup-limits", string(raw)))
+	}
+	for _, lib := range p.MappedCryptoLibraries {
+		raw, _ := json.Marshal(lib)
+		c.Properties = append(c.Properties, property{"koda:crypto:mapped-library", string(raw)})
+	}
+	c.Properties = appendCertificateReferences(c.Properties, p.CertificateReferences)
+	if p.ServiceUnit != "" {
+		ref := reference(scope, "systemd", p.ServiceUnit)
+		u := g.services[ref]
+		if u.Ref == "" {
+			u = service{Ref: ref, Name: p.ServiceUnit, Properties: []property{prop("scope", scope), prop("runtime-membership", "observed-systemd-cgroup")}}
+		}
+		g.services[ref] = u
+		g.edge(scope, ref)
+		g.edge(ref, process)
+		c.Properties = append(c.Properties, prop("observed-systemd-unit", p.ServiceUnit))
+	}
+	g.components[process] = c
+}
+
+func appendCertificateReferences(props []property, refs []model.CertificateReference) []property {
+	for _, ref := range refs {
+		raw, _ := json.Marshal(ref)
+		props = append(props, property{"koda:crypto:certificate-reference", string(raw)})
+	}
+	return props
 }
 
 // remote queues an endpoint a process was connected to; resolveRemotes links
@@ -262,14 +300,19 @@ func (g *graph) socket(scope, owner string, s model.Socket) {
 func (g *graph) units(scope string, units []model.Service) {
 	for _, u := range units {
 		ref := reference(scope, "systemd", u.Unit)
-		props := []property{prop("scope", scope), prop("observation", "enabled-systemd-unit"), prop("state", u.State), prop("executable", u.Executable)}
+		record := g.services[ref]
+		if record.Ref == "" {
+			record = service{Ref: ref, Name: u.Unit, Properties: []property{prop("scope", scope)}}
+		}
+		props := append(record.Properties, prop("observation", "enabled-systemd-unit"), prop("state", u.State), prop("executable", u.Executable))
 		for _, listen := range u.Listen {
 			props = append(props, prop("declared-listen", listen))
 		}
 		for _, schedule := range u.Schedule {
 			props = append(props, prop("declared-schedule", schedule))
 		}
-		g.services[ref] = service{Ref: ref, Name: u.Unit, Properties: props}
+		record.Properties = appendCertificateReferences(props, u.CertificateReferences)
+		g.services[ref] = record
 		g.edge(scope, ref)
 		if u.PURL != "" {
 			pkg := g.packageRef(scope, model.RuntimeFile{PURL: u.PURL})
