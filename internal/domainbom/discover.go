@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	packageurl "github.com/anchore/packageurl-go"
+	"koda.local/security-sbom-linux/internal/filehash"
 	"koda.local/security-sbom-linux/internal/localfs"
 	"koda.local/security-sbom-linux/internal/model"
 )
@@ -33,33 +34,45 @@ type ModelDiscovery struct {
 // ModelArtifactObservations counts distinct candidate paths inside one
 // discovery scope. Metadata reads do not hash the artifact's contents.
 type ModelArtifactObservations struct {
-	CandidatePaths        int `json:"candidatePaths"`
-	MetadataObservedPaths int `json:"metadataObservedPaths"`
+	CandidatePaths          int `json:"candidatePaths"`
+	MetadataObservedPaths   int `json:"metadataObservedPaths"`
+	FullHashPaths           int `json:"fullHashPaths,omitempty"`
+	AuthenticatedCachePaths int `json:"authenticatedCachePaths,omitempty"`
 }
 type modelScanner struct {
-	ctx       context.Context
-	plan      localfs.Plan
-	root      *os.Root
-	scope     string
-	admitted  map[string]bool
-	claimed   map[string]bool
-	artifacts map[string]bool // candidate path -> metadata observed
-	result    ModelDiscovery
-	reads     int
-	refs      map[string][]string // Hugging Face cache repository dir -> ref files
+	ctx          context.Context
+	plan         localfs.Plan
+	root         *os.Root
+	scope        string
+	admitted     map[string]bool
+	claimed      map[string]bool
+	artifacts    map[string]bool // candidate path -> metadata observed
+	result       ModelDiscovery
+	reads        int
+	hasher       *filehash.Session
+	weightHashes map[string]string
+	refs         map[string][]string // Hugging Face cache repository dir -> ref files
 }
 
 const maxModelReads = 2048
 
-// DiscoverModels reads configuration and bounded weight headers. Whole weight
-// hashes and runtime loading require explicit artifact selection or runtime evidence.
+// DiscoverModels reads configuration and bounded weight headers.
 func DiscoverModels(ctx context.Context, plan localfs.Plan, scope string) (ModelDiscovery, error) {
+	return DiscoverModelsWithHashes(ctx, plan, scope, nil)
+}
+
+// DiscoverModelsWithHashes adds full-file digests to the existing admitted
+// model artifacts only when a controlled hashing session is supplied.
+func DiscoverModelsWithHashes(ctx context.Context, plan localfs.Plan, scope string, hasher *filehash.Session) (ModelDiscovery, error) {
 	root, err := plan.OpenRoot()
 	if err != nil {
 		return ModelDiscovery{}, err
 	}
 	defer root.Close()
-	s := modelScanner{ctx: ctx, plan: plan, root: root, scope: scope, admitted: map[string]bool{}, claimed: map[string]bool{}, artifacts: map[string]bool{}, result: ModelDiscovery{Scope: scope}}
+	s := modelScanner{ctx: ctx, plan: plan, root: root, scope: scope, admitted: map[string]bool{}, claimed: map[string]bool{}, artifacts: map[string]bool{}, result: ModelDiscovery{Scope: scope}, hasher: hasher}
+	if hasher != nil {
+		s.weightHashes = map[string]string{}
+	}
 	candidates := append(append([]string{}, plan.Paths...), plan.IndexedLinks()...)
 	candidates = append(candidates, plan.ModelHeaderPaths...)
 	sort.Strings(candidates)
@@ -105,6 +118,12 @@ func DiscoverModels(ctx context.Context, plan localfs.Plan, scope string) (Model
 }
 func (s *modelScanner) discovery() ModelDiscovery {
 	s.result.Artifacts.CandidatePaths = len(s.artifacts)
+	s.result.Artifacts.FullHashPaths = len(s.weightHashes)
+	for _, origin := range s.weightHashes {
+		if origin == filehash.SourceCache {
+			s.result.Artifacts.AuthenticatedCachePaths++
+		}
+	}
 	for _, observed := range s.artifacts {
 		if observed {
 			s.result.Artifacts.MetadataObservedPaths++
@@ -117,7 +136,11 @@ func (s *modelScanner) issue(p, code string) {
 	if len(s.result.Issues) >= 100 {
 		return
 	}
-	s.result.Issues = append(s.result.Issues, model.Issue{Collector: "ai-models", Target: s.scope, Status: "incomplete", Code: code, Path: p, Message: "model metadata could not be inspected completely"})
+	message := "model metadata could not be inspected completely"
+	if code == "model_weight_hash_unavailable" {
+		message = "model artifact SHA-256 could not be verified"
+	}
+	s.result.Issues = append(s.result.Issues, model.Issue{Collector: "ai-models", Target: s.scope, Status: "incomplete", Code: code, Path: p, Message: message})
 }
 func (s *modelScanner) location(p string) string {
 	if s.scope != "" {
@@ -431,7 +454,35 @@ func (s *modelScanner) weight(p string, standalone bool) (object, error) {
 	}
 	s.artifacts[p] = true
 	c := object{"type": kind, "bom-ref": ref("discovered-weight", s.scope, s.plan.Root, p), "name": path.Base(p), "properties": props}
+	if s.hasher != nil && !strings.EqualFold(path.Base(p), "training_args.bin") {
+		result, err := s.hasher.Hash(s.ctx, f, st, func() (os.FileInfo, error) {
+			again, info, err := s.plan.OpenModelHeader(s.root, p)
+			if err == nil {
+				again.Close()
+			}
+			return info, err
+		}, s.location(p))
+		if err != nil {
+			s.issue(p, "model_weight_hash_unavailable")
+			c["properties"] = updateWeightDigest(props, "unverified")
+		} else {
+			c["hashes"] = hashes(result.SHA256)
+			c["properties"] = append(updateWeightDigest(props, "sha256-observed"), prop("weight-digest-source", result.Source))
+			if _, counted := s.weightHashes[p]; !counted {
+				s.weightHashes[p] = result.Source
+			}
+		}
+	}
 	return c, nil
+}
+func updateWeightDigest(props []property, state string) []property {
+	for i := range props {
+		if props[i].Name == "koda:domain:weight-digest" {
+			props[i].Value = state
+			return props
+		}
+	}
+	return append(props, prop("weight-digest", state))
 }
 func (s *modelScanner) ollama(p string) {
 	if strings.Contains(p, "/blobs/") {
@@ -497,13 +548,19 @@ func (s *modelScanner) ollama(p string) {
 func AddDiscoveredModels(ctx context.Context, documents map[string][]byte, discoveries []ModelDiscovery, include17 bool) error {
 	var components, dependencies []object
 	var issues []model.Issue
+	coverage := "admitted local model metadata; weight contents and runtime state unverified"
+	weightDigest := "not-collected"
 	for _, d := range discoveries {
+		if d.Artifacts.FullHashPaths > 0 {
+			coverage = "admitted local model metadata and reported full-file hashes; runtime state unverified"
+			weightDigest = "reported-per-artifact"
+		}
 		issues = append(issues, d.Issues...)
 		components = append(components, d.Components...)
 		dependencies = append(dependencies, d.Dependencies...)
 	}
-	return mergeDiscovered(ctx, documents, "aibom", "admitted local model metadata; weight contents and runtime state unverified",
-		[]property{prop("discovery", "admitted-local-files"), prop("discovery-weight-digest", "not-collected"), prop("discovery-runtime-state", "not-observed")},
+	return mergeDiscovered(ctx, documents, "aibom", coverage,
+		[]property{prop("discovery", "admitted-local-files"), prop("discovery-weight-digest", weightDigest), prop("discovery-runtime-state", "not-observed")},
 		map[string][]object{"components": components, "dependencies": dependencies}, issues, include17)
 }
 

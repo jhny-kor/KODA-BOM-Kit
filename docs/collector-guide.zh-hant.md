@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · 模型權重雜湊
+
+在 Linux 收集命令中加入下列選項。僅重用此次開機期間未變更檔案的已簽署完成紀錄。中斷的檔案從頭讀取。金鑰放在收集範圍外。 `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · 離線簽章
 
 將 Ed25519 私密金鑰（PKCS#8 PEM）存放於結果目錄外。使用另行確認可信的公開金鑰（SPKI PEM）驗證。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

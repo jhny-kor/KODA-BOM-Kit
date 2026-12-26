@@ -20,6 +20,7 @@ import (
 	"koda.local/security-sbom-linux/internal/collect"
 	"koda.local/security-sbom-linux/internal/containers"
 	"koda.local/security-sbom-linux/internal/domainbom"
+	"koda.local/security-sbom-linux/internal/filehash"
 	"koda.local/security-sbom-linux/internal/hostcontext"
 	"koda.local/security-sbom-linux/internal/localfs"
 	"koda.local/security-sbom-linux/internal/model"
@@ -77,6 +78,7 @@ type containerOptions struct {
 	// stored adds stopped containers and images no container uses.
 	stored           bool
 	modelDiscoveries *[]domainbom.ModelDiscovery
+	modelHasher      *filehash.Session
 }
 
 // Copy limit for one stopped container or image root filesystem; the copy is
@@ -281,7 +283,7 @@ func scanContainer(ctx context.Context, s *containerSummary, group string, optio
 	}
 	report.Completeness = &collectionCompleteness{}
 	if options.modelDiscoveries != nil {
-		found, err := domainbom.DiscoverModels(ctx, plan, rel)
+		found, err := domainbom.DiscoverModelsWithHashes(ctx, plan, rel, options.modelHasher)
 		if err != nil {
 			finish(err)
 			return
@@ -410,7 +412,7 @@ func linkContainerRuntime(processes []model.ProcessLink, inventory *sbom.SBOM, r
 // (it excludes runtime storage) nor container root filesystems include. The
 // scope is the volume's root-relative host path. User --exclude patterns under
 // a volume, and root-independent "**" patterns, apply inside it.
-func scanVolumeModels(ctx context.Context, maxFiles int64, excludes []string) ([]domainbom.ModelDiscovery, []model.Issue) {
+func scanVolumeModels(ctx context.Context, maxFiles int64, excludes []string, domain domainFlags) ([]domainbom.ModelDiscovery, []model.Issue) {
 	var found []domainbom.ModelDiscovery
 	var issues []model.Issue
 	for _, dir := range containers.Volumes("/") {
@@ -442,11 +444,15 @@ func scanVolumeModels(ctx context.Context, maxFiles int64, excludes []string) ([
 		if skip {
 			continue
 		}
+		patterns, err = domain.hash.excludeInputs(patterns, canonical)
+		if err != nil {
+			continue // volume lies in the operator's hash cache
+		}
 		issue := model.Issue{Collector: "ai-models", Target: scope, Status: "incomplete", Code: "volume_unreadable", Message: "named volume could not be inspected for models"}
 		plan, err := localfs.BuildWithOptions(ctx, canonical, patterns, localfs.Options{MaxFiles: maxFiles})
 		var d domainbom.ModelDiscovery
 		if err == nil {
-			d, err = domainbom.DiscoverModels(ctx, plan, scope)
+			d, err = domainbom.DiscoverModelsWithHashes(ctx, plan, scope, domain.discoveryHasher())
 		}
 		var limit *localfs.FileLimitError
 		switch {

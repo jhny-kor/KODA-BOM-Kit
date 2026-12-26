@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · Hashes dos pesos
+
+Adicione estas opções no Linux. Apenas registros assinados de arquivos concluídos e inalterados desde a mesma inicialização são reutilizados. Arquivos interrompidos são relidos do início. Mantenha as chaves fora do alvo. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · Assinaturas offline
 
 Mantenha a chave privada Ed25519 (PKCS#8 PEM) fora dos resultados. Verifique com uma chave pública (SPKI PEM) autenticada separadamente. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

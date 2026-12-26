@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.1.16"
+var version = "0.1.17"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -146,6 +146,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  koda-bom diff --before DIR --after DIR --output-dir DIR")
 	fmt.Fprintln(os.Stderr, "  koda-bom sign --input DIR --private-key FILE\n  koda-bom verify --input DIR --public-key FILE")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --nvidia-observation FILE (Linux live-host scan)")
+	fmt.Fprintln(os.Stderr, "  koda-bom scan --hash-model-weights [--hash-cache DIR --hash-cache-private-key FILE --hash-cache-public-key FILE]")
 }
 func run(args []string) int {
 	if len(args) == 0 {
@@ -301,6 +302,13 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	runtime.GOMAXPROCS(2)
 	ctx, cancel := scanContext(parent, timeout)
 	defer cancel()
+	domain.recordHashOptions(flags)
+	stopHashing, err := domain.startHashing(*separateBOMs)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "model hashing:", err)
+		return 2
+	}
+	defer stopHashing()
 	domainDocs, err := domain.generate(ctx, cyclonedx17)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "domain evidence:", err)
@@ -617,6 +625,10 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		phaseStart = time.Now()
 		patterns := append([]string{}, excludes...)
 		patterns = excludeScanPath(patterns, scope.root, out)
+		patterns, err := domain.hash.excludeInputs(patterns, scope.root)
+		if err != nil {
+			return fail("model-discovery", err)
+		}
 		beforeTemp := len(patterns)
 		patterns = excludeScanPath(patterns, scope.root, tempRoot)
 		if len(patterns) > beforeTemp && !tempExcluded {
@@ -647,7 +659,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			return fail("filesystem", err)
 		}
 		if *separateBOMs {
-			found, discoverErr := domainbom.DiscoverModels(ctx, plan, scope.id)
+			found, discoverErr := domainbom.DiscoverModelsWithHashes(ctx, plan, scope.id, domain.discoveryHasher())
 			if discoverErr != nil {
 				record("failed")
 				return fail("model-discovery", discoverErr)
@@ -857,10 +869,11 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		options := containerOptions{dir: dir, format: format, cyclonedx17: cyclonedx17, maxFiles: maxFiles, host: host, tool: report.Tool, stored: !noImages}
 		if *separateBOMs {
 			options.modelDiscoveries = &discoveries
+			options.modelHasher = domain.discoveryHasher()
 		}
 		report.Containers, report.Images, discoveryIssues = scanContainers(ctx, options)
 		if *separateBOMs {
-			volumes, volumeIssues := scanVolumeModels(ctx, maxFiles, excludes)
+			volumes, volumeIssues := scanVolumeModels(ctx, maxFiles, excludes, domain)
 			discoveries = append(discoveries, volumes...)
 			discoveryIssues = append(discoveryIssues, volumeIssues...)
 		}

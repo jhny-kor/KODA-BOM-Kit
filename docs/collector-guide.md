@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · Model weight hashes
+
+Append these flags to a Linux scan. Only signed entries for unchanged files from the same boot are reusable. Interrupted files restart from the beginning. Keep cache keys outside the scan target. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · Offline signatures
 
 Keep the Ed25519 private key (PKCS#8 PEM) outside the results. Verify with an independently trusted public key (SPKI PEM). `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

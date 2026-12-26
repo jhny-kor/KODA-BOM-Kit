@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · Hàm băm trọng số
+
+Thêm các tùy chọn sau trên Linux. Chỉ dùng lại bản ghi đã ký của tệp hoàn tất và không đổi trong cùng lần khởi động. Tệp gián đoạn sẽ được đọc lại từ đầu. Đặt khóa ngoài phạm vi quét. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · Chữ ký ngoại tuyến
 
 Giữ khóa riêng Ed25519 (PKCS#8 PEM) ngoài thư mục kết quả. Xác minh bằng khóa công khai (SPKI PEM) được tin cậy độc lập. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · 模型权重哈希
+
+将以下选项添加到 Linux 采集命令。仅复用本次启动以来未更改文件的已签名完成记录。中断的文件从头读取。密钥放在采集范围外。 `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · 离线签名
 
 将 Ed25519 私钥（PKCS#8 PEM）保存在结果目录外。使用独立确认可信的公钥（SPKI PEM）验证。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

@@ -102,12 +102,14 @@ func modelArtifactCompleteness(discoveries []domainbom.ModelDiscovery, explicitH
 	for _, scope := range discoveries {
 		coverage.CandidatePaths += scope.Artifacts.CandidatePaths
 		coverage.MetadataObservedPaths += scope.Artifacts.MetadataObservedPaths
+		coverage.FullHashPaths += scope.Artifacts.FullHashPaths
+		coverage.AuthenticatedCachePaths += scope.Artifacts.AuthenticatedCachePaths
 	}
 	return coverage
 }
 
-// Only components whose artifact was read in full have an artifact-binding
-// property. A declaration can also contain model, data and source digests.
+// Artifact bindings represent full-file digests, including authenticated
+// checkpoints. Supplier declarations can also contain unbound digests.
 func explicitModelHashes(raw []byte) int {
 	var doc struct {
 		Components []struct {

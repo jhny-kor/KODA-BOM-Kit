@@ -22,6 +22,10 @@
 
 처음 실행할 때는 [폐쇄망 반입 및 결과 확인](air-gapped.ko.md)을 참고하세요. 아래 예시는 실행 파일 또는 소스 트리를 기준으로 합니다.
 
+## 0.1.17 · 모델 가중치 해시
+
+Linux 수집 명령에 아래 옵션을 추가합니다. 같은 부팅 세션에서 변경되지 않은 파일의 서명된 완료 기록만 재사용합니다. 중단된 파일은 처음부터 다시 읽습니다. 키는 수집 대상 밖에 둡니다. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · 오프라인 서명
 
 Ed25519 개인키(PKCS#8 PEM)는 결과 폴더 밖에 둡니다. 별도 경로로 신뢰를 확인한 공개키(SPKI PEM)로 검증합니다. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

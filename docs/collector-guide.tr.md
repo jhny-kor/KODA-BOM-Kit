@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · Model ağırlığı özetleri
+
+Linux taramasına bu seçenekleri ekleyin. Yalnızca aynı açılışta tamamlanan ve değişmeyen dosyaların imzalı kayıtları kullanılır. Yarım kalan dosyalar baştan okunur. Anahtarları tarama alanının dışında tutun. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · Çevrimdışı imzalar
 
 Ed25519 özel anahtarını (PKCS#8 PEM) sonuçların dışında tutun. Güvenilirliği ayrıca doğrulanmış açık anahtarla (SPKI PEM) doğrulayın. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

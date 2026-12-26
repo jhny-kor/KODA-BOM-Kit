@@ -19,6 +19,7 @@ import (
 	"koda.local/security-sbom-linux/internal/bomset"
 	"koda.local/security-sbom-linux/internal/collect"
 	"koda.local/security-sbom-linux/internal/domainbom"
+	"koda.local/security-sbom-linux/internal/filehash"
 	"koda.local/security-sbom-linux/internal/localfs"
 	"koda.local/security-sbom-linux/internal/model"
 	"koda.local/security-sbom-linux/internal/obom"
@@ -26,6 +27,9 @@ import (
 
 type domainFlags struct {
 	saas, models, weights, provenance, products, modelDirs stringsFlag
+	hash                                                   modelHashFlags
+	hashOptionsSet                                         bool
+	hasher                                                 *filehash.Session
 }
 
 func (d *domainFlags) bind(f *flag.FlagSet) {
@@ -38,6 +42,7 @@ func (d *domainFlags) bind(f *flag.FlagSet) {
 func (d *domainFlags) bindModels(f *flag.FlagSet) {
 	f.Var(&d.models, "model-evidence", "model declaration for the corresponding --model-artifact (repeatable)")
 	f.Var(&d.weights, "model-artifact", "local model artifact to hash in full (repeatable)")
+	d.hash.bind(f)
 }
 
 func (d domainFlags) set() bool {
@@ -54,7 +59,7 @@ func (d domainFlags) generate(ctx context.Context, dual bool) (map[string][]byte
 	if len(d.products) > 0 && len(d.provenance) != len(d.products) {
 		return nil, errors.New("--provenance and --provenance-artifact must be paired in order")
 	}
-	options := domainbom.Options{SaaS: d.saas, Include17: dual}
+	options := domainbom.Options{SaaS: d.saas, Include17: dual, ModelHasher: d.hasher}
 	for i, artifact := range d.weights {
 		m := domainbom.ModelInput{Artifact: artifact}
 		if len(d.models) > 0 && d.models[i] != "-" {
@@ -212,6 +217,13 @@ func runBOMCommand(command string, args []string) int {
 	defer stop()
 	ctx, cancel := scanContext(parent, *timeout)
 	defer cancel()
+	domain.recordHashOptions(flags)
+	stopHashing, err := domain.startHashing(len(domain.modelDirs) != 0)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, command+":", err)
+		return 2
+	}
+	defer stopHashing()
 	dir, err := publishBOMCommand(ctx, command, input, *out, *dual, domain)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, command+":", err)
@@ -261,7 +273,15 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 				if i >= 12 {
 					return "", errors.New("at most twelve model directories are supported")
 				}
-				plan, planErr := localfs.Build(ctx, path, nil)
+				root, err := localfs.ResolveLocal(path)
+				if err != nil {
+					return "", err
+				}
+				patterns, err := domain.hash.excludeInputs(nil, root)
+				if err != nil {
+					return "", err
+				}
+				plan, planErr := localfs.Build(ctx, root, patterns)
 				if planErr != nil {
 					return "", planErr
 				}
@@ -272,7 +292,7 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 				if len(domain.modelDirs) > 1 {
 					scope = fmt.Sprintf("target-%d", i+1)
 				}
-				observation, discoverErr := domainbom.DiscoverModels(ctx, plan, scope)
+				observation, discoverErr := domainbom.DiscoverModelsWithHashes(ctx, plan, scope, domain.discoveryHasher())
 				if discoverErr != nil {
 					return "", discoverErr
 				}

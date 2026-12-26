@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · Empreintes des poids
+
+Ajoutez ces options sous Linux. Seuls les résultats signés de fichiers inchangés et terminés depuis le même démarrage sont réutilisés. Un fichier interrompu est relu en entier. Gardez les clés hors du périmètre. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · Signatures hors ligne
 
 Conservez la clé privée Ed25519 (PKCS#8 PEM) hors des résultats. Vérifiez avec une clé publique (SPKI PEM) authentifiée séparément. `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

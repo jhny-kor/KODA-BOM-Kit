@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · モデル重みのハッシュ
+
+Linux の収集コマンドに追加します。同じ起動中に完了した変更のないファイルの署名済み記録だけを再利用します。中断したファイルは先頭から読み直します。鍵は対象外に置きます。 `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · オフライン署名
 
 Ed25519 秘密鍵（PKCS#8 PEM）は結果の外に保管します。別途信頼を確認した公開鍵（SPKI PEM）で検証します。 `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

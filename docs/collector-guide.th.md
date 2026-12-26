@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.17 · แฮชน้ำหนักโมเดล
+
+เพิ่มตัวเลือกเหล่านี้ใน Linux ใช้ซ้ำเฉพาะบันทึกที่ลงนามของไฟล์ที่อ่านเสร็จและไม่เปลี่ยนแปลงในการบูตครั้งเดียวกัน ไฟล์ที่ถูกขัดจังหวะจะเริ่มอ่านใหม่ เก็บกุญแจนอกขอบเขตการสแกน `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
+
 ## 0.1.16 · ลายเซ็นออฟไลน์
 
 เก็บกุญแจส่วนตัว Ed25519 (PKCS#8 PEM) นอกโฟลเดอร์ผลลัพธ์ ตรวจสอบด้วยกุญแจสาธารณะ (SPKI PEM) ที่ยืนยันความน่าเชื่อถือแยกต่างหาก `koda-bom sign --input DIR --private-key /keys/sign.pem && koda-bom verify --input DIR --public-key /trust/sign.pub`

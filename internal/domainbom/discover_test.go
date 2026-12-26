@@ -2,13 +2,17 @@ package domainbom
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
+	"koda.local/security-sbom-linux/internal/filehash"
 	"koda.local/security-sbom-linux/internal/localfs"
 	"koda.local/security-sbom-linux/internal/model"
 )
@@ -154,6 +158,51 @@ func TestDiscoveryDoesNotReadExcludedSymlinkTarget(t *testing.T) {
 	}
 	if len(d.Components) != 0 {
 		t.Fatal("excluded model read")
+	}
+}
+
+func TestDiscoveredDigestsAreOptInAndFollowModelScope(t *testing.T) {
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		t.Skip("requires full file identity support")
+	}
+	root := t.TempDir()
+	data, err := os.ReadFile(fixture("model.safetensors"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := filepath.Join(root, "weight.safetensors")
+	excluded := filepath.Join(root, "excluded.safetensors")
+	for _, path := range []string{name, excluded} {
+		if err := os.WriteFile(path, data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	plan := testPlan(t, root, []string{"/excluded.safetensors"})
+	ctx := context.Background()
+	metadata, err := DiscoverModels(ctx, plan, "")
+	if err != nil || len(metadata.Components) != 1 || metadata.Artifacts.FullHashPaths != 0 ||
+		metadata.Components[0]["hashes"] != nil {
+		t.Fatalf("unexpected metadata-only observations: %+v (%v)", metadata, err)
+	}
+	session, err := filehash.New(filehash.Options{BufferBytes: 4096, CPUPercent: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
+	discovered, err := DiscoverModelsWithHashes(ctx, plan, "", session)
+	if err != nil || len(discovered.Components) != 1 || discovered.Artifacts.FullHashPaths != 1 {
+		t.Fatalf("unexpected full hash observations: %+v (%v)", discovered, err)
+	}
+	docs := map[string][]byte{}
+	if err := AddDiscoveredModels(ctx, docs, []ModelDiscovery{discovered}, true); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(data)
+	digest := hex.EncodeToString(sum[:])
+	for _, format := range []string{"aibom.cdx.json", "aibom.cdx-1.7.json"} {
+		if raw := string(docs[format]); !strings.Contains(raw, digest) || !strings.Contains(raw, filehash.SourceRead) ||
+			strings.Contains(raw, "excluded.safetensors") {
+			t.Fatalf("unexpected model digest evidence in %s: %s", format, raw)
+		}
 	}
 }
 func TestGGUFExtendedMetadataIncludesSplitAndArchitecture(t *testing.T) {

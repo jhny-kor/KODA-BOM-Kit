@@ -17,6 +17,7 @@ import (
 
 	packageurl "github.com/anchore/packageurl-go"
 	"koda.local/security-sbom-linux/internal/collect"
+	"koda.local/security-sbom-linux/internal/filehash"
 )
 
 type modelDeclaration struct {
@@ -84,7 +85,7 @@ func license(s string) object {
 	return object{"license": object{"name": s}}
 }
 
-func loadModel(ctx context.Context, input ModelInput, d *document) error {
+func loadModel(ctx context.Context, input ModelInput, d *document, hasher *filehash.Session) error {
 	var decl modelDeclaration
 	source := ""
 	if input.Evidence != "" {
@@ -148,11 +149,12 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 	if decl.System != nil && (!textOK(decl.System.Name, true) || !textOK(decl.System.Version, false) || !textOK(decl.System.Producer, false) || !textOK(decl.System.Description, false)) {
 		return fmt.Errorf("model system requires a name")
 	}
-	f, sum, stat, err := openArtifact(ctx, input.Artifact, decl.SHA256)
+	f, hash, stat, err := openHashedArtifact(ctx, input.Artifact, decl.SHA256, hasher)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
+	sum := hash.SHA256
 	observed, err := artifactHeader(f, stat.Size(), input.Artifact)
 	if err != nil {
 		return err
@@ -176,6 +178,9 @@ func loadModel(ctx context.Context, input ModelInput, d *document) error {
 		binding = "sha256-calculated"
 	}
 	props := []property{prop("source-sha256", source), prop("artifact-binding", binding), prop("artifact-size", strconv.FormatInt(stat.Size(), 10))}
+	if hasher != nil {
+		props = append(props, prop("weight-digest-source", hash.Source))
+	}
 	if input.Evidence != "" {
 		props = append(props, prop("model-metadata", "supplier-declared"))
 	} else {

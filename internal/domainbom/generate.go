@@ -12,12 +12,14 @@ import (
 	"io"
 	"net/url"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	"koda.local/security-sbom-linux/internal/evidencefile"
+	"koda.local/security-sbom-linux/internal/filehash"
 	"koda.local/security-sbom-linux/internal/localfs"
 )
 
@@ -27,10 +29,11 @@ const maxItems = 10000
 type ModelInput struct{ Evidence, Artifact string }
 type ProvenanceInput struct{ Evidence, Artifact string }
 type Options struct {
-	SaaS       []string
-	Models     []ModelInput
-	Provenance []ProvenanceInput
-	Include17  bool
+	ModelHasher *filehash.Session
+	SaaS        []string
+	Models      []ModelInput
+	Provenance  []ProvenanceInput
+	Include17   bool
 }
 type object = map[string]any
 type property struct {
@@ -91,7 +94,7 @@ func Generate(ctx context.Context, opts Options) (map[string][]byte, error) {
 		if docs["aibom"] == nil {
 			docs["aibom"] = newDocument()
 		}
-		if err := loadModel(ctx, input, docs["aibom"]); err != nil {
+		if err := loadModel(ctx, input, docs["aibom"], opts.ModelHasher); err != nil {
 			return nil, fmt.Errorf("ML-BOM: %w", err)
 		}
 	}
@@ -266,36 +269,52 @@ func digestOK(s string) bool {
 }
 func hashes(sha string) []object { return []object{{"alg": "SHA-256", "content": sha}} }
 func openArtifact(ctx context.Context, path, expected string) (*os.File, string, os.FileInfo, error) {
-	if path == "" {
-		return nil, "", nil, fmt.Errorf("local artifact is required")
+	f, result, before, err := openHashedArtifact(ctx, path, expected, nil)
+	return f, result.SHA256, before, err
+}
+
+func openHashedArtifact(ctx context.Context, name, expected string, hasher *filehash.Session) (*os.File, filehash.Result, os.FileInfo, error) {
+	if name == "" {
+		return nil, filehash.Result{}, nil, fmt.Errorf("local artifact is required")
 	}
-	resolved, err := localfs.ResolveLocal(path)
+	resolved, err := localfs.ResolveLocal(name)
 	if err != nil {
-		return nil, "", nil, err
+		return nil, filehash.Result{}, nil, err
 	}
-	f, err := evidencefile.Open(resolved)
+	parentPath, basename := filepath.Dir(resolved), filepath.Base(resolved)
+	parent, err := localfs.OpenCanonicalDirectory(parentPath)
 	if err != nil {
-		return nil, "", nil, err
+		return nil, filehash.Result{}, nil, err
 	}
-	fail := func(err error) (*os.File, string, os.FileInfo, error) { f.Close(); return nil, "", nil, err }
+	defer parent.Close()
+	f, err := evidencefile.OpenRoot(parent, basename)
+	if err != nil {
+		return nil, filehash.Result{}, nil, err
+	}
+	fail := func(err error) (*os.File, filehash.Result, os.FileInfo, error) {
+		f.Close()
+		return nil, filehash.Result{}, nil, err
+	}
 	before, err := f.Stat()
 	if err != nil || !before.Mode().IsRegular() {
 		return fail(fmt.Errorf("artifact must be a regular file"))
 	}
-	h := sha256.New()
-	if _, err = io.Copy(h, &contextReader{ctx, f}); err != nil {
+	result, err := hasher.Hash(ctx, f, before, func() (os.FileInfo, error) {
+		current, err := localfs.OpenCanonicalDirectory(parentPath)
+		if err != nil {
+			return nil, err
+		}
+		defer current.Close()
+		return current.Lstat(basename)
+	}, basename)
+	if err != nil {
 		return fail(err)
 	}
-	after, err := f.Stat()
-	if err != nil || before.Size() != after.Size() || !before.ModTime().Equal(after.ModTime()) {
-		return fail(fmt.Errorf("artifact changed during hashing"))
-	}
-	actual := hex.EncodeToString(h.Sum(nil))
-	if expected != "" && actual != expected {
+	if expected != "" && result.SHA256 != expected {
 		return fail(fmt.Errorf("artifact SHA-256 differs from supplied evidence"))
 	}
 	if _, err = f.Seek(0, io.SeekStart); err != nil {
 		return fail(err)
 	}
-	return f, actual, before, nil
+	return f, result, before, nil
 }

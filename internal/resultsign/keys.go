@@ -145,3 +145,27 @@ func keyDigest(key ed25519.PublicKey) string {
 	sum := sha256.Sum256(encoded)
 	return hex.EncodeToString(sum[:])
 }
+
+// LoadExternalKeyPair reads a matching pair outside the directory that will
+// receive signed data. Both keys are supplied by the operator.
+func LoadExternalKeyPair(directory, privatePath, publicPath string) (ed25519.PrivateKey, ed25519.PublicKey, error) {
+	root, dir, err := openBundle(directory)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer root.Close()
+	priv, _, err := privateKey(root, dir, privatePath)
+	if err != nil {
+		return nil, nil, err
+	}
+	pub, _, err := publicKey(root, dir, publicPath)
+	if err != nil {
+		clear(priv)
+		return nil, nil, err
+	}
+	if !pub.Equal(priv.Public()) {
+		clear(priv)
+		return nil, nil, fmt.Errorf("hash cache public and private keys do not match")
+	}
+	return priv, pub, nil
+}
