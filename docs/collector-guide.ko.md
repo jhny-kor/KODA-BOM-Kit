@@ -22,6 +22,10 @@
 
 처음 실행할 때는 [폐쇄망 반입 및 결과 확인](air-gapped.ko.md)을 참고하세요. 아래 예시는 실행 파일 또는 소스 트리를 기준으로 합니다.
 
+## 0.1.13 · 수집 결과 비교
+
+두 수집 결과 디렉터리와 새 출력 경로를 지정합니다. 범위가 불확실할 때 `not_observed`는 삭제를 뜻하지 않습니다. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`
+
 ## 0.1.12 · 수집 완전성
 
 `collection.json`의 `completeness`에서 라이선스, 실행 파일 소유 패키지, 펌웨어, 모델의 관측 건수를 확인합니다. `integrity.packages`에서 `checkedFiles`를 `targetFiles`로 나누면 패키지별 확인율입니다. 불일치도 확인 건수에 포함되므로 `modifiedFiles`, `missingFiles`, `skipReasons`를 함께 보세요. 공유 파일은 전체에서 한 번, 각 소유 패키지에서 한 번씩 집계합니다. 여러 디렉터리는 `targets[].integrity`를 확인합니다.

@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.13 · 比較收集結果
+
+指定兩個收集結果目錄與新的輸出路徑。範圍不明時，`not_observed` 不表示已刪除。 `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`
+
 ## 0.1.12 · 收集完整性
 
 `collection.json` 的 `completeness` 統計授權、執行檔所屬套件、韌體和模型的觀測資料。`integrity.packages` 中的 `checkedFiles` 除以 `targetFiles` 即為查核率。查核數包含不符項目，請一併查看 `modifiedFiles`、`missingFiles` 和 `skipReasons`。共用檔案在全域計一次，在每個所屬套件各計一次。多個目標請查看 `targets[].integrity`。

@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.13 · 収集結果の比較
+
+収集結果のディレクトリを2つと新しい出力先を指定します。範囲が不明な場合、`not_observed` は削除を意味しません。 `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`
+
 ## 0.1.12 · 収集の網羅性
 
 `collection.json` の `completeness` はライセンス、実行ファイルの所有元、ファームウェア、モデルの観測数を示します。`integrity.packages` の `checkedFiles` を `targetFiles` で割った確認率には不一致も含むため、`modifiedFiles`、`missingFiles`、`skipReasons` も確認します。共有ファイルは全体で一度、各所有元で一度数えます。複数の対象は `targets[].integrity` を参照してください。

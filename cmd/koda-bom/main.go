@@ -31,10 +31,11 @@ import (
 	"koda.local/security-sbom-linux/internal/obom"
 	"koda.local/security-sbom-linux/internal/products"
 	"koda.local/security-sbom-linux/internal/reconcile"
+	"koda.local/security-sbom-linux/internal/snapshotdiff"
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.1.12"
+var version = "0.1.13"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -60,6 +61,7 @@ type collectorResult struct {
 }
 type summary struct {
 	Deployment                         *deployment.Evidence     `json:"deployment,omitempty"`
+	ComparisonScope                    *snapshotdiff.Scope      `json:"comparisonScope,omitempty"`
 	RuntimeContainerScope              string                   `json:"runtimeContainerScope,omitempty"`
 	Schema                             string                   `json:"schema"`
 	Status                             string                   `json:"status"`
@@ -138,6 +140,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --target DIRECTORY --target DIRECTORY --output-dir DIR [--exclude-dir ABSOLUTE_DIRECTORY]...")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --output-dir DIR [--asset-evidence FILE]...\n  koda-bom asset-import --asset-evidence FILE [--asset-evidence FILE]... --output-dir DIR\n  koda-bom assess --sbom FILE [--advisories FILE] [--context FILE] [--kev FILE] --output FILE\n  koda-bom nis-sbom --sbom FILE.cdx.json --organization NAME --output FILE.csv [--product NAME] [--product-version VERSION] [--author NAME] [--sequence 1] [--spdx FILE.spdx.json]")
 	fmt.Fprintln(os.Stderr, "  koda-bom platform-inventory --output-dir DIR (macOS or Windows)")
+	fmt.Fprintln(os.Stderr, "  koda-bom diff --before DIR --after DIR --output-dir DIR")
 }
 func run(args []string) int {
 	if len(args) == 0 {
@@ -171,6 +174,8 @@ func run(args []string) int {
 		return validateScanOptions(args[1:])
 	case "reconcile":
 		return reconcileDeployment(args[1:])
+	case "diff":
+		return diffCollections(args[1:])
 	case "help", "--help", "-h":
 		usage()
 		return 0
@@ -509,15 +514,20 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	}
 	root := target
 	work := ""
+	imageScopePath := ""
 	if image != "" {
 		report.Source = sourceInfo{Type: "image-archive", Path: filepath.Base(image)}
+		imageScopePath, e = localfs.ResolveLocal(image)
+		if e != nil {
+			return fail("image", e)
+		}
 		work, e = os.MkdirTemp(dir, ".work-")
 		if e != nil {
 			return fail("image", e)
 		}
 		defer os.RemoveAll(work)
 		var identity imagearchive.Identity
-		root, identity, e = imagearchive.ExtractWithIdentity(ctx, image, work)
+		root, identity, e = imagearchive.ExtractWithIdentity(ctx, imageScopePath, work)
 		finishPhase("imageExtraction")
 		if e != nil {
 			return fail("image", e)
@@ -532,6 +542,18 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		for _, scope := range scopes {
 			report.Targets = append(report.Targets, targetSummary{ID: scope.id, Status: "not_collected", ExcludedPaths: []string{}, ExcludedDirectories: []string{}})
 		}
+	}
+	switch {
+	case image != "":
+		report.ComparisonScope = snapshotdiff.NewScope("image-archive", []string{imageScopePath}, excludes, excludedDirs)
+	case target == "/":
+		report.ComparisonScope = snapshotdiff.NewScope("live-host", nil, excludes, excludedDirs)
+	default:
+		paths := make([]string, 0, len(scopes))
+		for _, scope := range scopes {
+			paths = append(paths, scope.root)
+		}
+		report.ComparisonScope = snapshotdiff.NewScope("directory", paths, excludes, excludedDirs)
 	}
 	tempRoot := os.TempDir()
 	if resolved, err := localfs.ResolveLocal(tempRoot); err == nil {

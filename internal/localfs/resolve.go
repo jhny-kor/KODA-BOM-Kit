@@ -68,3 +68,45 @@ func ResolveLocal(input string) (string, error) {
 	}
 	return resolved, nil
 }
+
+// OpenCanonicalDirectory opens the already resolved local path without
+// following a replacement symlink.
+func OpenCanonicalDirectory(canonical string) (*os.Root, error) {
+	return openCanonicalRoot(canonical)
+}
+
+// OpenOutputDirectory creates a resolved local directory if necessary. Each
+// component is opened beneath its pinned parent before proceeding.
+func OpenOutputDirectory(canonical string) (*os.Root, error) {
+	if !filepath.IsAbs(canonical) {
+		return nil, fmt.Errorf("output directory must be absolute")
+	}
+	volume := filepath.VolumeName(canonical)
+	anchor := volume + string(filepath.Separator)
+	root, err := os.OpenRoot(anchor)
+	if err != nil {
+		return nil, err
+	}
+	for part := range strings.SplitSeq(strings.TrimPrefix(canonical, anchor), string(filepath.Separator)) {
+		if part == "" {
+			continue
+		}
+		if part == "." || part == ".." {
+			root.Close()
+			return nil, fmt.Errorf("output directory must be canonical")
+		}
+		if _, err := root.Lstat(part); os.IsNotExist(err) {
+			if e := root.Mkdir(part, 0700); e != nil && !os.IsExist(e) {
+				root.Close()
+				return nil, e
+			}
+		}
+		dir, err := openRelativeDirectory(root, part)
+		root.Close()
+		if err != nil {
+			return nil, err
+		}
+		root = dir
+	}
+	return root, nil
+}

@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.13 · Compare scans
+
+Use two run directories and a fresh output path. If coverage is uncertain, review `not_observed` before inferring removals. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`
+
 ## 0.1.12 · Collection completeness
 
 In `collection.json`, `completeness` counts observed license, executable ownership, firmware and model evidence where available. In `integrity.packages`, divide `checkedFiles` by `targetFiles` for coverage. A mismatch counts as checked. Review `modifiedFiles`, `missingFiles` and `skipReasons` separately. Shared paths count once globally and once per owner. For multiple targets, inspect `targets[].integrity`.

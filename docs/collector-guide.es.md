@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.13 · Comparar análisis
+
+Indique dos directorios de resultados y una ruta de salida nueva. Si el alcance es incierto, `not_observed` no confirma una eliminación. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`
+
 ## 0.1.12 · Cobertura de la recopilación
 
 En `collection.json`, `completeness` cuenta licencias, paquetes propietarios de ejecutables, firmware y modelos observados. En `integrity.packages`, divide `checkedFiles` por `targetFiles`. Se incluyen las discrepancias. Revisa `modifiedFiles`, `missingFiles` y `skipReasons`. Cada archivo compartido cuenta una vez en total y una por propietario. Para varios destinos, consulta `targets[].integrity`.

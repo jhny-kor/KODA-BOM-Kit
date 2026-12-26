@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.13 · Taramaları karşılaştırma
+
+İki sonuç dizini ve yeni bir çıktı yolu belirtin. Kapsam belirsizse `not_observed` silinmeyi doğrulamaz. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`
+
 ## 0.1.12 · Toplama kapsamı
 
 `collection.json` içindeki `completeness` lisans, çalıştırılabilir dosyaların sahibi olan paketler, aygıt yazılımı ve model gözlemlerini sayar. `integrity.packages` içinde `checkedFiles` değerini `targetFiles` değerine bölün. Uyumsuzluklar da sayılır. `modifiedFiles`, `missingFiles` ve `skipReasons` alanlarını inceleyin. Paylaşılan dosyalar toplamda bir kez ve her sahip için bir kez sayılır. Birden çok hedef için `targets[].integrity` alanına bakın.

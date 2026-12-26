@@ -20,6 +20,10 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 0.1.13 · So sánh kết quả
+
+Chọn hai thư mục kết quả và đường dẫn đầu ra mới. Khi phạm vi chưa rõ, `not_observed` không xác nhận việc xóa. `koda-bom diff --before DIR1 --after DIR2 --output-dir OUT`
+
 ## 0.1.12 · Độ bao phủ thu thập
 
 Trong `collection.json`, `completeness` thống kê giấy phép, gói sở hữu tệp thực thi, phần sụn và mô hình quan sát được. Trong `integrity.packages`, chia `checkedFiles` cho `targetFiles`. Tệp không khớp vẫn được tính là đã kiểm tra. Xem thêm `modifiedFiles`, `missingFiles`, `skipReasons`. Tệp dùng chung tính một lần trong tổng số và một lần cho mỗi gói sở hữu. Với nhiều đích, xem `targets[].integrity`.
