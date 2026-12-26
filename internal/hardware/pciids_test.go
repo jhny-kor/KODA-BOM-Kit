@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"koda.local/security-sbom-linux/internal/model"
 )
@@ -137,13 +138,20 @@ func TestPCINamesAbsentDatabaseUnchanged(t *testing.T) {
 	writeTree(t, r2, map[string]string{"usr/share/hwdata/pci.ids": "# nothing relevant\n0001  Other\n"})
 	a1, _ := Collect(context.Background(), r1)
 	a2, _ := Collect(context.Background(), r2)
-	for i := range a1 {
-		if !reflect.DeepEqual(a1[i], a2[i]) {
-			t.Fatalf("output differs:\n%+v\n%+v", a1[i], a2[i])
-		}
-	}
 	if len(a1) == 0 || len(a1) != len(a2) {
 		t.Fatalf("len %d %d", len(a1), len(a2))
+	}
+	for i := range a1 {
+		before, after := a1[i], a2[i]
+		for _, stamp := range []string{before.ObservedAt, after.ObservedAt} {
+			if _, err := time.Parse(time.RFC3339, stamp); err != nil {
+				t.Fatalf("asset %d has invalid ObservedAt %q: %v", i, stamp, err)
+			}
+		}
+		before.ObservedAt, after.ObservedAt = "", ""
+		if !reflect.DeepEqual(before, after) {
+			t.Fatalf("output differs:\n%+v\n%+v", before, after)
+		}
 	}
 }
 
