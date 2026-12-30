@@ -94,7 +94,7 @@ jobs:
     name: Installer regression tests
     strategy:
       matrix:
-        runner: [ubuntu-24.04, macos-15, windows-2025]
+        runner: [ubuntu-24.04, macos-latest, windows-2025]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
@@ -103,6 +103,8 @@ jobs:
           persist-credentials: false
       - if: runner.os != 'Windows'
         run: python3 tests/install_unix.py
+      - if: runner.os == 'Linux'
+        run: python3 tests/homebrew_formula.py
       - if: runner.os == 'Windows'
         shell: powershell
         run: ./tests/install_windows.ps1

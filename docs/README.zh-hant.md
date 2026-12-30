@@ -35,6 +35,17 @@
 
 指令碼會驗證最新版的 SHA-256 並為目前使用者安裝。請執行對應系統的命令。Linux 支援完整收集，macOS 和 Windows 收集基本系統與應用程式資訊。
 
+**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
+
+```sh
+brew install jhny-kor/tap/koda-bom
+koda-bom version
+```
+
+- Linux — `koda-bom --output-dir ./bom-output`
+- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
+- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
+
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh

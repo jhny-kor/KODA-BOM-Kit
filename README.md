@@ -35,6 +35,17 @@
 
 The installer checks SHA-256 and installs the latest release for your account. Run the command for your OS. Linux supports a full scan. macOS and Windows collect basic system and application inventory.
 
+**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
+
+```sh
+brew install jhny-kor/tap/koda-bom
+koda-bom version
+```
+
+- Linux — `koda-bom --output-dir ./bom-output`
+- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
+- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
+
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh

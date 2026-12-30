@@ -35,6 +35,17 @@
 
 El script comprueba el SHA-256 e instala la última versión para su usuario. Ejecute el comando de su sistema. Linux admite el análisis completo. macOS y Windows recopilan datos básicos del sistema y de las aplicaciones.
 
+**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
+
+```sh
+brew install jhny-kor/tap/koda-bom
+koda-bom version
+```
+
+- Linux — `koda-bom --output-dir ./bom-output`
+- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
+- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
+
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
