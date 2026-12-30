@@ -67,6 +67,17 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 更新 — `.\install.ps1 -Replace` · 卸载 — `.\install.ps1 -Uninstall`
 
+**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
+
+将清单 ZIP 解压到空目录，在包含三个 YAML 文件的目录中运行以下命令。如果本地清单已禁用，请由管理员运行 `winget settings --enable LocalManifestFiles` 启用，或改用上方的 PowerShell 安装程序。安装后打开新终端。
+
+```powershell
+winget validate --manifest .
+winget install --manifest .
+```
+
+`koda-bom platform-inventory --output-dir .\bom-output`
+
 ## 离线安装 · Linux amd64
 
 下载 Linux amd64 压缩包及对应的 SHA-256 校验文件，将两者复制到目标服务器的空目录，然后执行以下命令。目标服务器无需安装 Go、下载软件包或配置漏洞数据库。

@@ -67,6 +67,17 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 업데이트 — `.\install.ps1 -Replace` · 삭제 — `.\install.ps1 -Uninstall`
 
+**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
+
+매니페스트 ZIP을 내려받아 빈 폴더에 풀고 YAML 파일 3개가 있는 폴더에서 아래 명령을 실행하세요. 로컬 매니페스트 사용에는 관리자 승인이 필요합니다. 기능이 꺼져 있으면 관리자가 `winget settings --enable LocalManifestFiles`로 활성화하거나 위의 PowerShell 설치 방법을 사용하세요. 설치 후 새 터미널을 여세요.
+
+```powershell
+winget validate --manifest .
+winget install --manifest .
+```
+
+`koda-bom platform-inventory --output-dir .\bom-output`
+
 ## 폐쇄망 설치 · Linux amd64
 
 Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려받아 대상 서버의 빈 디렉터리로 옮긴 뒤 아래 명령을 실행하세요. 대상 서버에 Go나 취약점 데이터베이스를 설치하거나 패키지를 내려받을 필요가 없습니다.

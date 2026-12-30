@@ -67,6 +67,17 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 Actualizar — `.\install.ps1 -Replace` · Desinstalar — `.\install.ps1 -Uninstall`
 
+**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
+
+Extraiga el ZIP en una carpeta vacía y ejecute los comandos donde estén los tres archivos YAML. Si la opción está desactivada, un administrador puede ejecutar `winget settings --enable LocalManifestFiles`. También puede usar el instalador de PowerShell. Abra una terminal nueva después de instalar.
+
+```powershell
+winget validate --manifest .
+winget install --manifest .
+```
+
+`koda-bom platform-inventory --output-dir .\bom-output`
+
 ## Instalación sin conexión · Linux amd64
 
 Descarga el archivo para Linux amd64 y su fichero SHA-256. Copia ambos a un directorio vacío del servidor de destino y ejecuta allí los siguientes comandos. El servidor no necesita Go, descargas de paquetes ni una base de datos de vulnerabilidades.

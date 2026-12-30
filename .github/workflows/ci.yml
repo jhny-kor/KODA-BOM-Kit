@@ -104,7 +104,9 @@ jobs:
       - if: runner.os != 'Windows'
         run: python3 tests/install_unix.py
       - if: runner.os == 'Linux'
-        run: python3 tests/homebrew_formula.py
+        run: |
+          python3 tests/homebrew_formula.py
+          python3 tests/winget_manifests.py
       - if: runner.os == 'Windows'
         shell: powershell
         run: ./tests/install_windows.ps1

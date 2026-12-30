@@ -67,6 +67,17 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 อัปเดต — `.\install.ps1 -Replace` · ถอนการติดตั้ง — `.\install.ps1 -Uninstall`
 
+**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
+
+แตกไฟล์ ZIP ในโฟลเดอร์ว่าง แล้วเรียกคำสั่งจากโฟลเดอร์ที่มีไฟล์ YAML สามไฟล์ หากจำเป็น ผู้ดูแลระบบเปิดใช้ไฟล์ในเครื่องได้ด้วย `winget settings --enable LocalManifestFiles` หรือใช้ PowerShell ด้านบน เปิดเทอร์มินัลใหม่หลังติดตั้ง
+
+```powershell
+winget validate --manifest .
+winget install --manifest .
+```
+
+`koda-bom platform-inventory --output-dir .\bom-output`
+
 ## ติดตั้งแบบออฟไลน์ · Linux amd64
 
 ดาวน์โหลดไฟล์บีบอัดสำหรับ Linux amd64 และไฟล์ SHA-256 ที่ตรงกัน คัดลอกทั้งสองไฟล์ไปยังไดเรกทอรีว่างบนเซิร์ฟเวอร์เป้าหมาย แล้วเรียกใช้คำสั่งด้านล่าง เซิร์ฟเวอร์ไม่จำเป็นต้องติดตั้ง Go ดาวน์โหลดแพ็กเกจ หรือติดตั้งฐานข้อมูลช่องโหว่

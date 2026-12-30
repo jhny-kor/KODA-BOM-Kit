@@ -67,6 +67,17 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 Güncelle — `.\install.ps1 -Replace` · Kaldır — `.\install.ps1 -Uninstall`
 
+**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
+
+ZIP arşivini boş bir klasöre çıkarın ve komutları üç YAML dosyasının bulunduğu klasörde çalıştırın. Gerekirse yönetici `winget settings --enable LocalManifestFiles` ile yerel bildirimleri etkinleştirebilir. Yukarıdaki PowerShell yükleyicisini de kullanabilirsiniz. Kurulumdan sonra yeni bir terminal açın.
+
+```powershell
+winget validate --manifest .
+winget install --manifest .
+```
+
+`koda-bom platform-inventory --output-dir .\bom-output`
+
 ## Çevrimdışı kurulum · Linux amd64
 
 Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her ikisini hedef sunucuda boş bir dizine kopyalayıp aşağıdaki komutları orada çalıştırın. Hedef sunucuda Go kurmanız, paket indirmeniz veya güvenlik açığı veritabanı bulundurmanız gerekmez.
