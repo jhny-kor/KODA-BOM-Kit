@@ -31,7 +31,32 @@
 
 > **[KODA BOM Kit 0.2.0](collector-guide.fr.md)** — Comparez les collectes, relevez les données NVIDIA, signez les résultats hors ligne et reprenez le hachage des poids du modèle.
 
-## Démarrage rapide
+## Installation depuis GitHub
+
+Le script vérifie le SHA-256 et installe la dernière version pour votre compte. Utilisez la commande de votre système. Linux permet une collecte complète. macOS et Windows recensent le système et les applications de base.
+
+**Linux · macOS** (x86_64 / ARM64)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
+"$HOME/.local/bin/koda-bom" version
+```
+
+- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
+- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
+- Mettre à jour — `bash install.sh --replace` · Désinstaller — `bash install.sh --uninstall`
+
+**Windows x64 · PowerShell**
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
+.\install.ps1
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+Mettre à jour — `.\install.ps1 -Replace` · Désinstaller — `.\install.ps1 -Uninstall`
+
+## Installation hors ligne · Linux amd64
 
 Téléchargez l’archive Linux amd64 et son fichier SHA-256. Transférez les deux fichiers dans un répertoire vide du serveur cible, puis exécutez les commandes ci-dessous. Le serveur n’a besoin ni de Go, ni de télécharger des paquets, ni d’une base de vulnérabilités.
 

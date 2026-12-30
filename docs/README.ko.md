@@ -31,7 +31,32 @@
 
 > **[KODA BOM Kit 0.2.0](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
 
-## 빠른 시작
+## GitHub에서 설치
+
+설치 스크립트가 최신 버전의 SHA-256을 확인하고 현재 사용자 계정에 설치합니다. 운영체제에 맞는 명령을 실행하세요. Linux에서는 전체 수집을 지원하며 macOS와 Windows에서는 기본 시스템·앱 정보를 수집합니다.
+
+**Linux · macOS** (x86_64 / ARM64)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
+"$HOME/.local/bin/koda-bom" version
+```
+
+- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
+- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
+- 업데이트 — `bash install.sh --replace` · 삭제 — `bash install.sh --uninstall`
+
+**Windows x64 · PowerShell**
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
+.\install.ps1
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+업데이트 — `.\install.ps1 -Replace` · 삭제 — `.\install.ps1 -Uninstall`
+
+## 폐쇄망 설치 · Linux amd64
 
 Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려받아 대상 서버의 빈 디렉터리로 옮긴 뒤 아래 명령을 실행하세요. 대상 서버에 Go나 취약점 데이터베이스를 설치하거나 패키지를 내려받을 필요가 없습니다.
 

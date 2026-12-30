@@ -31,7 +31,32 @@
 
 > **[KODA BOM Kit 0.2.0](collector-guide.tr.md)** — Taramaları karşılaştırın, NVIDIA verilerini kaydedin, sonuçları çevrimdışı imzalayın ve model ağırlıklarının özetini hesaplamaya devam edin.
 
-## Hızlı başlangıç
+## GitHub üzerinden kurulum
+
+Betik SHA-256 değerini doğrular ve en son sürümü hesabınıza kurar. İşletim sisteminize uygun komutu kullanın. Linux tam taramayı destekler. macOS ve Windows temel sistem ve uygulama bilgilerini toplar.
+
+**Linux · macOS** (x86_64 / ARM64)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
+"$HOME/.local/bin/koda-bom" version
+```
+
+- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
+- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
+- Güncelle — `bash install.sh --replace` · Kaldır — `bash install.sh --uninstall`
+
+**Windows x64 · PowerShell**
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
+.\install.ps1
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+Güncelle — `.\install.ps1 -Replace` · Kaldır — `.\install.ps1 -Uninstall`
+
+## Çevrimdışı kurulum · Linux amd64
 
 Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her ikisini hedef sunucuda boş bir dizine kopyalayıp aşağıdaki komutları orada çalıştırın. Hedef sunucuda Go kurmanız, paket indirmeniz veya güvenlik açığı veritabanı bulundurmanız gerekmez.
 

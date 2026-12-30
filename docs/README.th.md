@@ -31,7 +31,32 @@
 
 > **[KODA BOM Kit 0.2.0](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
 
-## เริ่มต้นใช้งาน
+## ติดตั้งจาก GitHub
+
+สคริปต์ตรวจสอบ SHA-256 และติดตั้งรุ่นล่าสุดสำหรับบัญชีของคุณ ใช้คำสั่งตามระบบปฏิบัติการ Linux รองรับการสแกนเต็มรูปแบบ ส่วน macOS และ Windows เก็บข้อมูลระบบและแอปพื้นฐาน
+
+**Linux · macOS** (x86_64 / ARM64)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
+"$HOME/.local/bin/koda-bom" version
+```
+
+- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
+- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
+- อัปเดต — `bash install.sh --replace` · ถอนการติดตั้ง — `bash install.sh --uninstall`
+
+**Windows x64 · PowerShell**
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
+.\install.ps1
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+อัปเดต — `.\install.ps1 -Replace` · ถอนการติดตั้ง — `.\install.ps1 -Uninstall`
+
+## ติดตั้งแบบออฟไลน์ · Linux amd64
 
 ดาวน์โหลดไฟล์บีบอัดสำหรับ Linux amd64 และไฟล์ SHA-256 ที่ตรงกัน คัดลอกทั้งสองไฟล์ไปยังไดเรกทอรีว่างบนเซิร์ฟเวอร์เป้าหมาย แล้วเรียกใช้คำสั่งด้านล่าง เซิร์ฟเวอร์ไม่จำเป็นต้องติดตั้ง Go ดาวน์โหลดแพ็กเกจ หรือติดตั้งฐานข้อมูลช่องโหว่
 

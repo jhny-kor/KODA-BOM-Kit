@@ -31,7 +31,32 @@
 
 > **[KODA BOM Kit 0.2.0](collector-guide.ja.md)** — 収集結果の比較、NVIDIA の観測、オフライン署名、モデル重みのハッシュ計算の再開方法を紹介します。
 
-## クイックスタート
+## GitHub からインストール
+
+最新リリースの SHA-256 を検証し、現在のユーザー用にインストールします。OS に合うコマンドを実行してください。Linux は全体を、macOS と Windows は基本的なシステムとアプリの情報を収集します。
+
+**Linux · macOS** (x86_64 / ARM64)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
+"$HOME/.local/bin/koda-bom" version
+```
+
+- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
+- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
+- 更新 — `bash install.sh --replace` · 削除 — `bash install.sh --uninstall`
+
+**Windows x64 · PowerShell**
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
+.\install.ps1
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+更新 — `.\install.ps1 -Replace` · 削除 — `.\install.ps1 -Uninstall`
+
+## オフラインインストール · Linux amd64
 
 Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウンロードし、対象サーバーの空のディレクトリに移して次のコマンドを実行します。対象サーバーに Go や脆弱性データベースを導入する必要はなく、パッケージのダウンロードも不要です。
 

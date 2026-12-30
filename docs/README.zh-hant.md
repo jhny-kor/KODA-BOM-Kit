@@ -31,7 +31,32 @@
 
 > **[KODA BOM Kit 0.2.0](collector-guide.zh-hant.md)** — 瞭解如何比較收集結果、記錄 NVIDIA 觀測資料、離線簽章及繼續計算模型權重雜湊。
 
-## 快速入門
+## 從 GitHub 安裝
+
+指令碼會驗證最新版的 SHA-256 並為目前使用者安裝。請執行對應系統的命令。Linux 支援完整收集，macOS 和 Windows 收集基本系統與應用程式資訊。
+
+**Linux · macOS** (x86_64 / ARM64)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
+"$HOME/.local/bin/koda-bom" version
+```
+
+- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
+- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
+- 更新 — `bash install.sh --replace` · 移除 — `bash install.sh --uninstall`
+
+**Windows x64 · PowerShell**
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
+.\install.ps1
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+更新 — `.\install.ps1 -Replace` · 移除 — `.\install.ps1 -Uninstall`
+
+## 離線安裝 · Linux amd64
 
 下載 Linux amd64 壓縮檔與對應的 SHA-256 校驗檔，將兩者複製到目標伺服器的空目錄，再執行下列指令。目標伺服器無須安裝 Go、下載套件或設定弱點資料庫。
 

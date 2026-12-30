@@ -89,3 +89,20 @@ jobs:
           as_root python tests/bomset_integration.py --binary "$STAGE/koda-bom" --docker-platform linux/amd64
           as_root python tests/runtime_smoke_integration.py --binary "$STAGE/koda-bom" --docker-platform linux/amd64
           as_root python tests/offline_release_integration.py --binary "$STAGE/koda-bom" --docker-platform linux/amd64
+
+  installers:
+    name: Installer regression tests
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: runner.os != 'Windows'
+        run: python3 tests/install_unix.py
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tests/install_windows.ps1

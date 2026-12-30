@@ -1,0 +1,216 @@
+name: Distribute release binaries
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing published stable release tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: distribution-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: (github.event_name == 'release' && !github.event.release.prerelease && !github.event.release.draft) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      sha: ${{ steps.resolve.outputs.sha }}
+      published: ${{ steps.resolve.outputs.published }}
+      id: ${{ steps.resolve.outputs.release_id }}
+    steps:
+      - name: Resolve published release and source commit
+        id: resolve
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          part='(0|[1-9][0-9]{0,8})'
+          [[ "$RELEASE_TAG" =~ ^v$part\.$part\.$part$ ]]
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG")
+          jq -e --arg tag "$RELEASE_TAG" '
+            .tag_name == $tag and .draft == false and .prerelease == false and .immutable != true
+          ' <<< "$release" >/dev/null
+          release_id=$(jq -er '.id' <<< "$release")
+          published=$(jq -er '.published_at' <<< "$release")
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs%2Ftags%2F$RELEASE_TAG" --jq .sha)
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          [[ "$published" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          printf 'tag=%s\nsha=%s\npublished=%s\nrelease_id=%s\n' \
+            "$RELEASE_TAG" "$sha" "$published" "$release_id" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, os: linux, arch: amd64, suffix: '' }
+          - { runner: ubuntu-24.04-arm, os: linux, arch: arm64, suffix: '' }
+          - { runner: macos-15-intel, os: darwin, arch: amd64, suffix: '' }
+          - { runner: macos-15, os: darwin, arch: arm64, suffix: '' }
+          - { runner: windows-2025, os: windows, arch: amd64, suffix: .exe }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      CGO_ENABLED: '0'
+      GOENV: 'off'
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+      GOTELEMETRY: 'off'
+      RELEASE_TAG: ${{ needs.release.outputs.tag }}
+      RELEASE_SHA: ${{ needs.release.outputs.sha }}
+      RELEASE_PUBLISHED: ${{ needs.release.outputs.published }}
+      ASSET_NAME: koda-bom-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.suffix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: source/go.mod
+          cache: false
+      - name: Build and verify the native binary
+        working-directory: source
+        shell: bash
+        env:
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
+          GOAMD64: v1
+          GOARM64: v8.0
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          stage=../release-binaries
+          mkdir "$stage"
+          go mod download
+          go mod verify
+          go build -mod=readonly -trimpath -buildvcs=false \
+            -ldflags "-s -w -X main.version=${RELEASE_TAG#v} -X main.revision=$RELEASE_SHA -X main.builtAt=$RELEASE_PUBLISHED" \
+            -o "$stage/$ASSET_NAME" ./cmd/koda-bom
+          if command -v python3 >/dev/null && python3 -c 'import sys' 2>/dev/null; then
+            python_command=python3
+          else
+            python_command=python
+          fi
+          "$stage/$ASSET_NAME" version | "$python_command" -c '
+          import json, os, sys
+          actual = json.load(sys.stdin)
+          if (actual["version"] != os.environ["RELEASE_TAG"][1:] or
+              actual["revision"] != os.environ["RELEASE_SHA"] or
+              actual["builtAt"] != os.environ["RELEASE_PUBLISHED"]):
+              raise SystemExit(f"Unexpected executable metadata: {actual}")
+          print(actual)
+          '
+          cd "$stage"
+          if command -v sha256sum >/dev/null; then
+            checksum=$(sha256sum < "$ASSET_NAME")
+          else
+            checksum=$(shasum -a 256 < "$ASSET_NAME")
+          fi
+          printf '%s  %s\n' "${checksum%% *}" "$ASSET_NAME" > "$ASSET_NAME.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ASSET_NAME }}
+          path: release-binaries/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    needs: [release, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: koda-bom-*
+          path: assets
+          merge-multiple: true
+      - name: Attach verified release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
+          RELEASE_SHA: ${{ needs.release.outputs.sha }}
+          RELEASE_ID: ${{ needs.release.outputs.id }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          tag = os.environ["RELEASE_TAG"]
+          release_path = f"repos/{repo}/releases/tags/{tag}"
+          revision_path = f"repos/{repo}/commits/refs%2Ftags%2F{tag}"
+          binaries = (
+              "koda-bom-linux-amd64", "koda-bom-linux-arm64",
+              "koda-bom-darwin-amd64", "koda-bom-darwin-arm64",
+              "koda-bom-windows-amd64.exe",
+          )
+          stage = Path("assets")
+
+          def api(path):
+              return json.loads(subprocess.check_output(["gh", "api", path], text=True))
+
+          def release_assets():
+              release = api(release_path)
+              if (str(release["id"]) != os.environ["RELEASE_ID"] or release["draft"] or
+                  release["prerelease"] or release["tag_name"] != tag or
+                  api(revision_path)["sha"] != os.environ["RELEASE_SHA"]):
+                  raise SystemExit("Release or source tag changed during the build.")
+              return {item["name"]: item for item in release["assets"]}
+
+          def digest(path):
+              if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Expected a regular, nonempty file at {path}")
+              with path.open("rb") as stream:
+                  return hashlib.file_digest(stream, "sha256").hexdigest()
+
+          expected_names = {name for binary in binaries for name in (binary, binary + ".sha256")}
+          if {path.name for path in stage.iterdir()} != expected_names:
+              raise SystemExit("Build artifacts do not contain all expected files.")
+          checksums = {}
+          for binary in binaries:
+              binary_hash = digest(stage / binary)
+              checksum = binary + ".sha256"
+              checksum_hash = digest(stage / checksum)
+              expected = f"{binary_hash}  {binary}\n"
+              if (stage / checksum).read_text(encoding="ascii") != expected:
+                  raise SystemExit(f"Invalid checksum for {binary}")
+              checksums[binary] = binary_hash
+              checksums[checksum] = checksum_hash
+
+          remote = release_assets()
+          upload = []
+          for name, expected in checksums.items():
+              if name not in remote:
+                  upload.append(str(stage / name))
+              elif remote[name]["state"] != "uploaded" or remote[name].get("digest") != f"sha256:{expected}":
+                  raise SystemExit(f"Existing release asset has a different digest or state: {name}")
+              else:
+                  print(f"Verified existing asset {name}")
+          if upload:
+              subprocess.run(["gh", "release", "upload", tag, *upload, "--repo", repo], check=True)
+          remote = release_assets()
+          for name, expected in checksums.items():
+              remote_asset = remote.get(name)
+              if not remote_asset or remote_asset["state"] != "uploaded" or remote_asset.get("digest") != f"sha256:{expected}":
+                  raise SystemExit(f"Release asset verification failed: {name}")
+          PY
