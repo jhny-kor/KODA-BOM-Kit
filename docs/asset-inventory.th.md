@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[การติดตั้งและเรียกใช้ครั้งแรก](README.th.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| การสแกนโฮสต์ Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+ตรวจสอบสถานะและสาเหตุที่ข้อมูลขาดใน `collection.json` (`status`, `issues`). **0** — สำเร็จ · **3** — ได้ผลบางส่วน · **2** — ล้มเหลว.
+
+บน macOS และ Windows รหัส 3 พร้อม `platform_scope` หมายถึงขอบเขตการเก็บข้อมูลจำกัด โปรดตรวจสอบปัญหาอื่นด้วย
+
+หลังตั้งค่า `PATH` ให้แทน `./koda-bom` ด้วย `koda-bom` ในตัวอย่างด้านล่าง สคริปต์เสริมอยู่ในแพ็กเกจออฟไลน์
 
 ใช้ไบนารี `koda-bom` ที่บิลด์สำหรับ OS และ CPU เป้าหมาย คำสั่ง Linux `scan` เก็บแพ็กเกจและฮาร์ดแวร์โฮสต์ ส่วน Windows/macOS `platform-inventory` เรียกเครื่องมือบัญชีรายการในเครื่องที่ OS จัดให้
 

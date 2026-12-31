@@ -20,6 +20,21 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## Primeira execução
+
+[Instalação e primeira execução](README.pt.md)
+
+O instalador mostra o caminho do executável e mantém `PATH` intacto. Use o caminho completo imediatamente ou aplique este ajuste em cada novo terminal para usar o comando curto. Não é preciso instalar Go nem reiniciar.
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+Após configurar `PATH`, substitua `./koda-bom` por `koda-bom` nos exemplos. Os scripts auxiliares estão no pacote offline.
+
+Consulte o estado e os problemas em `collection.json` (`status`, `issues`). **0** — concluído · **3** — parcial · **2** — falha.
+
+No macOS e no Windows, o código 3 com `platform_scope` indica cobertura limitada. Verifique também os outros problemas.
+
 ## 0.1.17 · Hashes dos pesos
 
 Adicione estas opções no Linux. Apenas registros assinados de arquivos concluídos e inalterados desde a mesma inicialização são reutilizados. Arquivos interrompidos são relidos do início. Mantenha as chaves fora do alvo. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`

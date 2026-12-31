@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[Kurulum ve ilk çalıştırma](README.tr.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| Linux ana makine taraması | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`, `issues`). **0** — tamamlandı · **3** — kısmi sonuç · **2** — başarısız.
+
+macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsamın sınırlı olduğunu gösterir. Diğer sorunları da inceleyin.
+
+`PATH` ayarından sonra örneklerdeki `./koda-bom` yerine `koda-bom` kullanın. Yardımcı betikler çevrimdışı arşivde bulunur.
 
 Hedef işletim sistemi ve CPU için derlenmiş `koda-bom` kullanın. Linux `scan` paketleri ve donanımı toplar. Windows/macOS `platform-inventory`, sistemin yerel envanter araçlarını çağırır.
 

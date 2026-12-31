@@ -20,6 +20,16 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[安装与首次运行](README.zh.md)
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Linux 主机采集 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+查看状态和缺失原因的文件 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分采集 · **2** — 失败.
+
+macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platform_scope`。请同时检查其他问题。
 
 本表描述可识别的证据。每次运行请查看 `collection.json` 的状态与原因。完整性取决于可读元数据、安装形式及权限。漏洞判断需要匹配公告证据。
 

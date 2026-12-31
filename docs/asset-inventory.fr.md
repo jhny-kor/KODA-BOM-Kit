@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[Installation et première exécution](README.fr.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| Analyse de l’hôte Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Consultez l’état et les anomalies dans `collection.json` (`status`, `issues`). **0** — terminé · **3** — partiel · **2** — échec.
+
+Sous macOS et Windows, le code 3 avec `platform_scope` indique une couverture limitée. Vérifiez aussi les autres anomalies.
+
+Après avoir configuré `PATH`, remplacez `./koda-bom` par `koda-bom` dans les exemples. Les scripts auxiliaires sont fournis dans l’archive hors ligne.
 
 Utilisez `koda-bom` compilé pour le système et le CPU cibles. Sous Linux, `scan` collecte paquets et matériel. Sous Windows/macOS, `platform-inventory` appelle les outils locaux du système.
 

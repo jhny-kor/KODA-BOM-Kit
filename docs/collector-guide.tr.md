@@ -20,6 +20,21 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## İlk çalıştırma
+
+[Kurulum ve ilk çalıştırma](README.tr.md)
+
+Kurucu yürütülebilir dosyanın yolunu gösterir ve `PATH` değerini değiştirmez. Tam yolu hemen kullanabilir veya kısa komut için her yeni terminalde aşağıdaki ayarı yapabilirsiniz. Go kurmak veya yeniden başlatmak gerekmez.
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+`PATH` ayarından sonra örneklerdeki `./koda-bom` yerine `koda-bom` kullanın. Yardımcı betikler çevrimdışı arşivde bulunur.
+
+Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`, `issues`). **0** — tamamlandı · **3** — kısmi sonuç · **2** — başarısız.
+
+macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsamın sınırlı olduğunu gösterir. Diğer sorunları da inceleyin.
+
 ## 0.1.17 · Model ağırlığı özetleri
 
 Linux taramasına bu seçenekleri ekleyin. Yalnızca aynı açılışta tamamlanan ve değişmeyen dosyaların imzalı kayıtları kullanılır. Yarım kalan dosyalar baştan okunur. Anahtarları tarama alanının dışında tutun. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`

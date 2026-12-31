@@ -42,19 +42,55 @@ curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.
 "$HOME/.local/bin/koda-bom" version
 ```
 
-- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
-- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
-- 更新 — `bash install.sh --replace` · 移除 — `bash install.sh --uninstall`
+更新 — `bash install.sh --replace` · 移除 — `bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 更新 — `.\install.ps1 -Replace` · 移除 — `.\install.ps1 -Uninstall`
+
+### 首次執行
+
+安裝程式會顯示執行檔路徑，不會修改 `PATH`。可直接使用完整路徑，或在每個新終端機中執行以下設定以使用簡短指令。無須安裝 Go 或重新啟動。
+
+在有寫入權限的目錄中只執行適用於目前系統的指令。最後一行會顯示新建的結果目錄。
+
+**Linux**
+
+```sh
+"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+```
+
+**macOS**
+
+```sh
+"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
+```
+
+**Windows PowerShell**
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+**`PATH` · `koda-bom version`**
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Linux 主機收集 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+查看狀態和缺漏原因的檔案 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分收集 · **2** — 失敗.
+
+macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `platform_scope`。請一併檢查其他問題。
 
 ## 離線安裝 · Linux amd64
 
@@ -74,7 +110,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 )
 ```
 
-## 輸出檔案
+## 輸出檔案 · Linux
 
 最後一行會顯示在 `bom-output/` 下建立的目錄。合併清單位於 `bom.cdx.json`，七份獨立清單則位於 `boms/`。
 

@@ -42,19 +42,55 @@ curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.
 "$HOME/.local/bin/koda-bom" version
 ```
 
-- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
-- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
-- อัปเดต — `bash install.sh --replace` · ถอนการติดตั้ง — `bash install.sh --uninstall`
+อัปเดต — `bash install.sh --replace` · ถอนการติดตั้ง — `bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 อัปเดต — `.\install.ps1 -Replace` · ถอนการติดตั้ง — `.\install.ps1 -Uninstall`
+
+### การเรียกใช้ครั้งแรก
+
+ตัวติดตั้งจะแสดงพาธของไฟล์และไม่เปลี่ยน `PATH` ใช้พาธเต็มได้ทันที หรือตั้งค่าต่อไปนี้ทุกครั้งที่เปิดเทอร์มินัลใหม่เพื่อใช้คำสั่งสั้น ๆ ไม่ต้องติดตั้ง Go หรือรีสตาร์ต
+
+เรียกใช้เฉพาะคำสั่งสำหรับระบบของคุณในโฟลเดอร์ที่เขียนได้ บรรทัดสุดท้ายแสดงโฟลเดอร์ผลลัพธ์ใหม่
+
+**Linux**
+
+```sh
+"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+```
+
+**macOS**
+
+```sh
+"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
+```
+
+**Windows PowerShell**
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+**`PATH` · `koda-bom version`**
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| การสแกนโฮสต์ Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+ตรวจสอบสถานะและสาเหตุที่ข้อมูลขาดใน `collection.json` (`status`, `issues`). **0** — สำเร็จ · **3** — ได้ผลบางส่วน · **2** — ล้มเหลว.
+
+บน macOS และ Windows รหัส 3 พร้อม `platform_scope` หมายถึงขอบเขตการเก็บข้อมูลจำกัด โปรดตรวจสอบปัญหาอื่นด้วย
 
 ## ติดตั้งแบบออฟไลน์ · Linux amd64
 
@@ -74,7 +110,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 )
 ```
 
-## ไฟล์ผลลัพธ์
+## ไฟล์ผลลัพธ์ · Linux
 
 บรรทัดสุดท้ายจะแสดงพาธของไดเรกทอรีที่สร้างขึ้นใน `bom-output/` เปิด `bom.cdx.json` เพื่อดูรายการรวม ส่วนรายการทั้งเจ็ดประเภทอยู่ใน `boms/`
 

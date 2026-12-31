@@ -42,19 +42,55 @@ curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.
 "$HOME/.local/bin/koda-bom" version
 ```
 
-- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
-- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
-- Cập nhật — `bash install.sh --replace` · Gỡ cài đặt — `bash install.sh --uninstall`
+Cập nhật — `bash install.sh --replace` · Gỡ cài đặt — `bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 Cập nhật — `.\install.ps1 -Replace` · Gỡ cài đặt — `.\install.ps1 -Uninstall`
+
+### Lần chạy đầu tiên
+
+Trình cài đặt hiển thị đường dẫn tệp thực thi và giữ nguyên `PATH`. Bạn có thể dùng ngay đường dẫn đầy đủ hoặc thiết lập như sau trong mỗi cửa sổ dòng lệnh mới để dùng lệnh ngắn. Không cần cài Go hay khởi động lại.
+
+Chỉ chạy lệnh cho hệ điều hành của bạn trong thư mục có quyền ghi. Dòng cuối hiển thị thư mục kết quả mới.
+
+**Linux**
+
+```sh
+"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+```
+
+**macOS**
+
+```sh
+"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
+```
+
+**Windows PowerShell**
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+**`PATH` · `koda-bom version`**
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Quét máy Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
+
+Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
 
 ## Cài đặt ngoại tuyến · Linux amd64
 
@@ -74,7 +110,7 @@ Tải gói nén Linux amd64 cùng tệp SHA-256 tương ứng. Chép cả hai v�
 )
 ```
 
-## Các tệp kết quả
+## Các tệp kết quả · Linux
 
 Dòng cuối hiển thị đường dẫn đến thư mục vừa tạo trong `bom-output/`. Mở `bom.cdx.json` để xem bảng kê hợp nhất. Bảy bảng kê riêng nằm trong `boms/`.
 

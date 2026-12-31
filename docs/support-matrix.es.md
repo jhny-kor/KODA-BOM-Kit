@@ -20,6 +20,16 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[Instalación y primera ejecución](README.es.md)
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Análisis del equipo Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Consulta el estado y las incidencias en `collection.json` (`status`, `issues`). **0** — completo · **3** — parcial · **2** — fallo.
+
+En macOS y Windows, el código 3 con `platform_scope` indica una cobertura limitada. Revisa también las demás incidencias.
 
 La matriz describe evidencias identificables. Consulte estados y motivos en `collection.json`. La exhaustividad depende de metadatos legibles, formato y permisos. La evaluación de vulnerabilidades necesita avisos coincidentes.
 

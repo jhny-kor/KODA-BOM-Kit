@@ -20,6 +20,16 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[Installation and first run](../README.md)
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Linux host scan | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Check status and issues in `collection.json` (`status`, `issues`). **0** — complete · **3** — partial results · **2** — failed.
+
+On macOS and Windows, code 3 with `platform_scope` means the inventory covers only part of the system. Review other issues separately.
 
 This matrix describes identifiable evidence. Review the status and reasons in `collection.json` for each run. Completeness depends on readable metadata, installation format and permissions. Vulnerability assessment requires matching advisory evidence.
 

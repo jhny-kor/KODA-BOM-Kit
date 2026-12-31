@@ -20,6 +20,21 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## インストール後の初回実行
+
+[インストールと初回実行](README.ja.md)
+
+インストーラーは実行ファイルのパスを表示し、`PATH` は変更しません。フルパスですぐ実行できます。短いコマンドを使う場合は端末を開くたびに以下を設定します。Go の導入や再起動は不要です。
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+`PATH` 設定後は以下の `./koda-bom` を `koda-bom` に置き換えてください。補助スクリプトはオフライン版に含まれます。
+
+状態と不足の理由を確認するファイル `collection.json` (`status`, `issues`). **0** — 完了 · **3** — 部分収集 · **2** — 失敗.
+
+macOS と Windows では収集範囲が限定されるため、終了コード 3 と `platform_scope` が表示されます。他の問題も確認してください。
+
 ## 0.1.17 · モデル重みのハッシュ
 
 Linux の収集コマンドに追加します。同じ起動中に完了した変更のないファイルの署名済み記録だけを再利用します。中断したファイルは先頭から読み直します。鍵は対象外に置きます。 `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`

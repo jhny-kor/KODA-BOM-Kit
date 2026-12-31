@@ -42,19 +42,55 @@ curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.
 "$HOME/.local/bin/koda-bom" version
 ```
 
-- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
-- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
-- 업데이트 — `bash install.sh --replace` · 삭제 — `bash install.sh --uninstall`
+업데이트 — `bash install.sh --replace` · 삭제 — `bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 업데이트 — `.\install.ps1 -Replace` · 삭제 — `.\install.ps1 -Uninstall`
+
+### 설치 후 첫 실행
+
+설치 스크립트는 실행파일 경로를 출력하며 `PATH`를 변경하지 않습니다. 전체 경로로 바로 실행하거나 새 터미널을 열 때마다 아래 설정으로 짧은 명령을 사용하세요. Go 설치나 재부팅은 필요 없습니다.
+
+쓰기 권한이 있는 폴더에서 운영체제에 맞는 명령 하나만 실행하세요. 마지막 줄에 새 결과 폴더 경로가 표시됩니다.
+
+**Linux**
+
+```sh
+"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+```
+
+**macOS**
+
+```sh
+"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
+```
+
+**Windows PowerShell**
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+**`PATH` · `koda-bom version`**
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Linux 호스트 수집 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+상태와 누락 사유는 다음 파일에서 확인하세요 `collection.json` (`status`, `issues`). **0** — 완료 · **3** — 부분 수집 · **2** — 실패.
+
+macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
 
 ## 폐쇄망 설치 · Linux amd64
 
@@ -74,7 +110,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 )
 ```
 
-## 수집 결과
+## 수집 결과 · Linux
 
 마지막 줄에 `bom-output/` 아래에 생성된 디렉터리 경로가 표시됩니다. 병합본은 `bom.cdx.json`, 개별 BOM 7종은 `boms/`에 있습니다.
 

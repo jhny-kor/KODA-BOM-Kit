@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[インストールと初回実行](README.ja.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| Linux ホストの収集 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+状態と不足の理由を確認するファイル `collection.json` (`status`, `issues`). **0** — 完了 · **3** — 部分収集 · **2** — 失敗.
+
+macOS と Windows では収集範囲が限定されるため、終了コード 3 と `platform_scope` が表示されます。他の問題も確認してください。
+
+`PATH` 設定後は以下の `./koda-bom` を `koda-bom` に置き換えてください。補助スクリプトはオフライン版に含まれます。
 
 対象OS・CPU用の `koda-bom` を使います。Linuxの `scan` はパッケージとホスト機器を収集します。Windows/macOSの `platform-inventory` はOSのローカルインベントリツールを呼び出します。
 

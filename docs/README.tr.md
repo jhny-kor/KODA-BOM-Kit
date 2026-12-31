@@ -42,19 +42,55 @@ curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.
 "$HOME/.local/bin/koda-bom" version
 ```
 
-- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
-- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
-- Güncelle — `bash install.sh --replace` · Kaldır — `bash install.sh --uninstall`
+Güncelle — `bash install.sh --replace` · Kaldır — `bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 Güncelle — `.\install.ps1 -Replace` · Kaldır — `.\install.ps1 -Uninstall`
+
+### İlk çalıştırma
+
+Kurucu yürütülebilir dosyanın yolunu gösterir ve `PATH` değerini değiştirmez. Tam yolu hemen kullanabilir veya kısa komut için her yeni terminalde aşağıdaki ayarı yapabilirsiniz. Go kurmak veya yeniden başlatmak gerekmez.
+
+Yazma izniniz olan bir dizinde yalnızca sisteminize uygun komutu çalıştırın. Son satır yeni sonuç dizinini gösterir.
+
+**Linux**
+
+```sh
+"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+```
+
+**macOS**
+
+```sh
+"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
+```
+
+**Windows PowerShell**
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+**`PATH` · `koda-bom version`**
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Linux ana makine taraması | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`, `issues`). **0** — tamamlandı · **3** — kısmi sonuç · **2** — başarısız.
+
+macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsamın sınırlı olduğunu gösterir. Diğer sorunları da inceleyin.
 
 ## Çevrimdışı kurulum · Linux amd64
 
@@ -74,7 +110,7 @@ Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her 
 )
 ```
 
-## Çıktı dosyaları
+## Çıktı dosyaları · Linux
 
 Son satırda `bom-output/` altında oluşturulan dizin gösterilir. Birleşik envanteri görmek için `bom.cdx.json` dosyasını açın. Yedi ayrı liste `boms/` dizinindedir.
 

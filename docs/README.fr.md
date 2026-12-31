@@ -42,19 +42,55 @@ curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.
 "$HOME/.local/bin/koda-bom" version
 ```
 
-- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
-- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
-- Mettre à jour — `bash install.sh --replace` · Désinstaller — `bash install.sh --uninstall`
+Mettre à jour — `bash install.sh --replace` · Désinstaller — `bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 Mettre à jour — `.\install.ps1 -Replace` · Désinstaller — `.\install.ps1 -Uninstall`
+
+### Première exécution
+
+Le programme affiche le chemin de l’exécutable et conserve `PATH`. Utilisez directement le chemin complet ou appliquez ce réglage dans chaque nouveau terminal pour utiliser la commande courte. Aucune installation de Go ni aucun redémarrage ne sont nécessaires.
+
+Dans un dossier accessible en écriture, lancez uniquement la commande de votre système. La dernière ligne indique le nouveau dossier de résultats.
+
+**Linux**
+
+```sh
+"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+```
+
+**macOS**
+
+```sh
+"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
+```
+
+**Windows PowerShell**
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+**`PATH` · `koda-bom version`**
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Analyse de l’hôte Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Consultez l’état et les anomalies dans `collection.json` (`status`, `issues`). **0** — terminé · **3** — partiel · **2** — échec.
+
+Sous macOS et Windows, le code 3 avec `platform_scope` indique une couverture limitée. Vérifiez aussi les autres anomalies.
 
 ## Installation hors ligne · Linux amd64
 
@@ -74,7 +110,7 @@ Téléchargez l’archive Linux amd64 et son fichier SHA-256. Transférez les de
 )
 ```
 
-## Fichiers produits
+## Fichiers produits · Linux
 
 La dernière ligne indique le répertoire créé dans `bom-output/`. Ouvrez `bom.cdx.json` pour consulter l’inventaire fusionné. Les sept nomenclatures individuelles se trouvent dans `boms/`.
 

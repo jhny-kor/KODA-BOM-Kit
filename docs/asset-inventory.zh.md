@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[安装与首次运行](README.zh.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| Linux 主机采集 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+查看状态和缺失原因的文件 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分采集 · **2** — 失败.
+
+macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platform_scope`。请同时检查其他问题。
+
+设置 `PATH` 后，将下方示例中的 `./koda-bom` 换成 `koda-bom`。辅助脚本随离线压缩包提供。
 
 使用为目标OS和CPU构建的 `koda-bom`。Linux的 `scan` 采集包和主机硬件。Windows/macOS的 `platform-inventory` 调用操作系统提供的本地清单工具。
 

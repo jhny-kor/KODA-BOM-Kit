@@ -20,7 +20,22 @@
 </p>
 <!-- /koda-doc-nav -->
 
-처음 실행할 때는 [폐쇄망 반입 및 결과 확인](air-gapped.ko.md)을 참고하세요. 아래 예시는 실행 파일 또는 소스 트리를 기준으로 합니다.
+## 설치 후 첫 실행
+
+[설치와 첫 실행](README.ko.md)
+
+설치 스크립트는 실행파일 경로를 출력하며 `PATH`를 변경하지 않습니다. 전체 경로로 바로 실행하거나 새 터미널을 열 때마다 아래 설정으로 짧은 명령을 사용하세요. Go 설치나 재부팅은 필요 없습니다.
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+`PATH` 설정 후 아래 예시의 `./koda-bom`를 `koda-bom`로 바꾸세요. 보조 스크립트는 폐쇄망 압축파일에 포함됩니다.
+
+상태와 누락 사유는 다음 파일에서 확인하세요 `collection.json` (`status`, `issues`). **0** — 완료 · **3** — 부분 수집 · **2** — 실패.
+
+macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
+
+폐쇄망 서버에서는 [폐쇄망 반입 및 결과 확인](air-gapped.ko.md)을 참고하세요.
 
 ## 0.1.17 · 모델 가중치 해시
 

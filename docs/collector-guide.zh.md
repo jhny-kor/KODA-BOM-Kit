@@ -20,6 +20,21 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## 首次运行
+
+[安装与首次运行](README.zh.md)
+
+安装程序会显示可执行文件路径，不会修改 `PATH`。可直接使用完整路径运行，或在每个新终端中执行以下设置以使用短命令。无需安装 Go 或重启。
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+设置 `PATH` 后，将下方示例中的 `./koda-bom` 换成 `koda-bom`。辅助脚本随离线压缩包提供。
+
+查看状态和缺失原因的文件 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分采集 · **2** — 失败.
+
+macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platform_scope`。请同时检查其他问题。
+
 ## 0.1.17 · 模型权重哈希
 
 将以下选项添加到 Linux 采集命令。仅复用本次启动以来未更改文件的已签名完成记录。中断的文件从头读取。密钥放在采集范围外。 `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`

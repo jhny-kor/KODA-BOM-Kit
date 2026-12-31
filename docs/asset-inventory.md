@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[Installation and first run](../README.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| Linux host scan | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Check status and issues in `collection.json` (`status`, `issues`). **0** — complete · **3** — partial results · **2** — failed.
+
+On macOS and Windows, code 3 with `platform_scope` means the inventory covers only part of the system. Review other issues separately.
+
+For the examples below, replace `./koda-bom` with `koda-bom` after setting `PATH`. The helper scripts come with the offline archive.
 
 Use the `koda-bom` binary built for the target OS and CPU. Linux `scan` collects packages and host hardware. The Windows/macOS `platform-inventory` command calls local inventory tools provided by the OS.
 

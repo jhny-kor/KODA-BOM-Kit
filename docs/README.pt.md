@@ -42,19 +42,55 @@ curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.
 "$HOME/.local/bin/koda-bom" version
 ```
 
-- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
-- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
-- Atualizar — `bash install.sh --replace` · Desinstalar — `bash install.sh --uninstall`
+Atualizar — `bash install.sh --replace` · Desinstalar — `bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 Atualizar — `.\install.ps1 -Replace` · Desinstalar — `.\install.ps1 -Uninstall`
+
+### Primeira execução
+
+O instalador mostra o caminho do executável e mantém `PATH` intacto. Use o caminho completo imediatamente ou aplique este ajuste em cada novo terminal para usar o comando curto. Não é preciso instalar Go nem reiniciar.
+
+Em uma pasta com permissão de escrita, execute apenas o comando do seu sistema. A última linha mostra a nova pasta de resultados.
+
+**Linux**
+
+```sh
+"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+```
+
+**macOS**
+
+```sh
+"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
+```
+
+**Windows PowerShell**
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+**`PATH` · `koda-bom version`**
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Coleta do host Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Consulte o estado e os problemas em `collection.json` (`status`, `issues`). **0** — concluído · **3** — parcial · **2** — falha.
+
+No macOS e no Windows, o código 3 com `platform_scope` indica cobertura limitada. Verifique também os outros problemas.
 
 ## Instalação offline · Linux amd64
 
@@ -74,7 +110,7 @@ Baixe o pacote para Linux amd64 e o arquivo SHA-256 correspondente. Transfira am
 )
 ```
 
-## Arquivos gerados
+## Arquivos gerados · Linux
 
 A última linha mostra o diretório criado em `bom-output/`. Abra `bom.cdx.json` para consultar o inventário consolidado. As sete listas individuais ficam em `boms/`.
 

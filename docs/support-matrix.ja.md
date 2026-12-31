@@ -20,6 +20,16 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[インストールと初回実行](README.ja.md)
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Linux ホストの収集 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+状態と不足の理由を確認するファイル `collection.json` (`status`, `issues`). **0** — 完了 · **3** — 部分収集 · **2** — 失敗.
+
+macOS と Windows では収集範囲が限定されるため、終了コード 3 と `platform_scope` が表示されます。他の問題も確認してください。
 
 識別できる証拠を示します。各回の状態と理由を `collection.json` で確認してください。収集範囲は読めるメタデータ、インストール形式、権限に依存します。脆弱性評価には勧告との照合が必要です。
 

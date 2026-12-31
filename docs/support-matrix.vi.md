@@ -20,6 +20,16 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[Cài đặt và chạy lần đầu](README.vi.md)
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Quét máy Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
+
+Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
 
 Bảng này mô tả các bằng chứng có thể nhận diện. Kiểm tra trạng thái và lý do trong `collection.json` của từng lần chạy. Độ đầy đủ phụ thuộc vào siêu dữ liệu đọc được, cách cài đặt và quyền truy cập. Đánh giá lỗ hổng cần khuyến cáo phù hợp với những gì đã quan sát.
 

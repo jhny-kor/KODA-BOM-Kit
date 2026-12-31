@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[Cài đặt và chạy lần đầu](README.vi.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| Quét máy Linux | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
+
+Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
+
+Sau khi đặt `PATH`, thay `./koda-bom` bằng `koda-bom` trong các ví dụ. Các tập lệnh hỗ trợ nằm trong gói ngoại tuyến.
 
 Dùng tệp thực thi `koda-bom` được biên dịch cho đúng hệ điều hành và CPU của máy đích. Trên Linux, `scan` thu thập các gói và phần cứng của máy chủ. Trên Windows hoặc macOS, `platform-inventory` gọi các công cụ kiểm kê cục bộ do hệ điều hành cung cấp.
 

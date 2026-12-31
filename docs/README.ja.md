@@ -42,19 +42,55 @@ curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.
 "$HOME/.local/bin/koda-bom" version
 ```
 
-- Linux — `"$HOME/.local/bin/koda-bom" --output-dir ./bom-output`
-- macOS — `"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output`
-- 更新 — `bash install.sh --replace` · 削除 — `bash install.sh --uninstall`
+更新 — `bash install.sh --replace` · 削除 — `bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 更新 — `.\install.ps1 -Replace` · 削除 — `.\install.ps1 -Uninstall`
+
+### インストール後の初回実行
+
+インストーラーは実行ファイルのパスを表示し、`PATH` は変更しません。フルパスですぐ実行できます。短いコマンドを使う場合は端末を開くたびに以下を設定します。Go の導入や再起動は不要です。
+
+書き込み可能な場所で対象 OS のコマンドだけを実行してください。最終行に新しい結果フォルダーが表示されます。
+
+**Linux**
+
+```sh
+"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+```
+
+**macOS**
+
+```sh
+"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
+```
+
+**Windows PowerShell**
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
+```
+
+**`PATH` · `koda-bom version`**
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Linux ホストの収集 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+状態と不足の理由を確認するファイル `collection.json` (`status`, `issues`). **0** — 完了 · **3** — 部分収集 · **2** — 失敗.
+
+macOS と Windows では収集範囲が限定されるため、終了コード 3 と `platform_scope` が表示されます。他の問題も確認してください。
 
 ## オフラインインストール · Linux amd64
 
@@ -74,7 +110,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 )
 ```
 
-## 出力ファイル
+## 出力ファイル · Linux
 
 最後の行に、`bom-output/` 配下に作成したディレクトリが表示されます。統合版は `bom.cdx.json`、7 種類の個別 BOM は `boms/` にあります。
 

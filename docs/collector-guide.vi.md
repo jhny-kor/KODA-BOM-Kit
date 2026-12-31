@@ -20,6 +20,21 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## Lần chạy đầu tiên
+
+[Cài đặt và chạy lần đầu](README.vi.md)
+
+Trình cài đặt hiển thị đường dẫn tệp thực thi và giữ nguyên `PATH`. Bạn có thể dùng ngay đường dẫn đầy đủ hoặc thiết lập như sau trong mỗi cửa sổ dòng lệnh mới để dùng lệnh ngắn. Không cần cài Go hay khởi động lại.
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+Sau khi đặt `PATH`, thay `./koda-bom` bằng `koda-bom` trong các ví dụ. Các tập lệnh hỗ trợ nằm trong gói ngoại tuyến.
+
+Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
+
+Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
+
 ## 0.1.17 · Hàm băm trọng số
 
 Thêm các tùy chọn sau trên Linux. Chỉ dùng lại bản ghi đã ký của tệp hoàn tất và không đổi trong cùng lần khởi động. Tệp gián đoạn sẽ được đọc lại từ đầu. Đặt khóa ngoài phạm vi quét. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`

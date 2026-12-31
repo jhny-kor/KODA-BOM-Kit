@@ -20,6 +20,16 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[安裝與首次執行](README.zh-hant.md)
+
+| OS | `bom-output/<run>/` |
+|---|---|
+| Linux 主機收集 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+查看狀態和缺漏原因的檔案 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分收集 · **2** — 失敗.
+
+macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `platform_scope`。請一併檢查其他問題。
 
 本表描述可識別的證據。每次運行請查看 `collection.json` 的狀態與原因。完整性取決於可讀元數據、安裝形式及權限。漏洞判斷需要匹配公告證據。
 

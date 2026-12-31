@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[安裝與首次執行](README.zh-hant.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| Linux 主機收集 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+查看狀態和缺漏原因的檔案 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分收集 · **2** — 失敗.
+
+macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `platform_scope`。請一併檢查其他問題。
+
+設定 `PATH` 後，將下方範例中的 `./koda-bom` 換成 `koda-bom`。輔助指令碼隨離線壓縮檔提供。
 
 使用為目標OS和CPU構建的 `koda-bom`。Linux的 `scan` 採集包和主機硬件。Windows/macOS的 `platform-inventory` 調用操作系統提供的本地清單工具。
 

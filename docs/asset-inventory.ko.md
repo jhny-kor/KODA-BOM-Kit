@@ -20,6 +20,18 @@
 </p>
 <!-- /koda-doc-nav -->
 
+[설치와 첫 실행](README.ko.md)
+
+| OS | `reports/<run>/` |
+|---|---|
+| Linux 호스트 수집 | `bom.cdx.json` · `boms/` · `collection.json` |
+| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+
+상태와 누락 사유는 다음 파일에서 확인하세요 `collection.json` (`status`, `issues`). **0** — 완료 · **3** — 부분 수집 · **2** — 실패.
+
+macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
+
+`PATH` 설정 후 아래 예시의 `./koda-bom`를 `koda-bom`로 바꾸세요. 보조 스크립트는 폐쇄망 압축파일에 포함됩니다.
 
 대상 OS와 CPU 종류에 맞는 `koda-bom` 실행 파일 한 개를 사용합니다. Linux에서는 기존 `scan` 명령으로 패키지와 호스트 하드웨어를 함께 수집합니다. Windows와 macOS용 실행 파일의 `platform-inventory`는 운영체제가 제공하는 로컬 인벤토리 도구를 호출합니다.
 

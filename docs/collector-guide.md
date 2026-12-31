@@ -20,6 +20,21 @@
 </p>
 <!-- /koda-doc-nav -->
 
+## First run
+
+[Installation and first run](../README.md)
+
+The installer prints the executable path and leaves `PATH` unchanged. Use the full path immediately, or run the following in each new terminal to use the short command. No Go installation or restart is needed.
+
+- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
+- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+
+For the examples below, replace `./koda-bom` with `koda-bom` after setting `PATH`. The helper scripts come with the offline archive.
+
+Check status and issues in `collection.json` (`status`, `issues`). **0** — complete · **3** — partial results · **2** — failed.
+
+On macOS and Windows, code 3 with `platform_scope` means the inventory covers only part of the system. Review other issues separately.
+
 ## 0.1.17 · Model weight hashes
 
 Append these flags to a Linux scan. Only signed entries for unchanged files from the same boot are reusable. Interrupted files restart from the beginning. Keep cache keys outside the scan target. `--hash-model-weights --hash-cache DIR --hash-cache-private-key KEY --hash-cache-public-key PUB`
