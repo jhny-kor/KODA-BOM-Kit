@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [Installation and first run](../README.md)
 
-The installer prints the executable path and leaves `PATH` unchanged. Use the full path immediately, or run the following in each new terminal to use the short command. No Go installation or restart is needed.
+The installer adds the command to your user `PATH`. Run the commands below in Bash, Zsh or Windows PowerShell. Keep the installer for updates and removal.
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+Run `koda-bom` in a writable directory. Linux scans the host. macOS and Windows collect basic system and application inventory. The last line shows the new results folder under `./bom-output/`.
 
-For the examples below, replace `./koda-bom` with `koda-bom` after setting `PATH`. The helper scripts come with the offline archive.
+```sh
+koda-bom
+```
+
+Uninstall removes only the `PATH` entry added by the installer. Existing entries and reports stay in place. Reopen other terminals to pick up the change.
+
+Use `koda-bom` in place of `./koda-bom` after installation. The offline archive includes the helper scripts.
 
 Check status and issues in `collection.json` (`status`, `issues`). **0** — complete · **3** — partial results · **2** — failed.
 
@@ -175,7 +180,7 @@ The collector does not sign its output. For an author signature, sign `SHA256SUM
 The release build uses Go and Python 3 on the build host. Go 1.26.11 was used for this release. Use a verified Go binary and SHA-256 for an alternate toolchain. Offline builds require a populated module cache. The release archive targets Linux amd64, and the source also builds for Linux ARM64. Build provenance is written to `release.json`.
 
 ```sh
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

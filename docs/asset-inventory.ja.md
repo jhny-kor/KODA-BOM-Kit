@@ -15,12 +15,14 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [インストールと初回実行](README.ja.md)
+
+書き込み可能な場所で `koda-bom` を実行します。Linux ではホストを、macOS と Windows ではシステムとアプリの基本情報を収集します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@
 
 macOS と Windows では収集範囲が限定されるため、終了コード 3 と `platform_scope` が表示されます。他の問題も確認してください。
 
-`PATH` 設定後は以下の `./koda-bom` を `koda-bom` に置き換えてください。補助スクリプトはオフライン版に含まれます。
+インストール後は例の `./koda-bom` を `koda-bom` に置き換えます。補助スクリプトはオフライン版に含まれます。
 
 対象OS・CPU用の `koda-bom` を使います。Linuxの `scan` はパッケージとホスト機器を収集します。Windows/macOSの `platform-inventory` はOSのローカルインベントリツールを呼び出します。
 

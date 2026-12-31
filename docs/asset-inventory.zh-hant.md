@@ -15,12 +15,14 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [安裝與首次執行](README.zh-hant.md)
+
+在可寫入的目錄中執行 `koda-bom`。Linux 掃描主機，macOS 和 Windows 收集基本系統和應用程式資訊。最後一行顯示 `./bom-output/` 下新建的結果目錄。
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@
 
 macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `platform_scope`。請一併檢查其他問題。
 
-設定 `PATH` 後，將下方範例中的 `./koda-bom` 換成 `koda-bom`。輔助指令碼隨離線壓縮檔提供。
+安裝後請將範例中的 `./koda-bom` 換成 `koda-bom`。離線壓縮檔包含輔助指令碼。
 
 使用為目標OS和CPU構建的 `koda-bom`。Linux的 `scan` 採集包和主機硬件。Windows/macOS的 `platform-inventory` 調用操作系統提供的本地清單工具。
 

@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [Instalación y primera ejecución](README.es.md)
 
-El instalador muestra la ruta del ejecutable y conserva `PATH`. Puedes usar la ruta completa de inmediato o aplicar este ajuste en cada terminal nueva para usar el comando corto. No hace falta instalar Go ni reiniciar.
+El instalador añade el comando al `PATH` del usuario. Usa Bash, Zsh o Windows PowerShell y conserva el script para actualizar o desinstalar.
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+Ejecuta `koda-bom` en un directorio con permiso de escritura. Linux analiza el equipo. macOS y Windows recopilan datos básicos del sistema y las aplicaciones. La última línea indica la nueva carpeta de resultados en `./bom-output/`.
 
-Tras configurar `PATH`, sustituye `./koda-bom` por `koda-bom` en los ejemplos. El archivo sin conexión incluye los scripts auxiliares.
+```sh
+koda-bom
+```
+
+La desinstalación quita solo la entrada de `PATH` añadida por el instalador. Conserva las rutas anteriores y los informes. Vuelve a abrir las demás terminales.
+
+Tras instalar, usa `koda-bom` en lugar de `./koda-bom` en los ejemplos. El paquete sin conexión incluye los scripts auxiliares.
 
 Consulta el estado y las incidencias en `collection.json` (`status`, `issues`). **0** — completo · **3** — parcial · **2** — fallo.
 
@@ -175,7 +180,7 @@ El recopilador no firma su salida. Para una firma del autor, firma `SHA256SUMS` 
 La compilación de la distribución usa Go y Python 3. Esta versión se compiló con Go 1.26.11. Si usas otro ejecutable de Go, facilita su ruta y el SHA-256 verificado. Una compilación sin conexión necesita una caché de módulos completa. El archivo distribuido es para Linux amd64 y el código también se compila para Linux ARM64. La procedencia de la compilación se guarda en `release.json`.
 
 ```sh
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [설치와 첫 실행](README.ko.md)
 
-설치 스크립트는 실행파일 경로를 출력하며 `PATH`를 변경하지 않습니다. 전체 경로로 바로 실행하거나 새 터미널을 열 때마다 아래 설정으로 짧은 명령을 사용하세요. Go 설치나 재부팅은 필요 없습니다.
+설치 스크립트가 사용자 `PATH`에 명령을 등록합니다. Bash, Zsh 또는 Windows PowerShell에서 아래 명령을 실행하세요. 업데이트와 삭제에 쓸 설치 스크립트는 보관하세요.
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. Linux는 호스트 전체를 검사하고 macOS와 Windows는 기본 시스템·앱 정보를 수집합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다.
 
-`PATH` 설정 후 아래 예시의 `./koda-bom`를 `koda-bom`로 바꾸세요. 보조 스크립트는 폐쇄망 압축파일에 포함됩니다.
+```sh
+koda-bom
+```
+
+삭제하면 설치 스크립트가 추가한 `PATH` 항목만 정리됩니다. 기존 경로와 수집 결과는 유지됩니다. 이미 열려 있던 다른 터미널은 다시 여세요.
+
+설치 후에는 예시의 `./koda-bom` 대신 `koda-bom`을 사용하세요. 보조 스크립트는 폐쇄망 압축파일에 포함됩니다.
 
 상태와 누락 사유는 다음 파일에서 확인하세요 `collection.json` (`status`, `issues`). **0** — 완료 · **3** — 부분 수집 · **2** — 실패.
 
@@ -533,10 +538,10 @@ RPM 공급자 같은 기록된 조직은 구성요소의 `supplier`가 됩니다
 
 ```bash
 # 현재 소스의 Linux x86_64 배포용 압축파일 생성
-VERSION=0.2.0 ./scripts/build-release.sh
+VERSION=0.2.1 ./scripts/build-release.sh
 
 # 별도로 검증한 Go 설치본과 미리 반입한 모듈 캐시로 빌드
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 
 # Linux ARM64용 단일 바이너리 빌드

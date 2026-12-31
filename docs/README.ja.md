@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.ja.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,64 +24,48 @@
 <p align="center"><strong>閉域網の Linux ホストから、単一の実行ファイルでソフトウェア、ハードウェア、稼働状況の証跡を収集します。KODA BOM Kit は 7 種類の CycloneDX BOM、統合 BOM、SPDX 形式のソフトウェア一覧を出力します。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>v0.2.0 をダウンロード</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>v0.2.1 をダウンロード</b></a> ·
   原作者 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">公式リポジトリ</a>
 </p>
 
-> **[KODA BOM Kit 0.2.0](collector-guide.ja.md)** — 収集結果の比較、NVIDIA の観測、オフライン署名、モデル重みのハッシュ計算の再開方法を紹介します。
+> **[KODA BOM Kit 0.2.1](collector-guide.ja.md)** — 収集結果の比較、NVIDIA の観測、オフライン署名、モデル重みのハッシュ計算の再開方法を紹介します。
 
 ## GitHub からインストール
 
-最新リリースの SHA-256 を検証し、現在のユーザー用にインストールします。OS に合うコマンドを実行してください。Linux は全体を、macOS と Windows は基本的なシステムとアプリの情報を収集します。
+インストーラーがユーザーの `PATH` にコマンドを登録します。Bash、Zsh または Windows PowerShell で以下を実行し、更新と削除に使うスクリプトを保管してください。
 
-**Linux · macOS** (x86_64 / ARM64)
+インストール前に SHA-256 を確認します。すでにインストール済みの場合は最新のスクリプトを取得し、更新コマンドを実行してください。
+
+**Linux · macOS** (Bash / Zsh · x86_64 / ARM64)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
-"$HOME/.local/bin/koda-bom" version
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh &&
+  bash install.sh && . "$HOME/.local/libexec/koda-bom/path.sh"
 ```
 
-更新 — `bash install.sh --replace` · 削除 — `bash install.sh --uninstall`
+更新 — `bash install.sh --replace && . "$HOME/.local/libexec/koda-bom/path.sh"` · 削除 — `. "$HOME/.local/libexec/koda-bom/unpath.sh" && bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 更新 — `.\install.ps1 -Replace` · 削除 — `.\install.ps1 -Uninstall`
 
+削除時はインストーラーが追加した `PATH` 項目だけを取り除き、既存のパスと結果は残します。ほかの端末は開き直してください。
+
 ### インストール後の初回実行
 
-インストーラーは実行ファイルのパスを表示し、`PATH` は変更しません。フルパスですぐ実行できます。短いコマンドを使う場合は端末を開くたびに以下を設定します。Go の導入や再起動は不要です。
-
-書き込み可能な場所で対象 OS のコマンドだけを実行してください。最終行に新しい結果フォルダーが表示されます。
-
-**Linux**
+書き込み可能な場所で `koda-bom` を実行します。Linux ではホストを、macOS と Windows ではシステムとアプリの基本情報を収集します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。
 
 ```sh
-"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+koda-bom
 ```
 
-**macOS**
-
-```sh
-"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
-```
-
-**Windows PowerShell**
-
-```powershell
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
-```
-
-**`PATH` · `koda-bom version`**
-
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+`koda-bom version` · `koda-bom --help`
 
 | OS | `bom-output/<run>/` |
 |---|---|
@@ -99,7 +83,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -130,7 +114,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

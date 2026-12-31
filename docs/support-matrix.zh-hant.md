@@ -15,12 +15,14 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [安裝與首次執行](README.zh-hant.md)
+
+在可寫入的目錄中執行 `koda-bom`。Linux 掃描主機，macOS 和 Windows 收集基本系統和應用程式資訊。最後一行顯示 `./bom-output/` 下新建的結果目錄。
 
 | OS | `bom-output/<run>/` |
 |---|---|

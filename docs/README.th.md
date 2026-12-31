@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.th.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,64 +24,48 @@
 <p align="center"><strong>เก็บข้อมูลซอฟต์แวร์ ฮาร์ดแวร์ และหลักฐานการทำงานของเครื่อง Linux ด้วยไฟล์ปฏิบัติการเพียงไฟล์เดียวแบบออฟไลน์ KODA BOM Kit สร้างบัญชีรายการส่วนประกอบ CycloneDX เจ็ดประเภท รายการรวม และบัญชีซอฟต์แวร์ในรูปแบบ SPDX</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>ดาวน์โหลด v0.2.0</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>ดาวน์โหลด v0.2.1</b></a> ·
   ผู้เขียนต้นฉบับ <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">คลังโค้ดทางการ</a>
 </p>
 
-> **[KODA BOM Kit 0.2.0](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
+> **[KODA BOM Kit 0.2.1](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
 
 ## ติดตั้งจาก GitHub
 
-สคริปต์ตรวจสอบ SHA-256 และติดตั้งรุ่นล่าสุดสำหรับบัญชีของคุณ ใช้คำสั่งตามระบบปฏิบัติการ Linux รองรับการสแกนเต็มรูปแบบ ส่วน macOS และ Windows เก็บข้อมูลระบบและแอปพื้นฐาน
+ตัวติดตั้งจะเพิ่มคำสั่งใน `PATH` ของผู้ใช้ ใช้ Bash, Zsh หรือ Windows PowerShell และเก็บสคริปต์ไว้สำหรับอัปเดตและถอนการติดตั้ง
 
-**Linux · macOS** (x86_64 / ARM64)
+ตัวติดตั้งจะตรวจสอบ SHA-256 ก่อนติดตั้ง หากติดตั้งแล้วให้ดาวน์โหลดสคริปต์ล่าสุดและใช้คำสั่งอัปเดตแทน
+
+**Linux · macOS** (Bash / Zsh · x86_64 / ARM64)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
-"$HOME/.local/bin/koda-bom" version
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh &&
+  bash install.sh && . "$HOME/.local/libexec/koda-bom/path.sh"
 ```
 
-อัปเดต — `bash install.sh --replace` · ถอนการติดตั้ง — `bash install.sh --uninstall`
+อัปเดต — `bash install.sh --replace && . "$HOME/.local/libexec/koda-bom/path.sh"` · ถอนการติดตั้ง — `. "$HOME/.local/libexec/koda-bom/unpath.sh" && bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 อัปเดต — `.\install.ps1 -Replace` · ถอนการติดตั้ง — `.\install.ps1 -Uninstall`
 
+การถอนการติดตั้งจะลบเฉพาะรายการ `PATH` ที่ตัวติดตั้งเพิ่มไว้ พาธเดิมและรายงานจะยังอยู่ ให้เปิดเทอร์มินัลอื่นที่ค้างไว้ใหม่
+
 ### การเรียกใช้ครั้งแรก
 
-ตัวติดตั้งจะแสดงพาธของไฟล์และไม่เปลี่ยน `PATH` ใช้พาธเต็มได้ทันที หรือตั้งค่าต่อไปนี้ทุกครั้งที่เปิดเทอร์มินัลใหม่เพื่อใช้คำสั่งสั้น ๆ ไม่ต้องติดตั้ง Go หรือรีสตาร์ต
-
-เรียกใช้เฉพาะคำสั่งสำหรับระบบของคุณในโฟลเดอร์ที่เขียนได้ บรรทัดสุดท้ายแสดงโฟลเดอร์ผลลัพธ์ใหม่
-
-**Linux**
+เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ Linux จะสแกนโฮสต์ ส่วน macOS และ Windows จะรวบรวมข้อมูลพื้นฐานของระบบและแอป บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/`
 
 ```sh
-"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+koda-bom
 ```
 
-**macOS**
-
-```sh
-"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
-```
-
-**Windows PowerShell**
-
-```powershell
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
-```
-
-**`PATH` · `koda-bom version`**
-
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+`koda-bom version` · `koda-bom --help`
 
 | OS | `bom-output/<run>/` |
 |---|---|
@@ -99,7 +83,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -130,7 +114,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

@@ -15,12 +15,14 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Installation and first run](../README.md)
+
+Run `koda-bom` in a writable directory. Linux scans the host. macOS and Windows collect basic system and application inventory. The last line shows the new results folder under `./bom-output/`.
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@ Check status and issues in `collection.json` (`status`, `issues`). **0** — com
 
 On macOS and Windows, code 3 with `platform_scope` means the inventory covers only part of the system. Review other issues separately.
 
-For the examples below, replace `./koda-bom` with `koda-bom` after setting `PATH`. The helper scripts come with the offline archive.
+Use `koda-bom` in place of `./koda-bom` after installation. The offline archive includes the helper scripts.
 
 Use the `koda-bom` binary built for the target OS and CPU. Linux `scan` collects packages and host hardware. The Windows/macOS `platform-inventory` command calls local inventory tools provided by the OS.
 

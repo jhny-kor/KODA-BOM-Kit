@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [การติดตั้งและเรียกใช้ครั้งแรก](README.th.md)
 
-ตัวติดตั้งจะแสดงพาธของไฟล์และไม่เปลี่ยน `PATH` ใช้พาธเต็มได้ทันที หรือตั้งค่าต่อไปนี้ทุกครั้งที่เปิดเทอร์มินัลใหม่เพื่อใช้คำสั่งสั้น ๆ ไม่ต้องติดตั้ง Go หรือรีสตาร์ต
+ตัวติดตั้งจะเพิ่มคำสั่งใน `PATH` ของผู้ใช้ ใช้ Bash, Zsh หรือ Windows PowerShell และเก็บสคริปต์ไว้สำหรับอัปเดตและถอนการติดตั้ง
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ Linux จะสแกนโฮสต์ ส่วน macOS และ Windows จะรวบรวมข้อมูลพื้นฐานของระบบและแอป บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/`
 
-หลังตั้งค่า `PATH` ให้แทน `./koda-bom` ด้วย `koda-bom` ในตัวอย่างด้านล่าง สคริปต์เสริมอยู่ในแพ็กเกจออฟไลน์
+```sh
+koda-bom
+```
+
+การถอนการติดตั้งจะลบเฉพาะรายการ `PATH` ที่ตัวติดตั้งเพิ่มไว้ พาธเดิมและรายงานจะยังอยู่ ให้เปิดเทอร์มินัลอื่นที่ค้างไว้ใหม่
+
+หลังติดตั้งให้ใช้ `koda-bom` แทน `./koda-bom` ในตัวอย่าง สคริปต์เสริมอยู่ในแพ็กเกจออฟไลน์
 
 ตรวจสอบสถานะและสาเหตุที่ข้อมูลขาดใน `collection.json` (`status`, `issues`). **0** — สำเร็จ · **3** — ได้ผลบางส่วน · **2** — ล้มเหลว.
 
@@ -175,7 +180,7 @@ KODA SBOM Tracker รับไฟล์ SBOM หนึ่งไฟล์ต่�
 เครื่องบิลด์ต้องมี Go และ Python 3 รุ่นนี้บิลด์ด้วย Go 1.26.11 หากใช้ไฟล์ปฏิบัติการ Go อื่น ให้ระบุพาธและค่า SHA-256 ที่ตรวจสอบแล้ว การบิลด์แบบออฟไลน์ต้องมีแคชโมดูลพร้อมใช้ ไฟล์เผยแพร่จัดทำสำหรับ Linux amd64 และซอร์สโค้ดยังบิลด์สำหรับ Linux ARM64 ได้ ข้อมูลที่มาของการบิลด์อยู่ใน `release.json`
 
 ```sh
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

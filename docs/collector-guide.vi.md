@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [Cài đặt và chạy lần đầu](README.vi.md)
 
-Trình cài đặt hiển thị đường dẫn tệp thực thi và giữ nguyên `PATH`. Bạn có thể dùng ngay đường dẫn đầy đủ hoặc thiết lập như sau trong mỗi cửa sổ dòng lệnh mới để dùng lệnh ngắn. Không cần cài Go hay khởi động lại.
+Trình cài đặt thêm lệnh vào `PATH` của người dùng. Hãy dùng Bash, Zsh hoặc Windows PowerShell và giữ tập lệnh để cập nhật hoặc gỡ cài đặt.
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+Chạy `koda-bom` trong thư mục có quyền ghi. Linux quét máy chủ. macOS và Windows thu thập thông tin cơ bản về hệ thống và ứng dụng. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`.
 
-Sau khi đặt `PATH`, thay `./koda-bom` bằng `koda-bom` trong các ví dụ. Các tập lệnh hỗ trợ nằm trong gói ngoại tuyến.
+```sh
+koda-bom
+```
+
+Khi gỡ cài đặt, chỉ mục `PATH` do trình cài đặt thêm bị xóa. Các đường dẫn có sẵn và báo cáo được giữ lại. Hãy mở lại các cửa sổ dòng lệnh khác.
+
+Sau khi cài đặt, dùng `koda-bom` thay cho `./koda-bom` trong các ví dụ. Gói ngoại tuyến có các tập lệnh hỗ trợ.
 
 Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
 
@@ -175,7 +180,7 @@ Công cụ không ký kết quả đầu ra. Để có chữ ký tác giả, hã
 Máy biên dịch cần Go và Python 3. Phiên bản này được biên dịch bằng Go 1.26.11. Nếu dùng tệp Go khác, hãy cung cấp đường dẫn và SHA-256 đã xác minh. Biên dịch ngoại tuyến yêu cầu bộ đệm mô-đun đã nạp sẵn. Gói phát hành dành cho Linux amd64, còn mã nguồn cũng biên dịch được cho Linux ARM64. Nguồn gốc bản dựng được ghi vào `release.json`.
 
 ```sh
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

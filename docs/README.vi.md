@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.vi.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,64 +24,48 @@
 <p align="center"><strong>Thu thập thông tin phần mềm, phần cứng và bằng chứng vận hành của máy Linux bằng một tệp thực thi ngoại tuyến. KODA BOM Kit tạo bảy bảng kê thành phần CycloneDX, một bảng kê hợp nhất và một danh mục phần mềm theo định dạng SPDX.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>Tải v0.2.0</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>Tải v0.2.1</b></a> ·
   Tác giả gốc <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Kho mã chính thức</a>
 </p>
 
-> **[KODA BOM Kit 0.2.0](collector-guide.vi.md)** — So sánh kết quả, ghi nhận dữ liệu NVIDIA, ký ngoại tuyến và tiếp tục tính hàm băm trọng số mô hình.
+> **[KODA BOM Kit 0.2.1](collector-guide.vi.md)** — So sánh kết quả, ghi nhận dữ liệu NVIDIA, ký ngoại tuyến và tiếp tục tính hàm băm trọng số mô hình.
 
 ## Cài đặt từ GitHub
 
-Tập lệnh kiểm tra SHA-256 và cài bản mới nhất cho tài khoản hiện tại. Dùng lệnh theo hệ điều hành. Linux hỗ trợ quét toàn bộ. macOS và Windows thu thập thông tin cơ bản về hệ thống và ứng dụng.
+Trình cài đặt thêm lệnh vào `PATH` của người dùng. Hãy dùng Bash, Zsh hoặc Windows PowerShell và giữ tập lệnh để cập nhật hoặc gỡ cài đặt.
 
-**Linux · macOS** (x86_64 / ARM64)
+Trình cài đặt kiểm tra SHA-256. Nếu đã cài đặt, hãy tải tập lệnh mới nhất và dùng lệnh cập nhật.
+
+**Linux · macOS** (Bash / Zsh · x86_64 / ARM64)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
-"$HOME/.local/bin/koda-bom" version
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh &&
+  bash install.sh && . "$HOME/.local/libexec/koda-bom/path.sh"
 ```
 
-Cập nhật — `bash install.sh --replace` · Gỡ cài đặt — `bash install.sh --uninstall`
+Cập nhật — `bash install.sh --replace && . "$HOME/.local/libexec/koda-bom/path.sh"` · Gỡ cài đặt — `. "$HOME/.local/libexec/koda-bom/unpath.sh" && bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 Cập nhật — `.\install.ps1 -Replace` · Gỡ cài đặt — `.\install.ps1 -Uninstall`
 
+Khi gỡ cài đặt, chỉ mục `PATH` do trình cài đặt thêm bị xóa. Các đường dẫn có sẵn và báo cáo được giữ lại. Hãy mở lại các cửa sổ dòng lệnh khác.
+
 ### Lần chạy đầu tiên
 
-Trình cài đặt hiển thị đường dẫn tệp thực thi và giữ nguyên `PATH`. Bạn có thể dùng ngay đường dẫn đầy đủ hoặc thiết lập như sau trong mỗi cửa sổ dòng lệnh mới để dùng lệnh ngắn. Không cần cài Go hay khởi động lại.
-
-Chỉ chạy lệnh cho hệ điều hành của bạn trong thư mục có quyền ghi. Dòng cuối hiển thị thư mục kết quả mới.
-
-**Linux**
+Chạy `koda-bom` trong thư mục có quyền ghi. Linux quét máy chủ. macOS và Windows thu thập thông tin cơ bản về hệ thống và ứng dụng. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`.
 
 ```sh
-"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+koda-bom
 ```
 
-**macOS**
-
-```sh
-"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
-```
-
-**Windows PowerShell**
-
-```powershell
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
-```
-
-**`PATH` · `koda-bom version`**
-
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+`koda-bom version` · `koda-bom --help`
 
 | OS | `bom-output/<run>/` |
 |---|---|
@@ -99,7 +83,7 @@ Tải gói nén Linux amd64 cùng tệp SHA-256 tương ứng. Chép cả hai v�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -130,7 +114,7 @@ Một bảng kê có thể trống nếu máy chủ không có bằng chứng t�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

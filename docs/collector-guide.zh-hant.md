@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [安裝與首次執行](README.zh-hant.md)
 
-安裝程式會顯示執行檔路徑，不會修改 `PATH`。可直接使用完整路徑，或在每個新終端機中執行以下設定以使用簡短指令。無須安裝 Go 或重新啟動。
+安裝程式會將指令加入使用者 `PATH`。請在 Bash、Zsh 或 Windows PowerShell 中執行以下指令，並保留指令碼以供更新和解除安裝。
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+在可寫入的目錄中執行 `koda-bom`。Linux 掃描主機，macOS 和 Windows 收集基本系統和應用程式資訊。最後一行顯示 `./bom-output/` 下新建的結果目錄。
 
-設定 `PATH` 後，將下方範例中的 `./koda-bom` 換成 `koda-bom`。輔助指令碼隨離線壓縮檔提供。
+```sh
+koda-bom
+```
+
+解除安裝只會移除安裝程式新增的 `PATH` 項目，保留既有路徑與結果。請重新開啟其他終端機。
+
+安裝後請將範例中的 `./koda-bom` 換成 `koda-bom`。離線壓縮檔包含輔助指令碼。
 
 查看狀態和缺漏原因的檔案 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分收集 · **2** — 失敗.
 
@@ -175,7 +180,7 @@ KODA SBOM Tracker 每次登錄只接受一個 SBOM 檔案。以下上限為 Trac
 建置主機需要 Go 與 Python 3。此版本使用 Go 1.26.11。使用其他 Go 時需提供已驗證的執行檔及 SHA-256。離線建置需要事先填妥的模組快取。發行封存檔適用於 Linux amd64，原始碼也能建置 Linux ARM64 執行檔。建置資訊寫入 `release.json`。
 
 ```sh
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

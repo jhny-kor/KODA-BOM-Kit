@@ -15,12 +15,14 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Instalación y primera ejecución](README.es.md)
+
+Ejecuta `koda-bom` en un directorio con permiso de escritura. Linux analiza el equipo. macOS y Windows recopilan datos básicos del sistema y las aplicaciones. La última línea indica la nueva carpeta de resultados en `./bom-output/`.
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@ Consulta el estado y las incidencias en `collection.json` (`status`, `issues`). 
 
 En macOS y Windows, el código 3 con `platform_scope` indica una cobertura limitada. Revisa también las demás incidencias.
 
-Tras configurar `PATH`, sustituye `./koda-bom` por `koda-bom` en los ejemplos. El archivo sin conexión incluye los scripts auxiliares.
+Tras instalar, usa `koda-bom` en lugar de `./koda-bom` en los ejemplos. El paquete sin conexión incluye los scripts auxiliares.
 
 Use `koda-bom` compilado para el sistema y CPU de destino. En Linux, `scan` recopila paquetes y hardware. `platform-inventory` en Windows/macOS invoca herramientas locales del sistema.
 

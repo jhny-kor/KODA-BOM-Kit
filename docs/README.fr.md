@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.fr.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,64 +24,48 @@
 <p align="center"><strong>Recueillez les données logicielles, matérielles et opérationnelles d’un hôte Linux avec un seul exécutable hors ligne. KODA BOM Kit produit sept nomenclatures CycloneDX, une nomenclature fusionnée et un inventaire logiciel au format SPDX.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>Télécharger la v0.2.0</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>Télécharger la v0.2.1</b></a> ·
   Auteur d’origine <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Dépôt officiel</a>
 </p>
 
-> **[KODA BOM Kit 0.2.0](collector-guide.fr.md)** — Comparez les collectes, relevez les données NVIDIA, signez les résultats hors ligne et reprenez le hachage des poids du modèle.
+> **[KODA BOM Kit 0.2.1](collector-guide.fr.md)** — Comparez les collectes, relevez les données NVIDIA, signez les résultats hors ligne et reprenez le hachage des poids du modèle.
 
 ## Installation depuis GitHub
 
-Le script vérifie le SHA-256 et installe la dernière version pour votre compte. Utilisez la commande de votre système. Linux permet une collecte complète. macOS et Windows recensent le système et les applications de base.
+Le programme ajoute la commande au `PATH` de votre compte. Utilisez Bash, Zsh ou Windows PowerShell et conservez le script pour les mises à jour et la désinstallation.
 
-**Linux · macOS** (x86_64 / ARM64)
+Le script vérifie le SHA-256 avant l’installation. Si le logiciel est déjà installé, téléchargez le dernier script et utilisez la commande de mise à jour.
+
+**Linux · macOS** (Bash / Zsh · x86_64 / ARM64)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
-"$HOME/.local/bin/koda-bom" version
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh &&
+  bash install.sh && . "$HOME/.local/libexec/koda-bom/path.sh"
 ```
 
-Mettre à jour — `bash install.sh --replace` · Désinstaller — `bash install.sh --uninstall`
+Mettre à jour — `bash install.sh --replace && . "$HOME/.local/libexec/koda-bom/path.sh"` · Désinstaller — `. "$HOME/.local/libexec/koda-bom/unpath.sh" && bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 Mettre à jour — `.\install.ps1 -Replace` · Désinstaller — `.\install.ps1 -Uninstall`
 
+La désinstallation supprime uniquement l’entrée de `PATH` ajoutée par le script. Les autres chemins et les rapports sont conservés. Rouvrez les autres terminaux.
+
 ### Première exécution
 
-Le programme affiche le chemin de l’exécutable et conserve `PATH`. Utilisez directement le chemin complet ou appliquez ce réglage dans chaque nouveau terminal pour utiliser la commande courte. Aucune installation de Go ni aucun redémarrage ne sont nécessaires.
-
-Dans un dossier accessible en écriture, lancez uniquement la commande de votre système. La dernière ligne indique le nouveau dossier de résultats.
-
-**Linux**
+Lancez `koda-bom` dans un dossier accessible en écriture. Linux analyse la machine. macOS et Windows collectent les informations de base du système et des applications. La dernière ligne indique le nouveau dossier de résultats dans `./bom-output/`.
 
 ```sh
-"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+koda-bom
 ```
 
-**macOS**
-
-```sh
-"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
-```
-
-**Windows PowerShell**
-
-```powershell
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
-```
-
-**`PATH` · `koda-bom version`**
-
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+`koda-bom version` · `koda-bom --help`
 
 | OS | `bom-output/<run>/` |
 |---|---|
@@ -99,7 +83,7 @@ Téléchargez l’archive Linux amd64 et son fichier SHA-256. Transférez les de
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -130,7 +114,7 @@ Pour relancer la fusion, copiez le répertoire `boms/` entier avec son manifeste
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

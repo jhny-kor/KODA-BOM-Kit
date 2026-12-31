@@ -15,12 +15,14 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Instalação e primeira execução](README.pt.md)
+
+Execute `koda-bom` em uma pasta com permissão de escrita. O Linux verifica o host. O macOS e o Windows coletam dados básicos do sistema e dos aplicativos. A última linha indica a nova pasta de resultados em `./bom-output/`.
 
 | OS | `bom-output/<run>/` |
 |---|---|

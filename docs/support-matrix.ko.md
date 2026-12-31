@@ -15,12 +15,14 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [설치와 첫 실행](README.ko.md)
+
+쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. Linux는 호스트 전체를 검사하고 macOS와 Windows는 기본 시스템·앱 정보를 수집합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다.
 
 | OS | `bom-output/<run>/` |
 |---|---|

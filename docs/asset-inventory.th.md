@@ -15,12 +15,14 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [การติดตั้งและเรียกใช้ครั้งแรก](README.th.md)
+
+เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ Linux จะสแกนโฮสต์ ส่วน macOS และ Windows จะรวบรวมข้อมูลพื้นฐานของระบบและแอป บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/`
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@
 
 บน macOS และ Windows รหัส 3 พร้อม `platform_scope` หมายถึงขอบเขตการเก็บข้อมูลจำกัด โปรดตรวจสอบปัญหาอื่นด้วย
 
-หลังตั้งค่า `PATH` ให้แทน `./koda-bom` ด้วย `koda-bom` ในตัวอย่างด้านล่าง สคริปต์เสริมอยู่ในแพ็กเกจออฟไลน์
+หลังติดตั้งให้ใช้ `koda-bom` แทน `./koda-bom` ในตัวอย่าง สคริปต์เสริมอยู่ในแพ็กเกจออฟไลน์
 
 ใช้ไบนารี `koda-bom` ที่บิลด์สำหรับ OS และ CPU เป้าหมาย คำสั่ง Linux `scan` เก็บแพ็กเกจและฮาร์ดแวร์โฮสต์ ส่วน Windows/macOS `platform-inventory` เรียกเครื่องมือบัญชีรายการในเครื่องที่ OS จัดให้
 

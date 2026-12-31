@@ -15,12 +15,14 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Cài đặt và chạy lần đầu](README.vi.md)
+
+Chạy `koda-bom` trong thư mục có quyền ghi. Linux quét máy chủ. macOS và Windows thu thập thông tin cơ bản về hệ thống và ứng dụng. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`.
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@ Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`statu
 
 Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
 
-Sau khi đặt `PATH`, thay `./koda-bom` bằng `koda-bom` trong các ví dụ. Các tập lệnh hỗ trợ nằm trong gói ngoại tuyến.
+Sau khi cài đặt, dùng `koda-bom` thay cho `./koda-bom` trong các ví dụ. Gói ngoại tuyến có các tập lệnh hỗ trợ.
 
 Dùng tệp thực thi `koda-bom` được biên dịch cho đúng hệ điều hành và CPU của máy đích. Trên Linux, `scan` thu thập các gói và phần cứng của máy chủ. Trên Windows hoặc macOS, `platform-inventory` gọi các công cụ kiểm kê cục bộ do hệ điều hành cung cấp.
 

@@ -15,12 +15,14 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [설치와 첫 실행](README.ko.md)
+
+쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. Linux는 호스트 전체를 검사하고 macOS와 Windows는 기본 시스템·앱 정보를 수집합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다.
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@
 
 macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
 
-`PATH` 설정 후 아래 예시의 `./koda-bom`를 `koda-bom`로 바꾸세요. 보조 스크립트는 폐쇄망 압축파일에 포함됩니다.
+설치 후에는 예시의 `./koda-bom` 대신 `koda-bom`을 사용하세요. 보조 스크립트는 폐쇄망 압축파일에 포함됩니다.
 
 대상 OS와 CPU 종류에 맞는 `koda-bom` 실행 파일 한 개를 사용합니다. Linux에서는 기존 `scan` 명령으로 패키지와 호스트 하드웨어를 함께 수집합니다. Windows와 macOS용 실행 파일의 `platform-inventory`는 운영체제가 제공하는 로컬 인벤토리 도구를 호출합니다.
 

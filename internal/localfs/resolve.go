@@ -19,8 +19,10 @@ func ResolveLocal(input string) (string, error) {
 	if e != nil {
 		return "", fmt.Errorf("cannot verify local filesystem mounts")
 	}
-	parts := strings.Split(strings.TrimPrefix(filepath.Clean(abs), string(filepath.Separator)), string(filepath.Separator))
-	resolved := string(filepath.Separator)
+	resolved, parts, e := splitLocalPath(abs)
+	if e != nil {
+		return "", e
+	}
 	links := 0
 	for len(parts) > 0 {
 		part := parts[0]
@@ -56,17 +58,38 @@ func ResolveLocal(input string) (string, error) {
 			if err != nil {
 				return "", err
 			}
-			if !filepath.IsAbs(target) {
+			switch {
+			case filepath.IsAbs(target):
+			case len(target) > 0 && os.IsPathSeparator(target[0]):
+				// A Windows drive-root-relative target uses the link's volume.
+				target = filepath.VolumeName(resolved) + target
+			case filepath.VolumeName(target) != "":
+				return "", fmt.Errorf("drive-relative symbolic link target rejected")
+			default:
 				target = filepath.Join(resolved, target)
 			}
-			target = filepath.Clean(target)
-			parts = append(strings.Split(strings.TrimPrefix(target, string(filepath.Separator)), string(filepath.Separator)), parts...)
-			resolved = string(filepath.Separator)
+			var targetParts []string
+			resolved, targetParts, err = splitLocalPath(target)
+			if err != nil {
+				return "", err
+			}
+			parts = append(targetParts, parts...)
 			continue
 		}
 		resolved = candidate
 	}
 	return resolved, nil
+}
+
+func splitLocalPath(path string) (string, []string, error) {
+	path = filepath.Clean(path)
+	volume := filepath.VolumeName(path)
+	separator := string(filepath.Separator)
+	if strings.HasPrefix(volume, separator+separator) {
+		return "", nil, fmt.Errorf("network or device filesystem path rejected")
+	}
+	anchor := volume + separator
+	return anchor, strings.Split(strings.TrimPrefix(path, anchor), separator), nil
 }
 
 // OpenCanonicalDirectory opens the already resolved local path without

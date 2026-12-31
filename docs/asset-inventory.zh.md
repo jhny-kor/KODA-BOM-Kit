@@ -15,12 +15,14 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [安装与首次运行](README.zh.md)
+
+在可写目录中运行 `koda-bom`。Linux 扫描主机，macOS 和 Windows 采集基本系统和应用信息。最后一行显示 `./bom-output/` 下新建的结果目录。
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@
 
 macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platform_scope`。请同时检查其他问题。
 
-设置 `PATH` 后，将下方示例中的 `./koda-bom` 换成 `koda-bom`。辅助脚本随离线压缩包提供。
+安装后，请将示例中的 `./koda-bom` 换成 `koda-bom`。辅助脚本包含在离线压缩包中。
 
 使用为目标OS和CPU构建的 `koda-bom`。Linux的 `scan` 采集包和主机硬件。Windows/macOS的 `platform-inventory` 调用操作系统提供的本地清单工具。
 

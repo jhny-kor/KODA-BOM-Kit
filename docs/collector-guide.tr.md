@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [Kurulum ve ilk çalıştırma](README.tr.md)
 
-Kurucu yürütülebilir dosyanın yolunu gösterir ve `PATH` değerini değiştirmez. Tam yolu hemen kullanabilir veya kısa komut için her yeni terminalde aşağıdaki ayarı yapabilirsiniz. Go kurmak veya yeniden başlatmak gerekmez.
+Kurucu komutu kullanıcı `PATH` değişkenine ekler. Bash, Zsh veya Windows PowerShell kullanın. Güncelleme ve kaldırma için betiği saklayın.
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+Yazma izniniz olan bir dizinde `koda-bom` çalıştırın. Linux ana makineyi tarar. macOS ve Windows temel sistem ve uygulama bilgilerini toplar. Son satır `./bom-output/` altındaki yeni sonuç dizinini gösterir.
 
-`PATH` ayarından sonra örneklerdeki `./koda-bom` yerine `koda-bom` kullanın. Yardımcı betikler çevrimdışı arşivde bulunur.
+```sh
+koda-bom
+```
+
+Kaldırma işlemi yalnızca kurucunun eklediği `PATH` girdisini siler. Önceki yollar ve raporlar korunur. Diğer terminalleri yeniden açın.
+
+Kurulumdan sonra örneklerde `./koda-bom` yerine `koda-bom` kullanın. Yardımcı betikler çevrimdışı arşivde bulunur.
 
 Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`, `issues`). **0** — tamamlandı · **3** — kısmi sonuç · **2** — başarısız.
 
@@ -175,7 +180,7 @@ Toplayıcı çıktısını imzalamaz. Yazar imzası için `SHA256SUMS` dosyasın
 Derleme makinesinde Go ve Python 3 kullanılır. Bu sürüm Go 1.26.11 ile derlenmiştir. Farklı bir Go kullanıyorsanız doğrulanmış çalıştırılabilir dosyanın yolunu ve SHA-256 değerini verin. Çevrimdışı derleme için önceden doldurulmuş bir modül önbelleği gerekir. Yayımlanan arşiv Linux amd64 içindir, kaynak kod Linux ARM64 için de derlenebilir. Derleme kökeni `release.json` dosyasına yazılır.
 
 ```sh
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

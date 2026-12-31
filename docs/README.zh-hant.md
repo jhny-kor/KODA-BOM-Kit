@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.zh-hant.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,64 +24,48 @@
 <p align="center"><strong>以單一離線執行檔收集 Linux 主機上的軟體、硬體及運作證據。KODA BOM Kit 會產生七種 CycloneDX 物料清單、一份合併清單及一份 SPDX 軟體清單。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><b>下載 v0.2.0</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>下載 v0.2.1</b></a> ·
   原作者 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">官方儲存庫</a>
 </p>
 
-> **[KODA BOM Kit 0.2.0](collector-guide.zh-hant.md)** — 瞭解如何比較收集結果、記錄 NVIDIA 觀測資料、離線簽章及繼續計算模型權重雜湊。
+> **[KODA BOM Kit 0.2.1](collector-guide.zh-hant.md)** — 瞭解如何比較收集結果、記錄 NVIDIA 觀測資料、離線簽章及繼續計算模型權重雜湊。
 
 ## 從 GitHub 安裝
 
-指令碼會驗證最新版的 SHA-256 並為目前使用者安裝。請執行對應系統的命令。Linux 支援完整收集，macOS 和 Windows 收集基本系統與應用程式資訊。
+安裝程式會將指令加入使用者 `PATH`。請在 Bash、Zsh 或 Windows PowerShell 中執行以下指令，並保留指令碼以供更新和解除安裝。
 
-**Linux · macOS** (x86_64 / ARM64)
+安裝前會驗證 SHA-256。如果已安裝，請下載最新指令碼並改用更新指令。
+
+**Linux · macOS** (Bash / Zsh · x86_64 / ARM64)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh && bash install.sh
-"$HOME/.local/bin/koda-bom" version
+curl -fsSL https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.sh -o install.sh &&
+  bash install.sh && . "$HOME/.local/libexec/koda-bom/path.sh"
 ```
 
-更新 — `bash install.sh --replace` · 移除 — `bash install.sh --uninstall`
+更新 — `bash install.sh --replace && . "$HOME/.local/libexec/koda-bom/path.sh"` · 移除 — `. "$HOME/.local/libexec/koda-bom/unpath.sh" && bash install.sh --uninstall`
 
 **Windows x64 · PowerShell**
 
 ```powershell
 Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/install.ps1 -OutFile .\install.ps1
 .\install.ps1
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" version
 ```
 
 更新 — `.\install.ps1 -Replace` · 移除 — `.\install.ps1 -Uninstall`
 
+解除安裝只會移除安裝程式新增的 `PATH` 項目，保留既有路徑與結果。請重新開啟其他終端機。
+
 ### 首次執行
 
-安裝程式會顯示執行檔路徑，不會修改 `PATH`。可直接使用完整路徑，或在每個新終端機中執行以下設定以使用簡短指令。無須安裝 Go 或重新啟動。
-
-在有寫入權限的目錄中只執行適用於目前系統的指令。最後一行會顯示新建的結果目錄。
-
-**Linux**
+在可寫入的目錄中執行 `koda-bom`。Linux 掃描主機，macOS 和 Windows 收集基本系統和應用程式資訊。最後一行顯示 `./bom-output/` 下新建的結果目錄。
 
 ```sh
-"$HOME/.local/bin/koda-bom" --output-dir ./bom-output
+koda-bom
 ```
 
-**macOS**
-
-```sh
-"$HOME/.local/bin/koda-bom" platform-inventory --output-dir ./bom-output
-```
-
-**Windows PowerShell**
-
-```powershell
-& "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin\koda-bom.exe" platform-inventory --output-dir .\bom-output
-```
-
-**`PATH` · `koda-bom version`**
-
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+`koda-bom version` · `koda-bom --help`
 
 | OS | `bom-output/<run>/` |
 |---|---|
@@ -99,7 +83,7 @@ macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `pla
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.0-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -130,7 +114,7 @@ macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `pla
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.0-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

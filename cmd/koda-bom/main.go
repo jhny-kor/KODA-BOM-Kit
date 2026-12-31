@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.2.0"
+var version = "0.2.1"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -133,7 +133,7 @@ func validAssetTag(tag string) bool {
 	return true
 }
 func usage() {
-	fmt.Fprintln(os.Stderr, "  koda-bom [scan options]  (default: scan / into ./bom-output, emit individual and merged BOMs)\n  koda-bom ai-bom --model-dir DIR --output-dir DIR [--cyclonedx-17]")
+	fmt.Fprintln(os.Stderr, "  koda-bom (no arguments)\n    Linux: scan / into "+defaultOutputDir+", emit individual and merged BOMs\n    macOS and Windows: run platform-inventory into "+defaultOutputDir+"\n  koda-bom [scan options] (Linux)\n  koda-bom ai-bom --model-dir DIR --output-dir DIR [--cyclonedx-17]")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan [--separate-boms] [domain evidence options] --output-dir DIR\n  koda-bom bom-split --collection DIR --output-dir DIR [--cyclonedx-17]\n  koda-bom bom-merge --set DIR --output-dir DIR [--cyclonedx-17]\n  koda-bom domain-bom --output-dir DIR [--saas-evidence FILE] [--model-evidence FILE --model-artifact FILE] [--provenance FILE --provenance-artifact FILE] [--cyclonedx-17]")
 	fmt.Fprintln(os.Stderr, "  koda-bom obom --collection DIR --output-dir DIR [--cyclonedx-17] [--environment LABEL] [--deployment-id ID] [--kubernetes-evidence FILE] [--network-evidence FILE]")
 	fmt.Fprintln(os.Stderr, "  live host scan additionally accepts --environment LABEL --deployment-id ID --kubernetes-evidence FILE\n  scan accepts --build-sbom FILE with --build-artifact FILE")
@@ -148,9 +148,21 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --nvidia-observation FILE (Linux live-host scan)")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --hash-model-weights [--hash-cache DIR --hash-cache-private-key FILE --hash-cache-public-key FILE]")
 }
+
+const defaultOutputDir = "./bom-output"
+
+func defaultCommandArgs(goos string) []string {
+	switch goos {
+	case "darwin", "windows":
+		return []string{"platform-inventory", "--output-dir", defaultOutputDir}
+	default:
+		return []string{"scan"}
+	}
+}
+
 func run(args []string) int {
 	if len(args) == 0 {
-		args = []string{"scan"}
+		args = defaultCommandArgs(runtime.GOOS)
 	} else if strings.HasPrefix(args[0], "-") && args[0] != "--help" && args[0] != "-h" && args[0] != "--version" {
 		args = append([]string{"scan"}, args...)
 	}
@@ -228,7 +240,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	var noContext, cyclonedx17, noContainers, noImages bool
 	flags.Var(&targets, "target", "local directory (repeatable); default /")
 	flags.StringVar(&image, "image-archive", "", "local single-image Docker/OCI tar")
-	flags.StringVar(&output, "output-dir", "./bom-output", "parent directory for new results")
+	flags.StringVar(&output, "output-dir", defaultOutputDir, "parent directory for new results")
 	flags.StringVar(&format, "format", "both", "both, cyclonedx, spdx")
 	flags.BoolVar(&cyclonedx17, "cyclonedx-17", false, cyclonedx17Help)
 	flags.DurationVar(&timeout, "timeout", 30*time.Minute, "maximum total collection time; 0 disables the time limit")

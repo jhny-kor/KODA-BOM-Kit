@@ -15,12 +15,14 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Kurulum ve ilk çalıştırma](README.tr.md)
+
+Yazma izniniz olan bir dizinde `koda-bom` çalıştırın. Linux ana makineyi tarar. macOS ve Windows temel sistem ve uygulama bilgilerini toplar. Son satır `./bom-output/` altındaki yeni sonuç dizinini gösterir.
 
 | OS | `reports/<run>/` |
 |---|---|
@@ -31,7 +33,7 @@ Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`,
 
 macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsamın sınırlı olduğunu gösterir. Diğer sorunları da inceleyin.
 
-`PATH` ayarından sonra örneklerdeki `./koda-bom` yerine `koda-bom` kullanın. Yardımcı betikler çevrimdışı arşivde bulunur.
+Kurulumdan sonra örneklerde `./koda-bom` yerine `koda-bom` kullanın. Yardımcı betikler çevrimdışı arşivde bulunur.
 
 Hedef işletim sistemi ve CPU için derlenmiş `koda-bom` kullanın. Linux `scan` paketleri ve donanımı toplar. Windows/macOS `platform-inventory`, sistemin yerel envanter araçlarını çağırır.
 

@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [インストールと初回実行](README.ja.md)
 
-インストーラーは実行ファイルのパスを表示し、`PATH` は変更しません。フルパスですぐ実行できます。短いコマンドを使う場合は端末を開くたびに以下を設定します。Go の導入や再起動は不要です。
+インストーラーがユーザーの `PATH` にコマンドを登録します。Bash、Zsh または Windows PowerShell で以下を実行し、更新と削除に使うスクリプトを保管してください。
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+書き込み可能な場所で `koda-bom` を実行します。Linux ではホストを、macOS と Windows ではシステムとアプリの基本情報を収集します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。
 
-`PATH` 設定後は以下の `./koda-bom` を `koda-bom` に置き換えてください。補助スクリプトはオフライン版に含まれます。
+```sh
+koda-bom
+```
+
+削除時はインストーラーが追加した `PATH` 項目だけを取り除き、既存のパスと結果は残します。ほかの端末は開き直してください。
+
+インストール後は例の `./koda-bom` を `koda-bom` に置き換えます。補助スクリプトはオフライン版に含まれます。
 
 状態と不足の理由を確認するファイル `collection.json` (`status`, `issues`). **0** — 完了 · **3** — 部分収集 · **2** — 失敗.
 
@@ -175,7 +180,7 @@ RPM のベンダーなど記録された組織は、コンポーネントの `su
 ビルドホストには Go と Python 3 が必要です。このリリースでは Go 1.26.11 を使いました。別の Go を使う場合は検証済み実行ファイルと SHA-256 を指定します。オフラインビルドには取得済みモジュールのキャッシュが必要です。配布アーカイブは Linux amd64 用で、ソースからは Linux ARM64 にもビルドできます。来歴は `release.json` に保存されます。
 
 ```sh
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

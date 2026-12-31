@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.0"><img src="badges/release.svg" alt="v0.2.0"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -24,12 +24,17 @@
 
 [Installation et première exécution](README.fr.md)
 
-Le programme affiche le chemin de l’exécutable et conserve `PATH`. Utilisez directement le chemin complet ou appliquez ce réglage dans chaque nouveau terminal pour utiliser la commande courte. Aucune installation de Go ni aucun redémarrage ne sont nécessaires.
+Le programme ajoute la commande au `PATH` de votre compte. Utilisez Bash, Zsh ou Windows PowerShell et conservez le script pour les mises à jour et la désinstallation.
 
-- Linux / macOS — `export PATH="$HOME/.local/bin:$PATH"`
-- Windows PowerShell — `$env:Path = "$env:LOCALAPPDATA\Programs\KODA-BOM-Kit\bin;$env:Path"`
+Lancez `koda-bom` dans un dossier accessible en écriture. Linux analyse la machine. macOS et Windows collectent les informations de base du système et des applications. La dernière ligne indique le nouveau dossier de résultats dans `./bom-output/`.
 
-Après avoir configuré `PATH`, remplacez `./koda-bom` par `koda-bom` dans les exemples. Les scripts auxiliaires sont fournis dans l’archive hors ligne.
+```sh
+koda-bom
+```
+
+La désinstallation supprime uniquement l’entrée de `PATH` ajoutée par le script. Les autres chemins et les rapports sont conservés. Rouvrez les autres terminaux.
+
+Après installation, remplacez `./koda-bom` par `koda-bom` dans les exemples. L’archive hors ligne contient les scripts auxiliaires.
 
 Consultez l’état et les anomalies dans `collection.json` (`status`, `issues`). **0** — terminé · **3** — partiel · **2** — échec.
 
@@ -175,7 +180,7 @@ Le collecteur ne signe pas sa sortie. Pour une signature de l’auteur, signez `
 La machine de compilation utilise Go et Python 3. Cette version a été compilée avec Go 1.26.11. Pour un autre exécutable Go, fournissez son chemin et son SHA-256 vérifié. La compilation hors ligne requiert un cache de modules préchargé. L’archive distribuée cible Linux amd64 et le code source se compile également pour Linux ARM64. La provenance est enregistrée dans `release.json`.
 
 ```sh
-VERSION=0.2.0 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```
