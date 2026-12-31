@@ -15,25 +15,49 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Kurulum ve ilk çalıştırma](README.tr.md)
 
-Yazma izniniz olan bir dizinde `koda-bom` çalıştırın. Linux ana makineyi tarar. macOS ve Windows temel sistem ve uygulama bilgilerini toplar. Son satır `./bom-output/` altındaki yeni sonuç dizinini gösterir.
+Yazma izniniz olan bir dizinde `koda-bom` çalıştırın. Üç sistem de yedi BOM ve bir birleşik BOM üretir. Son satır `./bom-output/` altındaki yeni sonuç dizinini gösterir.
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux ana makine taraması | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`, `issues`). **0** — tamamlandı · **3** — kısmi sonuç · **2** — başarısız.
 
 macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsamın sınırlı olduğunu gösterir. Diğer sorunları da inceleyin.
 
 Matris tanımlanabilen kanıtları gösterir. Her çalıştırmada `collection.json` durum ve gerekçelerini inceleyin. Tamlık okunabilir metaveri, biçim ve izinlere bağlıdır. Güvenlik açığı değerlendirmesi eşleşen duyurular gerektirir.
+
+## İşletim sistemine göre kapsam
+
+Boş BOM kanıt toplanamadığını gösterir. Varlık mevcut olabilir. macOS ve Windows üzerinde gömülü kitaplıklar, çevre birimi yazılımları ve soket sahipleri eksik olabilir. Kapsam izinlere bağlıdır.
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | Paketler ve kitaplıklar | Uygulamalar · system_profiler | Kayıtlı uygulamalar ve düzeltmeler |
+| HBOM | DMI · PCI · USB · NVMe | Sistem ve donanım yazılımı · Apple / Boot ROM / OS Loader | Sistem ve donanım yazılımı · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | Sertifikalar · System / System Roots | Sertifikalar · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Süreçler ve hizmetler · launchctl | Süreçler ve hizmetler · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Dosya gerekli | `--model-dir` · Dosya gerekli |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Dosya gerekli | Dosya gerekli |
+| MBOM | Dosya gerekli | Dosya gerekli | Dosya gerekli |
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## Yedi CycloneDX BOM
 
@@ -56,7 +80,6 @@ Host `/` ayrı belgeleri `boms/`, birleşik belgeyi `bom.cdx.json` içine yazar.
 | OS | os-release/vendor release ve RPM/DEB/APK DB. İzin, bozukluk, eksik source package/module stream sınırlayabilir |
 | Donanım/firmware | CPU/mikrokod/CPUID/topoloji/ARM, DMI, BIOS/UEFI/ESRT, PCI, NVMe/SCSI, USB, TPM. RAID/HBA, RDMA, GPU VBIOS, NIC sürücüye bağlıdır. megaraid_sas dışa aktarma, BMC root/IPMI ve revizyon karşılaştırması gerektirir. VM/konteyner fiziksel host'u gösterebilir |
 | Dış aygıtlar | Açılmış Redfish, fwupd/devlink/ortak JSON. Raporlanan sürüm/durum korunur, eşleşmeyen varlık incelenir |
-| Windows/macOS | Sistem/OS/firmware/uygulama. Windows çapraz derleme doğrulaması içerir. İç bağımlılıklar/güncellemeler ek girdi ister |
 | Çalışan yazılım | Aynı kapsamda çalıştırılabilir/kütüphane ve sahip paket. Değişim yeniden başlatma incelemesi sağlar |
 | Kimlik | Host `/` için machine-id/UUID/seri SHA-256 ve açık etiket. İzin/genel varsayılanlara bağlıdır. Takma kimliklendirmedir |
 | Soketler | Aynı ağ alanı TCP LISTEN/UDP ve süreç FD'leri. Bind tek başına güvenlik duvarını belirlemez. Sahipsiz `unattributedSockets` |

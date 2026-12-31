@@ -15,19 +15,19 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Cài đặt và chạy lần đầu](README.vi.md)
 
-Chạy `koda-bom` trong thư mục có quyền ghi. Linux quét máy chủ. macOS và Windows thu thập thông tin cơ bản về hệ thống và ứng dụng. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`.
+Chạy `koda-bom` trong thư mục có quyền ghi. Cả ba hệ điều hành đều tạo bảy BOM và một bản hợp nhất. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`.
 
 | OS | `reports/<run>/` |
 |---|---|
 | Quét máy Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
 
@@ -213,7 +213,7 @@ Mảng `risks` của báo cáo liệt kê các rủi ro mà bộ thu thập đã
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.10",
+    "targetAddress": "192.0.2.20",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

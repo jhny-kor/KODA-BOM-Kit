@@ -15,21 +15,21 @@
   <a href="docs/README.tr.md"><img src="docs/badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="docs/badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="docs/badges/release.svg" alt="v0.2.2"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="Apache-2.0"></a>
   <a href="docs/support-matrix.md"><img src="docs/badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-<p align="center"><strong>Collect a Linux host’s software, hardware and operating evidence with one offline executable. KODA BOM Kit writes seven CycloneDX bills of materials, a merged BOM and an SPDX software inventory.</strong></p>
+<p align="center"><strong>Linux · macOS · Windows — All three systems write seven BOMs and a merged BOM.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>Download v0.2.1</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>Download v0.2.2</b></a> ·
   Original author <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Official repository</a>
 </p>
 
-> **[KODA BOM Kit 0.2.1](docs/collector-guide.md)** — Compare scans, capture NVIDIA observations, sign results offline and resume model weight hashing.
+> **[KODA BOM Kit 0.2.2](docs/collector-guide.md)** — Compare scans, capture NVIDIA observations, sign results offline and resume model weight hashing.
 
 ## Install from GitHub
 
@@ -59,7 +59,7 @@ Uninstall removes only the `PATH` entry added by the installer. Existing entries
 
 ### First run
 
-Run `koda-bom` in a writable directory. Linux scans the host. macOS and Windows collect basic system and application inventory. The last line shows the new results folder under `./bom-output/`.
+Run `koda-bom` in a writable directory. All three systems write seven BOMs and a merged BOM. The last line shows the new results folder under `./bom-output/`. [Coverage by operating system](docs/support-matrix.md)
 
 ```sh
 koda-bom
@@ -70,7 +70,7 @@ koda-bom
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux host scan | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Check status and issues in `collection.json` (`status`, `issues`). **0** — complete · **3** — partial results · **2** — failed.
 
@@ -83,7 +83,7 @@ Download the Linux amd64 archive and its matching SHA-256 file. Transfer both to
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -94,7 +94,7 @@ Download the Linux amd64 archive and its matching SHA-256 file. Transfer both to
 )
 ```
 
-## What the collector writes · Linux
+## What the collector writes · Linux / macOS / Windows
 
 The last line gives the new directory under `bom-output/`. Open `bom.cdx.json` for the merged inventory. The seven source BOMs live in `boms/`.
 
@@ -114,7 +114,7 @@ To merge again, copy the entire `boms/` directory, including its manifest, relat
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

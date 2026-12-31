@@ -15,25 +15,49 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [การติดตั้งและเรียกใช้ครั้งแรก](README.th.md)
 
-เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ Linux จะสแกนโฮสต์ ส่วน macOS และ Windows จะรวบรวมข้อมูลพื้นฐานของระบบและแอป บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/`
+เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ ทั้งสามระบบสร้าง BOM เจ็ดประเภทและฉบับรวม บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/`
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | การสแกนโฮสต์ Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 ตรวจสอบสถานะและสาเหตุที่ข้อมูลขาดใน `collection.json` (`status`, `issues`). **0** — สำเร็จ · **3** — ได้ผลบางส่วน · **2** — ล้มเหลว.
 
 บน macOS และ Windows รหัส 3 พร้อม `platform_scope` หมายถึงขอบเขตการเก็บข้อมูลจำกัด โปรดตรวจสอบปัญหาอื่นด้วย
 
 ตารางนี้อธิบายหลักฐานที่สามารถระบุได้ ตรวจสถานะและเหตุผลใน `collection.json` ของแต่ละรอบ ความครบถ้วนขึ้นกับเมทาดาทาที่อ่านได้ รูปแบบการติดตั้ง และสิทธิ์ การประเมินช่องโหว่ต้องมีหลักฐานประกาศที่ตรงกัน
+
+## ขอบเขตตามระบบปฏิบัติการ
+
+BOM ว่างหมายถึงไม่พบหลักฐานที่เก็บได้ สินทรัพย์อาจยังมีอยู่ macOS และ Windows อาจขาดข้อมูลไลบรารีในแอป เฟิร์มแวร์อุปกรณ์ต่อพ่วง และเจ้าของซ็อกเก็ต ขอบเขตขึ้นกับสิทธิ์
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | แพ็กเกจและไลบรารี | แอป · system_profiler | แอปในรีจิสทรีและแพตช์ |
+| HBOM | DMI · PCI · USB · NVMe | ระบบและเฟิร์มแวร์ · Apple / Boot ROM / OS Loader | ระบบและเฟิร์มแวร์ · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | ใบรับรอง · System / System Roots | ใบรับรอง · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | กระบวนการและบริการ · launchctl | กระบวนการและบริการ · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · ต้องระบุไฟล์ | `--model-dir` · ต้องระบุไฟล์ |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | ต้องระบุไฟล์ | ต้องระบุไฟล์ |
+| MBOM | ต้องระบุไฟล์ | ต้องระบุไฟล์ | ต้องระบุไฟล์ |
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## BOM CycloneDX เจ็ดประเภท
 
@@ -56,7 +80,6 @@
 | แพ็กเกจ OS | os-release/vendor release และฐาน RPM/DEB/APK สิทธิ์ ความเสียหาย และข้อมูล source-package/module-stream ที่หายอาจจำกัดผล |
 | ฮาร์ดแวร์/เฟิร์มแวร์ | CPU/microcode/CPUID/โทโพโลยี/ตัวตน ARM, DMI, BIOS/UEFI/ESRT, PCI, NVMe/SCSI, USB, TPM ฟิลด์ RAID/HBA, RDMA, GPU VBIOS และ NIC ioctl ที่รองรับขึ้นกับไดรเวอร์ megaraid_sas ต้องใช้ข้อมูลส่งออก BMC IPMI ต้องใช้ root/โมดูลและเทียบ revision ผู้ผลิต อุปกรณ์ใน VM/คอนเทนเนอร์อาจอธิบายโฮสต์ทางกายภาพ |
 | ทรัพย์สินภายนอก | Redfish ที่ขยายแล้ว fwupd, devlink หรือไฟล์ JSON รูปแบบร่วม เก็บรุ่น/สถานะที่รายงาน และทบทวนอุปกรณ์ที่ไม่จับคู่ |
-| Windows/macOS | เมทาดาทาระบบ/OS/เฟิร์มแวร์และแอปที่ติดตั้งแบบเนทีฟ หลักฐาน Windows รวมการตรวจข้ามบิลด์ ส่วนพึ่งพาภายในแอปและอัปเดตผู้ผลิตต้องมีอินพุตเพิ่ม |
 | ซอฟต์แวร์รันไทม์ | ตัวตนไฟล์ปฏิบัติการ/ไลบรารีที่แมปและเจ้าของแพ็กเกจภายในขอบเขตระบบไฟล์เดียวกัน ไฟล์ที่ถูกแทนให้หลักฐานสำหรับทบทวนการรีสตาร์ต |
 | ตัวตนโฮสต์ | SHA-256 ของ machine-id/DMI UUID/ซีเรียล และป้ายทรัพย์สินที่ระบุสำหรับโฮสต์ `/` สิทธิ์อ่านซีเรียลและ placeholder ที่ใช้ร่วมกันกระทบข้อมูลที่มี การแฮชเป็นการใช้นามแฝง |
 | ซ็อกเก็ตที่รอรับ | TCP LISTEN/UDP ที่ bind ใน namespace ตัวเก็บข้อมูล ระบุเจ้าของผ่าน FD โปรเซส การ bind เพียงอย่างเดียวไม่บอกการเข้าถึงผ่าน firewall ซ็อกเก็ตไม่มีเจ้าของยังเป็น `unattributedSockets` |

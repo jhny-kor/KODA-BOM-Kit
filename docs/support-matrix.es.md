@@ -15,25 +15,49 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Instalación y primera ejecución](README.es.md)
 
-Ejecuta `koda-bom` en un directorio con permiso de escritura. Linux analiza el equipo. macOS y Windows recopilan datos básicos del sistema y las aplicaciones. La última línea indica la nueva carpeta de resultados en `./bom-output/`.
+Ejecuta `koda-bom` en un directorio con permiso de escritura. Los tres sistemas generan siete BOM y una versión consolidada. La última línea indica la nueva carpeta de resultados en `./bom-output/`.
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Análisis del equipo Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Consulta el estado y las incidencias en `collection.json` (`status`, `issues`). **0** — completo · **3** — parcial · **2** — fallo.
 
 En macOS y Windows, el código 3 con `platform_scope` indica una cobertura limitada. Revisa también las demás incidencias.
 
 La matriz describe evidencias identificables. Consulte estados y motivos en `collection.json`. La exhaustividad depende de metadatos legibles, formato y permisos. La evaluación de vulnerabilidades necesita avisos coincidentes.
+
+## Cobertura por sistema operativo
+
+Una BOM vacía indica falta de evidencia. El activo podría existir. En macOS y Windows pueden faltar bibliotecas integradas, firmware de periféricos y propietarios de sockets. La cobertura depende de los permisos.
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | Paquetes y bibliotecas | Aplicaciones · system_profiler | Aplicaciones del registro y parches |
+| HBOM | DMI · PCI · USB · NVMe | Sistema y firmware · Apple / Boot ROM / OS Loader | Sistema y firmware · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | Certificados · System / System Roots | Certificados · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Procesos y servicios · launchctl | Procesos y servicios · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Requiere archivos | `--model-dir` · Requiere archivos |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Requiere archivos | Requiere archivos |
+| MBOM | Requiere archivos | Requiere archivos | Requiere archivos |
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## Siete BOM CycloneDX
 
@@ -56,7 +80,6 @@ El host `/` genera documentos individuales en `boms/` y uno combinado `bom.cdx.j
 | OS | os-release/vendor release, DB RPM/DEB/APK. Permisos, corrupción y falta de source package/module stream pueden limitar |
 | Hardware/firmware | CPU/microcódigo/CPUID/topología/ARM, DMI, BIOS/UEFI/ESRT, PCI, NVMe/SCSI, USB, TPM. RAID/HBA, RDMA, GPU VBIOS y NIC dependen del driver. megaraid_sas requiere exportación, BMC root/IPMI y cotejo de revisión. VM/contenedor puede mostrar el host físico |
 | Externos | Redfish expandido, fwupd/devlink/JSON común. Conserva estado/versión comunicados, revise activos no asociados |
-| Windows/macOS | Sistema/OS/firmware/aplicaciones. Windows incluye comprobaciones de compilación cruzada. Dependencias internas/actualizaciones requieren más datos |
 | Software activo | Ejecutables/bibliotecas y propiedad dentro del mismo alcance. Sustituciones justifican revisión de reinicio |
 | Identidad | SHA-256 machine-id/UUID/series y etiqueta explícita del host `/`. Depende de permisos/valores genéricos. Es seudonimización |
 | Sockets | TCP LISTEN/UDP del mismo espacio y FD. Bind no determina cortafuegos. Sin dueño, `unattributedSockets` |

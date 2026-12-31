@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"reflect"
+	"slices"
 	"sort"
 
 	"koda.local/security-sbom-linux/internal/evidencefile"
@@ -141,6 +142,13 @@ func verifyProfiles(ctx context.Context, root *os.Root, v version, sums map[stri
 		sources[s.Kind] = s
 		canonicalSources[canonicalDomain(s.Kind)] = true
 	}
+	platform, err := sources["inventory"].metadataProperty(nativePlatformProperty)
+	if err != nil {
+		return err
+	}
+	if err = bindNativeOperations(sources["operations"], platform, ""); err != nil {
+		return err
+	}
 	seen := map[string]bool{}
 	for _, p := range v.Profiles {
 		if p.Kind != "sbom" && p.Kind != "hbom" && p.Kind != "cbom" && p.Kind != "obom" && !domainKind(p.Kind) || seen[p.Kind] || p.Filename != p.Kind+suffix(v.SpecVersion) {
@@ -166,7 +174,14 @@ func verifyProfiles(ctx context.Context, root *os.Root, v version, sums map[stri
 		if !sameMembers(got.Components, wantComponents) || !sameMembers(got.Services, wantServices) {
 			return fmt.Errorf("BOM profile members differ from source manifest")
 		}
-		wantHeader, err := projectionHeader(s, p.Kind, known)
+		wantDependencies, err := projectDependencies(s, data, known)
+		if err != nil {
+			return err
+		}
+		if !slices.Equal(got.Dependencies, wantDependencies) {
+			return fmt.Errorf("BOM profile relationships differ from source manifest")
+		}
+		wantHeader, err := projectionHeader(s, p.Kind, known, len(wantComponents)+len(wantServices))
 		if err != nil {
 			return err
 		}

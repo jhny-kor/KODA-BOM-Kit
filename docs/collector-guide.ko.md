@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -26,7 +26,7 @@
 
 설치 스크립트가 사용자 `PATH`에 명령을 등록합니다. Bash, Zsh 또는 Windows PowerShell에서 아래 명령을 실행하세요. 업데이트와 삭제에 쓸 설치 스크립트는 보관하세요.
 
-쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. Linux는 호스트 전체를 검사하고 macOS와 Windows는 기본 시스템·앱 정보를 수집합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다.
+쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. 세 운영체제 모두 BOM 7종과 병합본을 생성합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다.
 
 ```sh
 koda-bom
@@ -538,10 +538,10 @@ RPM 공급자 같은 기록된 조직은 구성요소의 `supplier`가 됩니다
 
 ```bash
 # 현재 소스의 Linux x86_64 배포용 압축파일 생성
-VERSION=0.2.1 ./scripts/build-release.sh
+VERSION=0.2.2 ./scripts/build-release.sh
 
 # 별도로 검증한 Go 설치본과 미리 반입한 모듈 캐시로 빌드
-VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.2 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 
 # Linux ARM64용 단일 바이너리 빌드

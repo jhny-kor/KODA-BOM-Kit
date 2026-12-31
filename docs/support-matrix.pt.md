@@ -15,25 +15,49 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Instalação e primeira execução](README.pt.md)
 
-Execute `koda-bom` em uma pasta com permissão de escrita. O Linux verifica o host. O macOS e o Windows coletam dados básicos do sistema e dos aplicativos. A última linha indica a nova pasta de resultados em `./bom-output/`.
+Execute `koda-bom` em uma pasta com permissão de escrita. Os três sistemas geram sete BOMs e uma versão consolidada. A última linha indica a nova pasta de resultados em `./bom-output/`.
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Coleta do host Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Consulte o estado e os problemas em `collection.json` (`status`, `issues`). **0** — concluído · **3** — parcial · **2** — falha.
 
 No macOS e no Windows, o código 3 com `platform_scope` indica cobertura limitada. Verifique também os outros problemas.
 
 Esta matriz descreve evidências identificáveis. Consulte estados e motivos em `collection.json`. A completude depende de metadados legíveis, formatos e permissões. Avaliação de vulnerabilidades exige avisos correspondentes.
+
+## Cobertura por sistema
+
+Uma BOM vazia indica falta de evidências. O ativo pode existir. No macOS e no Windows podem faltar bibliotecas incorporadas, firmware de periféricos e proprietários de sockets. A cobertura depende das permissões.
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | Pacotes e bibliotecas | Aplicativos · system_profiler | Aplicativos do registro e correções |
+| HBOM | DMI · PCI · USB · NVMe | Sistema e firmware · Apple / Boot ROM / OS Loader | Sistema e firmware · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | Certificados · System / System Roots | Certificados · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Processos e serviços · launchctl | Processos e serviços · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Requer arquivos | `--model-dir` · Requer arquivos |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Requer arquivos | Requer arquivos |
+| MBOM | Requer arquivos | Requer arquivos | Requer arquivos |
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## Sete BOMs CycloneDX
 
@@ -56,7 +80,6 @@ O host `/` gera documentos em `boms/` e a combinação `bom.cdx.json`. `--cyclon
 | OS | os-release/vendor release, DB RPM/DEB/APK. Permissões, corrupção, source package/module stream ausente podem limitar |
 | Hardware/firmware | CPU/microcódigo/CPUID/topologia/ARM, DMI, BIOS/UEFI/ESRT, PCI, NVMe/SCSI, USB, TPM. RAID/HBA, RDMA, GPU VBIOS e NIC dependem do driver. megaraid_sas exige exportação, BMC root/IPMI e comparação de revisão. VM/contêiner pode refletir host físico |
 | Externos | Redfish expandido, fwupd/devlink/JSON comum. Preserva estado/versão relatados, revise itens sem associação |
-| Windows/macOS | Sistema/OS/firmware/aplicações. Windows inclui verificações de compilação cruzada. Dependências internas/atualizações exigem mais dados |
 | Execução | Executáveis/bibliotecas e pacote proprietário no mesmo escopo. Substituição justifica revisão de reinício |
 | Identidade | SHA-256 machine-id/UUID/séries e tag explícito no host `/`. Permissões/valores genéricos afetam disponibilidade. Pseudonimização |
 | Sockets | TCP LISTEN/UDP do mesmo namespace e FDs. Bind não determina firewall. Sem proprietário `unattributedSockets` |

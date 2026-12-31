@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -26,7 +26,7 @@
 
 ตัวติดตั้งจะเพิ่มคำสั่งใน `PATH` ของผู้ใช้ ใช้ Bash, Zsh หรือ Windows PowerShell และเก็บสคริปต์ไว้สำหรับอัปเดตและถอนการติดตั้ง
 
-เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ Linux จะสแกนโฮสต์ ส่วน macOS และ Windows จะรวบรวมข้อมูลพื้นฐานของระบบและแอป บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/`
+เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ ทั้งสามระบบสร้าง BOM เจ็ดประเภทและฉบับรวม บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/`
 
 ```sh
 koda-bom
@@ -180,7 +180,7 @@ KODA SBOM Tracker รับไฟล์ SBOM หนึ่งไฟล์ต่�
 เครื่องบิลด์ต้องมี Go และ Python 3 รุ่นนี้บิลด์ด้วย Go 1.26.11 หากใช้ไฟล์ปฏิบัติการ Go อื่น ให้ระบุพาธและค่า SHA-256 ที่ตรวจสอบแล้ว การบิลด์แบบออฟไลน์ต้องมีแคชโมดูลพร้อมใช้ ไฟล์เผยแพร่จัดทำสำหรับ Linux amd64 และซอร์สโค้ดยังบิลด์สำหรับ Linux ARM64 ได้ ข้อมูลที่มาของการบิลด์อยู่ใน `release.json`
 
 ```sh
-VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.2 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

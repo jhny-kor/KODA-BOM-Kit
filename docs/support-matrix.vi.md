@@ -15,25 +15,49 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Cài đặt và chạy lần đầu](README.vi.md)
 
-Chạy `koda-bom` trong thư mục có quyền ghi. Linux quét máy chủ. macOS và Windows thu thập thông tin cơ bản về hệ thống và ứng dụng. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`.
+Chạy `koda-bom` trong thư mục có quyền ghi. Cả ba hệ điều hành đều tạo bảy BOM và một bản hợp nhất. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`.
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Quét máy Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
 
 Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
 
 Bảng này mô tả các bằng chứng có thể nhận diện. Kiểm tra trạng thái và lý do trong `collection.json` của từng lần chạy. Độ đầy đủ phụ thuộc vào siêu dữ liệu đọc được, cách cài đặt và quyền truy cập. Đánh giá lỗ hổng cần khuyến cáo phù hợp với những gì đã quan sát.
+
+## Phạm vi theo hệ điều hành
+
+BOM trống cho biết chưa thu được bằng chứng. Tài sản vẫn có thể tồn tại. macOS và Windows có thể thiếu thư viện nhúng, phần sụn ngoại vi và chủ sở hữu socket. Phạm vi phụ thuộc vào quyền truy cập.
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | Gói và thư viện | Ứng dụng · system_profiler | Ứng dụng trong Registry và bản vá |
+| HBOM | DMI · PCI · USB · NVMe | Hệ thống và phần sụn · Apple / Boot ROM / OS Loader | Hệ thống và phần sụn · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | Chứng chỉ · System / System Roots | Chứng chỉ · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Tiến trình và dịch vụ · launchctl | Tiến trình và dịch vụ · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Cần tệp đầu vào | `--model-dir` · Cần tệp đầu vào |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Cần tệp đầu vào | Cần tệp đầu vào |
+| MBOM | Cần tệp đầu vào | Cần tệp đầu vào | Cần tệp đầu vào |
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## Bảy loại BOM theo CycloneDX
 
@@ -56,7 +80,6 @@ Quét `/` với thiết lập mặc định tạo các tài liệu riêng trong 
 | Gói hệ điều hành | os-release hoặc tệp phiên bản của nhà cung cấp và cơ sở dữ liệu RPM/DEB/APK. Quyền truy cập, dữ liệu hỏng, thiếu gói nguồn hoặc luồng mô-đun có thể làm kết quả không đầy đủ. |
 | Phần cứng/phần sụn | CPU, vi mã, CPUID, cấu trúc tô-pô, định danh ARM, DMI, BIOS/UEFI/ESRT, PCI, NVMe/SCSI, USB và TPM. Các trường RAID/HBA, RDMA, VBIOS GPU và ioctl của NIC tùy trình điều khiển. megaraid_sas cần dữ liệu xuất riêng. BMC IPMI cần quyền root, mô-đun và đối chiếu phiên bản của nhà sản xuất. Thiết bị thấy từ máy ảo/container có thể thuộc máy vật lý. |
 | Tài sản bên ngoài | Đối tượng Redfish mở rộng, fwupd, devlink hoặc JSON dạng chung. Giữ phiên bản và trạng thái đã báo cáo, rà soát thiết bị chưa đối chiếu được. |
-| Windows/macOS | Siêu dữ liệu gốc về hệ thống, hệ điều hành, phần sụn và ứng dụng đã cài. Bằng chứng Windows có kiểm tra biên dịch chéo. Phụ thuộc bên trong ứng dụng và bản cập nhật từ nhà sản xuất cần đầu vào bổ sung. |
 | Phần mềm đang chạy | Định danh tệp thực thi, thư viện đang ánh xạ và gói sở hữu trong cùng phạm vi hệ thống tệp. Tệp đã thay thế là căn cứ để xem xét khởi động lại. |
 | Định danh máy | SHA-256 của machine-id, DMI UUID/số sê-ri cùng nhãn tài sản chỉ định khi quét `/`. Quyền đọc sê-ri và giá trị mẫu dùng chung có thể làm thiếu dữ liệu. Băm là một hình thức giả danh hóa. |
 | Socket lắng nghe | TCP LISTEN hoặc UDP đã bind trong không gian tên của công cụ, gán qua bộ mô tả tệp của tiến trình. Địa chỉ bind riêng lẻ chưa xác định khả năng truy cập qua tường lửa. Socket chưa rõ chủ nằm trong `unattributedSockets`. |

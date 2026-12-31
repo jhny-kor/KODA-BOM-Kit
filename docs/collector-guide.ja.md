@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -26,7 +26,7 @@
 
 インストーラーがユーザーの `PATH` にコマンドを登録します。Bash、Zsh または Windows PowerShell で以下を実行し、更新と削除に使うスクリプトを保管してください。
 
-書き込み可能な場所で `koda-bom` を実行します。Linux ではホストを、macOS と Windows ではシステムとアプリの基本情報を収集します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。
+書き込み可能な場所で `koda-bom` を実行します。3 つの OS すべてで 7 種類の BOM と統合版を生成します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。
 
 ```sh
 koda-bom
@@ -180,7 +180,7 @@ RPM のベンダーなど記録された組織は、コンポーネントの `su
 ビルドホストには Go と Python 3 が必要です。このリリースでは Go 1.26.11 を使いました。別の Go を使う場合は検証済み実行ファイルと SHA-256 を指定します。オフラインビルドには取得済みモジュールのキャッシュが必要です。配布アーカイブは Linux amd64 用で、ソースからは Linux ARM64 にもビルドできます。来歴は `release.json` に保存されます。
 
 ```sh
-VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.2 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

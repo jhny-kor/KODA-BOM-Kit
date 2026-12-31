@@ -15,19 +15,19 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [安装与首次运行](README.zh.md)
 
-在可写目录中运行 `koda-bom`。Linux 扫描主机，macOS 和 Windows 采集基本系统和应用信息。最后一行显示 `./bom-output/` 下新建的结果目录。
+在可写目录中运行 `koda-bom`。三种系统均生成七种 BOM 和合并版。最后一行显示 `./bom-output/` 下新建的结果目录。
 
 | OS | `reports/<run>/` |
 |---|---|
 | Linux 主机采集 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 查看状态和缺失原因的文件 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分采集 · **2** — 失败.
 
@@ -213,7 +213,7 @@ X.509、公开密钥、算法生成 `cryptographic-asset`。候选签发者关�
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.10",
+    "targetAddress": "192.0.2.20",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

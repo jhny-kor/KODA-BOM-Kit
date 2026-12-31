@@ -15,21 +15,21 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.th.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-<p align="center"><strong>เก็บข้อมูลซอฟต์แวร์ ฮาร์ดแวร์ และหลักฐานการทำงานของเครื่อง Linux ด้วยไฟล์ปฏิบัติการเพียงไฟล์เดียวแบบออฟไลน์ KODA BOM Kit สร้างบัญชีรายการส่วนประกอบ CycloneDX เจ็ดประเภท รายการรวม และบัญชีซอฟต์แวร์ในรูปแบบ SPDX</strong></p>
+<p align="center"><strong>Linux · macOS · Windows — ทั้งสามระบบสร้าง BOM เจ็ดประเภทและฉบับรวม</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>ดาวน์โหลด v0.2.1</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>ดาวน์โหลด v0.2.2</b></a> ·
   ผู้เขียนต้นฉบับ <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">คลังโค้ดทางการ</a>
 </p>
 
-> **[KODA BOM Kit 0.2.1](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
+> **[KODA BOM Kit 0.2.2](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
 
 ## ติดตั้งจาก GitHub
 
@@ -59,7 +59,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 ### การเรียกใช้ครั้งแรก
 
-เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ Linux จะสแกนโฮสต์ ส่วน macOS และ Windows จะรวบรวมข้อมูลพื้นฐานของระบบและแอป บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/`
+เรียกใช้ `koda-bom` ในโฟลเดอร์ที่เขียนได้ ทั้งสามระบบสร้าง BOM เจ็ดประเภทและฉบับรวม บรรทัดสุดท้ายจะแสดงโฟลเดอร์ผลลัพธ์ใหม่ใน `./bom-output/` [ขอบเขตตามระบบปฏิบัติการ](support-matrix.th.md)
 
 ```sh
 koda-bom
@@ -70,7 +70,7 @@ koda-bom
 | OS | `bom-output/<run>/` |
 |---|---|
 | การสแกนโฮสต์ Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 ตรวจสอบสถานะและสาเหตุที่ข้อมูลขาดใน `collection.json` (`status`, `issues`). **0** — สำเร็จ · **3** — ได้ผลบางส่วน · **2** — ล้มเหลว.
 
@@ -83,7 +83,7 @@ koda-bom
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -94,7 +94,7 @@ koda-bom
 )
 ```
 
-## ไฟล์ผลลัพธ์ · Linux
+## ไฟล์ผลลัพธ์ · Linux / macOS / Windows
 
 บรรทัดสุดท้ายจะแสดงพาธของไดเรกทอรีที่สร้างขึ้นใน `bom-output/` เปิด `bom.cdx.json` เพื่อดูรายการรวม ส่วนรายการทั้งเจ็ดประเภทอยู่ใน `boms/`
 
@@ -114,7 +114,7 @@ koda-bom
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

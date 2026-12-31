@@ -2,6 +2,7 @@ package platforminventory
 
 import (
 	"encoding/json"
+	"io"
 	"strings"
 	"testing"
 )
@@ -31,7 +32,13 @@ func TestWindowsPrivacyAndVersions(t *testing.T) {
 }
 func TestBoundedOutput(t *testing.T) {
 	var b boundedOutput
-	if _, e := b.Write(make([]byte, maxOutput+1)); e == nil || b.Len() != 0 {
+	if _, e := b.Write(make([]byte, maxOutput+1)); e == nil || b.buffer.Len() != 0 {
 		t.Fatal("limit bypass")
+	}
+	if _, e := b.Write(make([]byte, maxOutput)); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := io.Copy(&b, io.LimitReader(strings.NewReader("x"), 1)); e == nil || b.buffer.Len() != maxOutput {
+		t.Fatal("io.Copy bypassed the output limit")
 	}
 }

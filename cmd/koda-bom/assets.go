@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/anchore/syft/syft/pkg"
@@ -16,8 +18,10 @@ import (
 	"github.com/anchore/syft/syft/source"
 	"koda.local/security-sbom-linux/internal/assetimport"
 	"koda.local/security-sbom-linux/internal/collect"
+	"koda.local/security-sbom-linux/internal/domainbom"
 	"koda.local/security-sbom-linux/internal/localfs"
 	"koda.local/security-sbom-linux/internal/model"
+	"koda.local/security-sbom-linux/internal/obom"
 	"koda.local/security-sbom-linux/internal/platforminventory"
 )
 
@@ -75,70 +79,134 @@ func importAssetEvidence(args []string) int {
 	return exportInventory(args, false)
 }
 
+type assetInventoryOptions struct {
+	inputs                    stringsFlag
+	output, format            string
+	cyclonedx17, separateBOMs bool
+	domain                    domainFlags
+}
+
 func exportInventory(args []string, native bool) int {
 	command := "asset-import"
+	outputDefault := ""
 	if native {
 		command = "platform-inventory"
+		outputDefault = defaultOutputDir
 	}
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
-	var inputs stringsFlag
-	flags.Var(&inputs, "asset-evidence", "local report path (repeatable)")
-	output := flags.String("output-dir", "", "parent directory for new results")
-	format := flags.String("format", "both", "both, cyclonedx, spdx")
-	cyclonedx17 := flags.Bool("cyclonedx-17", false, cyclonedx17Help)
-	timeout := flags.Duration("timeout", 30*time.Minute, "maximum import time")
+	var options assetInventoryOptions
+	flags.Var(&options.inputs, "asset-evidence", "local report path (repeatable)")
+	flags.StringVar(&options.output, "output-dir", outputDefault, "parent directory for new results")
+	flags.StringVar(&options.format, "format", "both", "both, cyclonedx, spdx")
+	flags.BoolVar(&options.cyclonedx17, "cyclonedx-17", false, cyclonedx17Help)
+	timeout := flags.Duration("timeout", 30*time.Minute, "maximum collection time, 0 disables the limit")
+	if native {
+		flags.BoolVar(&options.separateBOMs, "separate-boms", true, "write individual CycloneDX documents in boms/ and a merged bom.cdx.json")
+		options.domain.bind(flags)
+		flags.Var(&options.domain.modelDirs, "model-dir", "inspect an explicitly supplied local model directory (repeatable)")
+	}
 	bindAuthor(flags)
-	if flags.Parse(args) != nil || flags.NArg() != 0 || (!native && len(inputs) == 0) || *output == "" ||
-		!slices.Contains([]string{"both", "cyclonedx", "spdx"}, *format) || *timeout < 0 {
+	if err := flags.Parse(args); err != nil {
+		if native && errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
 		return 2
 	}
-	if !validCycloneDXSelection(*format, *cyclonedx17) {
+	if flags.NArg() != 0 || (!native && len(options.inputs) == 0) || options.output == "" ||
+		!slices.Contains([]string{"both", "cyclonedx", "spdx"}, options.format) || *timeout < 0 {
 		return 2
+	}
+	if !validCycloneDXSelection(options.format, options.cyclonedx17) {
+		return 2
+	}
+	if native {
+		options.domain.recordHashOptions(flags)
+		if options.format == "spdx" {
+			explicitSeparate := false
+			flags.Visit(func(f *flag.Flag) { explicitSeparate = explicitSeparate || f.Name == "separate-boms" })
+			options.separateBOMs = explicitSeparate && options.separateBOMs
+			if options.separateBOMs || options.domain.set() || options.domain.hashOptionsSet {
+				fmt.Fprintln(os.Stderr, "separate BOMs and domain evidence require CycloneDX output")
+				return 2
+			}
+		}
+		stopHashing, err := options.domain.startHashing(len(options.domain.modelDirs) > 0)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "model hashing:", err)
+			return 2
+		}
+		defer stopHashing()
+		collect.DisableHTTP()
 	}
 	parent, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	ctx, cancel := scanContext(parent, *timeout)
 	defer cancel()
-	if err := exportAssetEvidence(ctx, inputs, *output, *format, native, *cyclonedx17); err != nil {
-		if errors.Is(err, errPartialAssetImport) {
-			return 3
-		}
+	dir, status, err := exportAssetEvidence(ctx, options, native)
+	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
+	}
+	fmt.Println(dir)
+	if status == "partial" {
+		return 3
 	}
 	return 0
 }
 
-var errPartialAssetImport = errors.New("asset import incomplete")
-
-func exportAssetEvidence(ctx context.Context, inputs []string, output, format string, native, cyclonedx17 bool) error {
+func exportAssetEvidence(ctx context.Context, options assetInventoryOptions, native bool) (string, string, error) {
 	start := time.Now().UTC()
-	assets, issues, err := loadAssetEvidence(ctx, inputs)
+	assets, issues, err := loadAssetEvidence(ctx, options.inputs)
 	if err != nil {
-		return err
+		return "", "", err
 	}
-	label := "external asset evidence"
+	var operations *platforminventory.RuntimeEvidence
 	if native {
 		observed, limitations, err := platforminventory.Collect(ctx)
 		if err != nil {
-			return err
+			return "", "", err
 		}
-		assets, issues = append(assets, observed...), append(issues, limitations...)
+		certificates, runtimeEvidence, runtimeIssues := platforminventory.CollectRuntime(ctx)
+		assets = append(assets, observed...)
+		assets = append(assets, certificates...)
+		issues = append(issues, limitations...)
+		issues = append(issues, runtimeIssues...)
+		operations = &runtimeEvidence
+	}
+	return publishAssetInventory(ctx, options, start, assets, issues, operations)
+}
+
+func publishAssetInventory(ctx context.Context, options assetInventoryOptions, start time.Time, assets []model.Asset, issues []model.Issue, operations *platforminventory.RuntimeEvidence) (string, string, error) {
+	label := "external asset evidence"
+	collector := "asset-import"
+	prefix := "koda-sbom-assets-"
+	limits := []string{"Imported reports are observations and may be incomplete or stale."}
+	if operations != nil {
 		label = "native platform evidence"
+		collector = "platform-inventory"
+		prefix = "." + prefix
+		limits = append(limits, "Native inventory is limited to platform observations and explicitly supplied evidence.")
 	}
 	if len(assets) == 0 {
-		issues = append(issues, model.Issue{Collector: "asset-import", Code: "no_asset_evidence", Status: "incomplete", Message: "no components observed"})
+		issues = append(issues, model.Issue{Collector: collector, Code: "no_asset_evidence", Status: "incomplete", Message: "no components observed"})
 	}
-	out, err := localfs.ResolveLocal(output)
+	out, err := localfs.ResolveLocal(options.output)
 	if err != nil {
-		return err
+		return "", "", err
+	}
+	docs, discoveries, err := options.collectDomainProfiles(ctx, out)
+	if err != nil {
+		return "", "", err
+	}
+	for _, found := range discoveries {
+		issues = append(issues, found.Issues...)
 	}
 	if err := os.MkdirAll(out, 0700); err != nil {
-		return err
+		return "", "", err
 	}
-	dir, err := os.MkdirTemp(out, "koda-sbom-assets-"+start.Format("20060102T150405Z")+"-")
+	dir, err := os.MkdirTemp(out, prefix+start.Format("20060102T150405Z")+"-")
 	if err != nil {
-		return err
+		return "", "", err
 	}
 	complete := false
 	defer func() {
@@ -146,8 +214,6 @@ func exportAssetEvidence(ctx context.Context, inputs []string, output, format st
 			os.RemoveAll(dir)
 		}
 	}()
-	// These are observations read from files. The source path label identifies
-	// their provenance while using the existing filesystem coverage vocabulary.
 	origin := sourceInfo{Type: "filesystem", Path: label}
 	tool, toolIssues := collectionToolInfo(ctx)
 	issues = append(issues, toolIssues...)
@@ -156,27 +222,96 @@ func exportAssetEvidence(ctx context.Context, inputs []string, output, format st
 	inventory := &sbom.SBOM{Artifacts: sbom.Artifacts{Packages: pkg.NewCollection()},
 		Source:     source.Description{Name: "local-filesystem", Metadata: source.DirectoryMetadata{Path: "."}},
 		Descriptor: sbom.Descriptor{Name: "koda-bom", Version: version}}
-	if err := collect.WriteSBOMsWithAssets(ctx, dir, format, inventory, status == "partial", &coverage, assets, cyclonedx17, collect.PhaseOperations); err != nil {
-		return err
+	if err := collect.WriteSBOMsWithAssets(ctx, dir, options.format, inventory, status == "partial", &coverage, assets, options.cyclonedx17, collect.PhaseOperations); err != nil {
+		return "", "", err
 	}
 	if err := writeAssets(dir, assets); err != nil {
-		return err
+		return "", "", err
 	}
 	report := summary{Schema: "koda-sbom-collection-v1", Status: status, Source: origin,
-		Tool: tool, StartedAt: start.Format(time.RFC3339),
-		FinishedAt: time.Now().UTC().Format(time.RFC3339), AssetCount: len(assets), Issues: issues,
-		Completeness: &collectionCompleteness{Firmware: firmwareCompleteness(assets)},
-		Limitations:  []string{"Imported reports are observations and may be incomplete or stale."}}
+		Tool: tool, StartedAt: start.Format(time.RFC3339), FinishedAt: time.Now().UTC().Format(time.RFC3339), AssetCount: len(assets), Issues: issues,
+		Completeness: &collectionCompleteness{Firmware: firmwareCompleteness(assets)}, Limitations: limits}
+	if operations != nil {
+		if options.separateBOMs || len(docs["aibom.cdx.json"]) > 0 {
+			report.Completeness.ModelArtifacts = modelArtifactCompleteness(discoveries, explicitModelHashes(docs["aibom.cdx.json"]))
+		}
+		if err := writePlatformInventory(ctx, dir, *operations, options, report, docs, start); err != nil {
+			return "", "", err
+		}
+	}
 	if err := collect.WriteJSON(dir, "collection.json", report); err != nil {
-		return err
+		return "", "", err
 	}
 	if err := collect.Checksums(dir); err != nil {
-		return err
+		return "", "", err
+	}
+	if options.separateBOMs {
+		if err := splitScanBOMs(ctx, dir, options.cyclonedx17); err != nil {
+			return "", "", err
+		}
+	}
+	if operations != nil {
+		if err := ctx.Err(); err != nil {
+			return "", "", err
+		}
+		final := filepath.Join(out, strings.TrimPrefix(filepath.Base(dir), "."))
+		if _, err := os.Lstat(final); !os.IsNotExist(err) {
+			return "", "", errors.New("result path already exists or is inaccessible")
+		}
+		if err := os.Rename(dir, final); err != nil {
+			return "", "", err
+		}
+		dir = final
 	}
 	complete = true
-	fmt.Println(dir)
-	if status == "partial" {
-		return errPartialAssetImport
+	return dir, status, nil
+}
+
+func (options assetInventoryOptions) collectDomainProfiles(ctx context.Context, out string) (map[string][]byte, []domainbom.ModelDiscovery, error) {
+	docs, err := options.domain.generate(ctx, options.cyclonedx17)
+	if err != nil {
+		return nil, nil, err
 	}
-	return nil
+	discoveries, err := options.domain.discoverModelDirectories(ctx, out)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(discoveries) > 0 {
+		if err := domainbom.AddDiscoveredModels(ctx, docs, discoveries, options.cyclonedx17); err != nil {
+			return nil, nil, err
+		}
+		if len(docs["aibom.cdx.json"]) == 0 {
+			if err := emptyDomainProfile(docs, "aibom", "no model identified in supplied model directories", options.cyclonedx17); err != nil {
+				return nil, nil, err
+			}
+		}
+	}
+	if options.separateBOMs {
+		if docs == nil {
+			docs = map[string][]byte{}
+		}
+		if err := completeDomainProfiles(docs, options.cyclonedx17, true); err != nil {
+			return nil, nil, err
+		}
+	}
+	return docs, discoveries, nil
+}
+
+func writePlatformInventory(ctx context.Context, dir string, operations platforminventory.RuntimeEvidence, options assetInventoryOptions, report summary, docs map[string][]byte, start time.Time) error {
+	if err := collect.WriteJSON(dir, "platform-inventory.json", operations); err != nil {
+		return err
+	}
+	if err := collect.AnnotateSBOMs(dir, [][2]string{{"koda:platform:inventory", operations.Platform}}, nil, collect.IntegrityResult{}); err != nil {
+		return err
+	}
+	if options.format == "spdx" {
+		return nil
+	}
+	if err := obom.WriteNative(ctx, dir, operations, report.StartedAt, report.Tool.Version, report.Status, options.cyclonedx17); err != nil {
+		return err
+	}
+	if err := writeDomainBOMs(dir, docs, start, collect.PhaseOperations); err != nil {
+		return err
+	}
+	return linkManufacturingBOM(dir)
 }

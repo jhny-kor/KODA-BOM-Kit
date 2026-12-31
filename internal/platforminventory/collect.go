@@ -17,13 +17,15 @@ import (
 
 const maxOutput = 32 << 20
 
-type boundedOutput struct{ bytes.Buffer }
+// Keep the buffer private so os/exec's io.Copy cannot bypass Write through
+// the embedded bytes.Buffer's ReaderFrom method.
+type boundedOutput struct{ buffer bytes.Buffer }
 
 func (b *boundedOutput) Write(p []byte) (int, error) {
-	if b.Len()+len(p) > maxOutput {
+	if len(p) > maxOutput-b.buffer.Len() {
 		return 0, errors.New("platform inventory output limit exceeded")
 	}
-	return b.Buffer.Write(p)
+	return b.buffer.Write(p)
 }
 func command(ctx context.Context, executable string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
@@ -35,7 +37,7 @@ func command(ctx context.Context, executable string, args ...string) ([]byte, er
 	if err := cmd.Run(); err != nil {
 		return nil, errors.New("platform inventory command failed or exceeded limits")
 	}
-	return out.Bytes(), nil
+	return out.buffer.Bytes(), nil
 }
 func value(r map[string]json.RawMessage, key string) string {
 	var s string

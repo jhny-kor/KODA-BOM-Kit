@@ -15,19 +15,19 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Instalação e primeira execução](README.pt.md)
 
-Execute `koda-bom` em uma pasta com permissão de escrita. O Linux verifica o host. O macOS e o Windows coletam dados básicos do sistema e dos aplicativos. A última linha indica a nova pasta de resultados em `./bom-output/`.
+Execute `koda-bom` em uma pasta com permissão de escrita. Os três sistemas geram sete BOMs e uma versão consolidada. A última linha indica a nova pasta de resultados em `./bom-output/`.
 
 | OS | `reports/<run>/` |
 |---|---|
 | Coleta do host Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Consulte o estado e os problemas em `collection.json` (`status`, `issues`). **0** — concluído · **3** — parcial · **2** — falha.
 
@@ -213,7 +213,7 @@ O array `risks` do relatório lista os riscos que o coletor registrou no BOM, co
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.10",
+    "targetAddress": "192.0.2.20",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

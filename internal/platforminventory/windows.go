@@ -5,12 +5,15 @@ package platforminventory
 import (
 	"context"
 	"errors"
-	"koda.local/security-sbom-linux/internal/model"
-	"os"
 	"path/filepath"
+
+	"golang.org/x/sys/windows"
+	"koda.local/security-sbom-linux/internal/model"
 )
 
-const windowsScript = `$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); $r=@();
+const windowsPrelude = `$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); $env:PSModulePath=[IO.Path]::Combine($PSHOME,'Modules'); `
+
+const windowsScript = `$r=@();
 Get-CimInstance Win32_ComputerSystem | ForEach-Object { $r += @{kind='device';name='Computer';identity='system';vendor=$_.Manufacturer;model=$_.Model} };
 Get-CimInstance Win32_BIOS | ForEach-Object { $r += @{kind='firmware';name='BIOS';identity='bios';vendor=$_.Manufacturer;version=$_.SMBIOSBIOSVersion} };
 Get-CimInstance Win32_OperatingSystem | ForEach-Object { $r += @{kind='operating-system';name=$_.Caption;identity='windows';vendor='Microsoft';version=$_.Version;build=$_.BuildNumber;architecture=$_.OSArchitecture} };
@@ -20,15 +23,19 @@ foreach($p in $paths) { Get-ItemProperty $p -ErrorAction SilentlyContinue | Wher
 ConvertTo-Json -InputObject @($r) -Depth 4 -Compress`
 
 func Collect(ctx context.Context) ([]model.Asset, []model.Issue, error) {
-	systemRoot := os.Getenv("SystemRoot")
-	if !filepath.IsAbs(systemRoot) {
-		return nil, nil, errors.New("Windows system root is unavailable")
-	}
-	executable := filepath.Join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-	raw, err := command(ctx, executable, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", windowsScript)
+	raw, err := nativePowerShell(ctx, windowsScript)
 	if err != nil {
 		return nil, nil, err
 	}
 	assets, err := parseWindows(raw)
 	return assets, []model.Issue{issue("platform_scope", "Windows registry application inventory and QuickFixEngineering update inventory have limited coverage; embedded dependencies, other user profiles, Store apps and some updates require additional evidence")}, err
+}
+
+func nativePowerShell(ctx context.Context, script string) ([]byte, error) {
+	systemDir, err := windows.GetSystemDirectory()
+	if err != nil || !filepath.IsAbs(systemDir) {
+		return nil, errors.New("Windows system directory is unavailable")
+	}
+	executable := filepath.Join(systemDir, "WindowsPowerShell", "v1.0", "powershell.exe")
+	return command(ctx, executable, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", windowsPrelude+script)
 }

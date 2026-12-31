@@ -40,6 +40,53 @@ jobs:
           done
       - name: Test
         run: go test -count=1 ./...
+      - name: Cross-compile native inventory tests
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          GOOS=windows GOARCH=amd64 go build -mod=readonly -ldflags="-s -w" -o candidates/koda-bom.exe ./cmd/koda-bom
+          GOOS=darwin GOARCH=arm64 go build -mod=readonly -ldflags="-s -w" -o candidates/koda-bom ./cmd/koda-bom
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-binaries
+          path: candidates/
+          retention-days: 1
+          compression-level: 0
+
+  native:
+    needs: go
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: native-binaries
+          path: candidates
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check native BOM collection and merge
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m venv env
+            python_bin=env/Scripts/python.exe
+            binary=candidates/koda-bom.exe
+          else
+            python3 -m venv env
+            python_bin=env/bin/python
+            binary=candidates/koda-bom
+            chmod +x "$binary"
+          fi
+          "$python_bin" -m pip install 'jsonschema>=4,<5'
+          "$python_bin" -X utf8 tests/platform_bom_integration.py "$binary"
 
   integration:
     name: CLI and BOM integration

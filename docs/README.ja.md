@@ -15,21 +15,21 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.ja.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-<p align="center"><strong>閉域網の Linux ホストから、単一の実行ファイルでソフトウェア、ハードウェア、稼働状況の証跡を収集します。KODA BOM Kit は 7 種類の CycloneDX BOM、統合 BOM、SPDX 形式のソフトウェア一覧を出力します。</strong></p>
+<p align="center"><strong>Linux · macOS · Windows — 3 つの OS すべてで 7 種類の BOM と統合版を生成します。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>v0.2.1 をダウンロード</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>v0.2.2 をダウンロード</b></a> ·
   原作者 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">公式リポジトリ</a>
 </p>
 
-> **[KODA BOM Kit 0.2.1](collector-guide.ja.md)** — 収集結果の比較、NVIDIA の観測、オフライン署名、モデル重みのハッシュ計算の再開方法を紹介します。
+> **[KODA BOM Kit 0.2.2](collector-guide.ja.md)** — 収集結果の比較、NVIDIA の観測、オフライン署名、モデル重みのハッシュ計算の再開方法を紹介します。
 
 ## GitHub からインストール
 
@@ -59,7 +59,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 ### インストール後の初回実行
 
-書き込み可能な場所で `koda-bom` を実行します。Linux ではホストを、macOS と Windows ではシステムとアプリの基本情報を収集します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。
+書き込み可能な場所で `koda-bom` を実行します。3 つの OS すべてで 7 種類の BOM と統合版を生成します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。 [OS 別の収集範囲](support-matrix.ja.md)
 
 ```sh
 koda-bom
@@ -70,7 +70,7 @@ koda-bom
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux ホストの収集 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 状態と不足の理由を確認するファイル `collection.json` (`status`, `issues`). **0** — 完了 · **3** — 部分収集 · **2** — 失敗.
 
@@ -83,7 +83,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -94,7 +94,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 )
 ```
 
-## 出力ファイル · Linux
+## 出力ファイル · Linux / macOS / Windows
 
 最後の行に、`bom-output/` 配下に作成したディレクトリが表示されます。統合版は `bom.cdx.json`、7 種類の個別 BOM は `boms/` にあります。
 
@@ -114,7 +114,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

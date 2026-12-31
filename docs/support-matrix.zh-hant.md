@@ -15,25 +15,49 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [安裝與首次執行](README.zh-hant.md)
 
-在可寫入的目錄中執行 `koda-bom`。Linux 掃描主機，macOS 和 Windows 收集基本系統和應用程式資訊。最後一行顯示 `./bom-output/` 下新建的結果目錄。
+在可寫入的目錄中執行 `koda-bom`。三種系統都會產生七種 BOM 和合併版。最後一行顯示 `./bom-output/` 下新建的結果目錄。
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux 主機收集 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 查看狀態和缺漏原因的檔案 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分收集 · **2** — 失敗.
 
 macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `platform_scope`。請一併檢查其他問題。
 
 本表描述可識別的證據。每次運行請查看 `collection.json` 的狀態與原因。完整性取決於可讀元數據、安裝形式及權限。漏洞判斷需要匹配公告證據。
+
+## 各作業系統的蒐集範圍
+
+空白 BOM 僅代表未取得證據，無法證明資產不存在。macOS 與 Windows 可能缺少內嵌程式庫、周邊韌體及通訊端歸屬資訊。蒐集範圍受權限限制。
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | 套件與程式庫 | 應用程式 · system_profiler | 登錄檔中的應用程式與修補程式 |
+| HBOM | DMI · PCI · USB · NVMe | 系統與韌體 · Apple / Boot ROM / OS Loader | 系統與韌體 · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | 憑證 · System / System Roots | 憑證 · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | 處理程序與服務 · launchctl | 處理程序與服務 · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · 需要輸入檔案 | `--model-dir` · 需要輸入檔案 |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | 需要輸入檔案 | 需要輸入檔案 |
+| MBOM | 需要輸入檔案 | 需要輸入檔案 | 需要輸入檔案 |
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## 七種CycloneDX BOM
 
@@ -56,7 +80,6 @@ macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `pla
 | OS包 | os-release/vendor release及RPM/DEB/APK數據庫。權限、損壞、source package/module stream缺失影響結果 |
 | 硬件/固件 | CPU/微碼/CPUID/拓撲/ARM、DMI、BIOS/UEFI/ESRT、PCI、NVMe/SCSI、USB、TPM。RAID/HBA、RDMA、GPU VBIOS、NIC ioctl字段依驅動而變。megaraid_sas需導出，BMC需root/IPMI及廠商版本核對。VM/容器可能顯示物理主機信息 |
 | 外部設備 | 展開Redfish、fwupd、devlink、通用JSON。保留報告的版本/狀態，復核未匹配項 |
-| Windows/macOS | 系統/OS/固件/應用元數據。Windows驗證包括交叉構建。應用內部依賴和廠商更新需額外輸入 |
 | 運行軟件 | 同文件系統範圍內的可執行文件/映射庫與包歸屬。替換提供重啓復核依據 |
 | 主機身份 | 主機 `/` 的machine-id/DMI UUID/序列號SHA-256和顯式標籤。序列號權限及公共默認值影響可用性。哈希是化名化 |
 | 監聽套接字 | 同命名空間TCP LISTEN/綁定UDP和進程FD。僅綁定無法確認防火牆可達性，無歸屬項為 `unattributedSockets` |

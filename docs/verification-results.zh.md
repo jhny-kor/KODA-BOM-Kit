@@ -15,14 +15,14 @@
   <a href="verification-results.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-本页记录 KODA BOM Kit 及旧版本的验证日期、构建哈希、环境、部分结果与未验证范围。当前 0.2.1 的压缩包、哈希及运行范围以官方发布条目为准。新可执行文件需要对应的测试证据。
+本页记录 KODA BOM Kit 及旧版本的验证日期、构建哈希、环境、部分结果与未验证范围。当前 0.2.2 的压缩包、哈希及运行范围以官方发布条目为准。新可执行文件需要对应的测试证据。
 
-[发布 0.2.1](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1)
+[发布 0.2.2](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2)
 
 ## 2026-11-21 — 拆分与合并
 

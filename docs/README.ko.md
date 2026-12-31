@@ -15,21 +15,21 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.ko.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-<p align="center"><strong>폐쇄망 Linux 서버에서 실행 파일 하나로 소프트웨어, 하드웨어와 운영 정보를 수집합니다. KODA BOM Kit은 CycloneDX BOM 7종과 병합본, SPDX 소프트웨어 인벤토리를 생성합니다.</strong></p>
+<p align="center"><strong>Linux · macOS · Windows — 세 운영체제 모두 BOM 7종과 병합본을 생성합니다.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>v0.2.1 다운로드</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>v0.2.2 다운로드</b></a> ·
   원저자 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">공식 저장소</a>
 </p>
 
-> **[KODA BOM Kit 0.2.1](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
+> **[KODA BOM Kit 0.2.2](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
 
 ## GitHub에서 설치
 
@@ -59,7 +59,7 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 
 ### 설치 후 첫 실행
 
-쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. Linux는 호스트 전체를 검사하고 macOS와 Windows는 기본 시스템·앱 정보를 수집합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다.
+쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. 세 운영체제 모두 BOM 7종과 병합본을 생성합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다. [운영체제별 수집 범위](support-matrix.ko.md)
 
 ```sh
 koda-bom
@@ -70,7 +70,7 @@ koda-bom
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux 호스트 수집 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 상태와 누락 사유는 다음 파일에서 확인하세요 `collection.json` (`status`, `issues`). **0** — 완료 · **3** — 부분 수집 · **2** — 실패.
 
@@ -83,7 +83,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -94,7 +94,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 )
 ```
 
-## 수집 결과 · Linux
+## 수집 결과 · Linux / macOS / Windows
 
 마지막 줄에 `bom-output/` 아래에 생성된 디렉터리 경로가 표시됩니다. 병합본은 `bom.cdx.json`, 개별 BOM 7종은 `boms/`에 있습니다.
 
@@ -114,7 +114,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

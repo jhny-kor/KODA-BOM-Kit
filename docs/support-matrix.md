@@ -15,25 +15,54 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [Installation and first run](../README.md)
 
-Run `koda-bom` in a writable directory. Linux scans the host. macOS and Windows collect basic system and application inventory. The last line shows the new results folder under `./bom-output/`.
+Run `koda-bom` in a writable directory. All three systems write seven BOMs and a merged BOM. The last line shows the new results folder under `./bom-output/`.
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux host scan | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Check status and issues in `collection.json` (`status`, `issues`). **0** — complete · **3** — partial results · **2** — failed.
 
 On macOS and Windows, code 3 with `platform_scope` means the inventory covers only part of the system. Review other issues separately.
 
 This matrix describes identifiable evidence. Review the status and reasons in `collection.json` for each run. Completeness depends on readable metadata, installation format and permissions. Vulnerability assessment requires matching advisory evidence.
+
+## Coverage by operating system
+
+An empty BOM means no evidence was collected. It does not prove absence. Embedded libraries, peripheral firmware and socket ownership can be missing on macOS and Windows. Access depends on permissions.
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | Packages and libraries | Applications · system_profiler | Registry apps and hotfixes |
+| HBOM | DMI · PCI · USB · NVMe | System and firmware · Apple / Boot ROM / OS Loader | System and firmware · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | Certificates · System / System Roots | Certificates · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Processes and services · launchctl | Processes and services · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Supplied files only | `--model-dir` · Supplied files only |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Supplied files only | Supplied files only |
+| MBOM | Supplied files only | Supplied files only | Supplied files only |
+
+- **Linux** host scans depend on namespaces, drivers and read permissions. Directory and image scans do not inherit the running host’s devices or processes.
+- **macOS** reports jobs visible to `launchctl list` in the current domain. **Windows** can miss portable applications and some updates. A service state alone cannot establish a process association.
+- Both native collectors record SHA-256 fingerprints, algorithms and validity dates from system certificates. They exclude private keys and user stores and do not check revocation or trust. The OBOM omits process arguments and socket connections.
+- Each command creates a new run. Combine options to include several sources in one run. Substitute your own files and keep output outside the model directory. `--model-dir` inspects files and cannot confirm live GPU usage or inference settings. Build provenance must match the supplied artifact.
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## Seven CycloneDX BOMs
 
@@ -56,7 +85,6 @@ A default host `/` scan produces individual documents under `boms/` and a merged
 | OS packages | os-release/vendor release and RPM/DEB/APK DBs. Permissions, corruption and missing source-package/module-stream data can limit results. |
 | Hardware/firmware | CPU/microcode/CPUID/topology/ARM identity, DMI, BIOS/UEFI/ESRT, PCI, NVMe/SCSI, USB, TPM. Supported RAID/HBA, RDMA, GPU VBIOS and NIC ioctl fields vary by driver. megaraid_sas needs exports. BMC IPMI needs root/modules and vendor revision reconciliation. VM/container devices may describe the physical host. |
 | External assets | Expanded Redfish, fwupd, devlink or common JSON files. Preserve reported version/state and review unmatched devices. |
-| Windows/macOS | Native system/OS/firmware and installed-app metadata. Windows evidence includes cross-build checks. Internal application dependencies and vendor updates need additional inputs. |
 | Runtime software | Executable/mapped-library file identity and package ownership within the same filesystem scope. Replaced files supply restart-review evidence. |
 | Host identity | SHA-256 machine-id/DMI UUID/serial and explicit asset tag for host `/`. Serial permissions and shared placeholders affect availability. Hashing is pseudonymization. |
 | Listening sockets | TCP LISTEN/bound UDP in the collector namespace, attributed via process FDs. Binding alone cannot determine firewall reachability. Unowned sockets remain `unattributedSockets`. |

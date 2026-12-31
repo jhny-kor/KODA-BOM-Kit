@@ -15,25 +15,49 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [安装与首次运行](README.zh.md)
 
-在可写目录中运行 `koda-bom`。Linux 扫描主机，macOS 和 Windows 采集基本系统和应用信息。最后一行显示 `./bom-output/` 下新建的结果目录。
+在可写目录中运行 `koda-bom`。三种系统均生成七种 BOM 和合并版。最后一行显示 `./bom-output/` 下新建的结果目录。
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux 主机采集 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 查看状态和缺失原因的文件 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分采集 · **2** — 失败.
 
 macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platform_scope`。请同时检查其他问题。
 
 本表描述可识别的证据。每次运行请查看 `collection.json` 的状态与原因。完整性取决于可读元数据、安装形式及权限。漏洞判断需要匹配公告证据。
+
+## 各操作系统的采集范围
+
+空 BOM 仅表示没有采集到证据，不能证明资产不存在。macOS 和 Windows 可能缺少内嵌库、外设固件和套接字归属信息。采集范围受权限限制。
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | 软件包与库 | 应用 · system_profiler | 注册表应用与补丁 |
+| HBOM | DMI · PCI · USB · NVMe | 系统与固件 · Apple / Boot ROM / OS Loader | 系统与固件 · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | 证书 · System / System Roots | 证书 · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | 进程与服务 · launchctl | 进程与服务 · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · 需要输入文件 | `--model-dir` · 需要输入文件 |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | 需要输入文件 | 需要输入文件 |
+| MBOM | 需要输入文件 | 需要输入文件 | 需要输入文件 |
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## 七种CycloneDX BOM
 
@@ -56,7 +80,6 @@ macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platfo
 | OS包 | os-release/vendor release及RPM/DEB/APK数据库。权限、损坏、source package/module stream缺失影响结果 |
 | 硬件/固件 | CPU/微码/CPUID/拓扑/ARM、DMI、BIOS/UEFI/ESRT、PCI、NVMe/SCSI、USB、TPM。RAID/HBA、RDMA、GPU VBIOS、NIC ioctl字段依驱动而变。megaraid_sas需导出，BMC需root/IPMI及厂商版本核对。VM/容器可能显示物理主机信息 |
 | 外部设备 | 展开Redfish、fwupd、devlink、通用JSON。保留报告的版本/状态，复核未匹配项 |
-| Windows/macOS | 系统/OS/固件/应用元数据。Windows验证包括交叉构建。应用内部依赖和厂商更新需额外输入 |
 | 运行软件 | 同文件系统范围内的可执行文件/映射库与包归属。替换提供重启复核依据 |
 | 主机身份 | 主机 `/` 的machine-id/DMI UUID/序列号SHA-256和显式标签。序列号权限及公共默认值影响可用性。哈希是化名化 |
 | 监听套接字 | 同命名空间TCP LISTEN/绑定UDP和进程FD。仅绑定无法确认防火墙可达性，无归属项为 `unattributedSockets` |

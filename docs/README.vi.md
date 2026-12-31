@@ -15,21 +15,21 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.vi.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-<p align="center"><strong>Thu thập thông tin phần mềm, phần cứng và bằng chứng vận hành của máy Linux bằng một tệp thực thi ngoại tuyến. KODA BOM Kit tạo bảy bảng kê thành phần CycloneDX, một bảng kê hợp nhất và một danh mục phần mềm theo định dạng SPDX.</strong></p>
+<p align="center"><strong>Linux · macOS · Windows — Cả ba hệ điều hành đều tạo bảy BOM và một bản hợp nhất.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>Tải v0.2.1</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>Tải v0.2.2</b></a> ·
   Tác giả gốc <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Kho mã chính thức</a>
 </p>
 
-> **[KODA BOM Kit 0.2.1](collector-guide.vi.md)** — So sánh kết quả, ghi nhận dữ liệu NVIDIA, ký ngoại tuyến và tiếp tục tính hàm băm trọng số mô hình.
+> **[KODA BOM Kit 0.2.2](collector-guide.vi.md)** — So sánh kết quả, ghi nhận dữ liệu NVIDIA, ký ngoại tuyến và tiếp tục tính hàm băm trọng số mô hình.
 
 ## Cài đặt từ GitHub
 
@@ -59,7 +59,7 @@ Khi gỡ cài đặt, chỉ mục `PATH` do trình cài đặt thêm bị xóa. 
 
 ### Lần chạy đầu tiên
 
-Chạy `koda-bom` trong thư mục có quyền ghi. Linux quét máy chủ. macOS và Windows thu thập thông tin cơ bản về hệ thống và ứng dụng. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`.
+Chạy `koda-bom` trong thư mục có quyền ghi. Cả ba hệ điều hành đều tạo bảy BOM và một bản hợp nhất. Dòng cuối hiển thị thư mục kết quả mới trong `./bom-output/`. [Phạm vi theo hệ điều hành](support-matrix.vi.md)
 
 ```sh
 koda-bom
@@ -70,7 +70,7 @@ koda-bom
 | OS | `bom-output/<run>/` |
 |---|---|
 | Quét máy Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
 
@@ -83,7 +83,7 @@ Tải gói nén Linux amd64 cùng tệp SHA-256 tương ứng. Chép cả hai v�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -94,7 +94,7 @@ Tải gói nén Linux amd64 cùng tệp SHA-256 tương ứng. Chép cả hai v�
 )
 ```
 
-## Các tệp kết quả · Linux
+## Các tệp kết quả · Linux / macOS / Windows
 
 Dòng cuối hiển thị đường dẫn đến thư mục vừa tạo trong `bom-output/`. Mở `bom.cdx.json` để xem bảng kê hợp nhất. Bảy bảng kê riêng nằm trong `boms/`.
 
@@ -114,7 +114,7 @@ Một bảng kê có thể trống nếu máy chủ không có bằng chứng t�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

@@ -15,25 +15,49 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [インストールと初回実行](README.ja.md)
 
-書き込み可能な場所で `koda-bom` を実行します。Linux ではホストを、macOS と Windows ではシステムとアプリの基本情報を収集します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。
+書き込み可能な場所で `koda-bom` を実行します。3 つの OS すべてで 7 種類の BOM と統合版を生成します。最後の行に `./bom-output/` 内の新しい結果フォルダーが表示されます。
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux ホストの収集 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 状態と不足の理由を確認するファイル `collection.json` (`status`, `issues`). **0** — 完了 · **3** — 部分収集 · **2** — 失敗.
 
 macOS と Windows では収集範囲が限定されるため、終了コード 3 と `platform_scope` が表示されます。他の問題も確認してください。
 
 識別できる証拠を示します。各回の状態と理由を `collection.json` で確認してください。収集範囲は読めるメタデータ、インストール形式、権限に依存します。脆弱性評価には勧告との照合が必要です。
+
+## OS 別の収集範囲
+
+空の BOM は証跡が得られなかったことを示します。資産の有無は判断できません。macOS と Windows では内蔵ライブラリ、周辺機器のファームウェア、ソケットの所有情報が欠ける場合があります。権限で範囲が変わります。
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | パッケージとライブラリ | アプリ · system_profiler | 登録アプリと修正プログラム |
+| HBOM | DMI · PCI · USB · NVMe | システムとファームウェア · Apple / Boot ROM / OS Loader | システムとファームウェア · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | 証明書 · System / System Roots | 証明書 · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | プロセスとサービス · launchctl | プロセスとサービス · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · 入力ファイルが必要 | `--model-dir` · 入力ファイルが必要 |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | 入力ファイルが必要 | 入力ファイルが必要 |
+| MBOM | 入力ファイルが必要 | 入力ファイルが必要 | 入力ファイルが必要 |
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## CycloneDXの7種のBOM
 
@@ -56,7 +80,6 @@ macOS と Windows では収集範囲が限定されるため、終了コード 3
 | OS | os-release/vendor releaseとRPM/DEB/APK DB。権限・破損・source package/module stream欠落で制限されます |
 | 機器・ファームウェア | CPU/マイクロコード/CPUID/トポロジー/ARM、DMI、BIOS/UEFI/ESRT、PCI、NVMe/SCSI、USB、TPM。RAID/HBA・RDMA・GPU VBIOS・NIC ioctlはドライバー依存。megaraid_sasはエクスポート、BMCはroot/IPMIと版照合が必要。VM/コンテナーで物理ホストを示す場合があります |
 | 外部資産 | 展開済みRedfish、fwupd、devlink、共通JSON。報告された版・状態を保持し未対応機器を確認します |
-| Windows/macOS | システム・OS・ファームウェア・アプリ。Windowsはクロスビルド確認を含みます。アプリ内部依存・メーカー更新は追加証拠が必要です |
 | 実行ソフトウェア | 同じファイルシステム範囲で実行/共有ライブラリと所有パッケージを対応。置換は再起動レビューの根拠です |
 | ホスト識別 | ホスト `/` のmachine-id/DMI UUID/シリアルSHA-256と資産タグ。権限・共通初期値を考慮。仮名化情報です |
 | 待受ソケット | 同じ名前空間のTCP LISTEN/UDPとプロセスFD。バインドのみでは到達性不明。所有者不明は `unattributedSockets` |

@@ -15,21 +15,21 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.tr.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-<p align="center"><strong>Tek bir çevrimdışı çalıştırılabilir dosyayla bir Linux makinesindeki yazılım, donanım ve çalışma zamanı verilerini toplayın. KODA BOM Kit yedi CycloneDX malzeme listesi, bunların birleşik sürümünü ve SPDX biçiminde bir yazılım envanteri üretir.</strong></p>
+<p align="center"><strong>Linux · macOS · Windows — Üç sistem de yedi BOM ve bir birleşik BOM üretir.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><b>v0.2.1 sürümünü indir</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>v0.2.2 sürümünü indir</b></a> ·
   İlk yazar <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Resmî depo</a>
 </p>
 
-> **[KODA BOM Kit 0.2.1](collector-guide.tr.md)** — Taramaları karşılaştırın, NVIDIA verilerini kaydedin, sonuçları çevrimdışı imzalayın ve model ağırlıklarının özetini hesaplamaya devam edin.
+> **[KODA BOM Kit 0.2.2](collector-guide.tr.md)** — Taramaları karşılaştırın, NVIDIA verilerini kaydedin, sonuçları çevrimdışı imzalayın ve model ağırlıklarının özetini hesaplamaya devam edin.
 
 ## GitHub üzerinden kurulum
 
@@ -59,7 +59,7 @@ Kaldırma işlemi yalnızca kurucunun eklediği `PATH` girdisini siler. Önceki 
 
 ### İlk çalıştırma
 
-Yazma izniniz olan bir dizinde `koda-bom` çalıştırın. Linux ana makineyi tarar. macOS ve Windows temel sistem ve uygulama bilgilerini toplar. Son satır `./bom-output/` altındaki yeni sonuç dizinini gösterir.
+Yazma izniniz olan bir dizinde `koda-bom` çalıştırın. Üç sistem de yedi BOM ve bir birleşik BOM üretir. Son satır `./bom-output/` altındaki yeni sonuç dizinini gösterir. [İşletim sistemine göre kapsam](support-matrix.tr.md)
 
 ```sh
 koda-bom
@@ -70,7 +70,7 @@ koda-bom
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux ana makine taraması | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`, `issues`). **0** — tamamlandı · **3** — kısmi sonuç · **2** — başarısız.
 
@@ -83,7 +83,7 @@ Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her 
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.1-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -94,7 +94,7 @@ Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her 
 )
 ```
 
-## Çıktı dosyaları · Linux
+## Çıktı dosyaları · Linux / macOS / Windows
 
 Son satırda `bom-output/` altında oluşturulan dizin gösterilir. Birleşik envanteri görmek için `bom.cdx.json` dosyasını açın. Yedi ayrı liste `boms/` dizinindedir.
 
@@ -114,7 +114,7 @@ Listeleri yeniden birleştirmek için bildirim, ilişki ve sağlama toplamı dos
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.1-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

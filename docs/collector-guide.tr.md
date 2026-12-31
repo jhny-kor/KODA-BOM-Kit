@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -26,7 +26,7 @@
 
 Kurucu komutu kullanıcı `PATH` değişkenine ekler. Bash, Zsh veya Windows PowerShell kullanın. Güncelleme ve kaldırma için betiği saklayın.
 
-Yazma izniniz olan bir dizinde `koda-bom` çalıştırın. Linux ana makineyi tarar. macOS ve Windows temel sistem ve uygulama bilgilerini toplar. Son satır `./bom-output/` altındaki yeni sonuç dizinini gösterir.
+Yazma izniniz olan bir dizinde `koda-bom` çalıştırın. Üç sistem de yedi BOM ve bir birleşik BOM üretir. Son satır `./bom-output/` altındaki yeni sonuç dizinini gösterir.
 
 ```sh
 koda-bom
@@ -180,7 +180,7 @@ Toplayıcı çıktısını imzalamaz. Yazar imzası için `SHA256SUMS` dosyasın
 Derleme makinesinde Go ve Python 3 kullanılır. Bu sürüm Go 1.26.11 ile derlenmiştir. Farklı bir Go kullanıyorsanız doğrulanmış çalıştırılabilir dosyanın yolunu ve SHA-256 değerini verin. Çevrimdışı derleme için önceden doldurulmuş bir modül önbelleği gerekir. Yayımlanan arşiv Linux amd64 içindir, kaynak kod Linux ARM64 için de derlenebilir. Derleme kökeni `release.json` dosyasına yazılır.
 
 ```sh
-VERSION=0.2.1 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.2 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

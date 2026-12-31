@@ -77,6 +77,40 @@ func (d domainFlags) generate(ctx context.Context, dual bool) (map[string][]byte
 	return domainbom.Generate(ctx, options)
 }
 
+func (d domainFlags) discoverModelDirectories(ctx context.Context, out string) ([]domainbom.ModelDiscovery, error) {
+	if len(d.modelDirs) > 12 {
+		return nil, errors.New("at most twelve model directories are supported")
+	}
+	var found []domainbom.ModelDiscovery
+	for i, path := range d.modelDirs {
+		root, err := localfs.ResolveLocal(path)
+		if err != nil {
+			return nil, err
+		}
+		patterns, err := d.hash.excludeInputs(nil, root)
+		if err != nil {
+			return nil, err
+		}
+		plan, err := localfs.Build(ctx, root, patterns)
+		if err != nil {
+			return nil, err
+		}
+		if localfs.Within(plan.Root, out) {
+			return nil, errors.New("model BOM output must be outside the inspected directory")
+		}
+		scope := ""
+		if len(d.modelDirs) > 1 {
+			scope = fmt.Sprintf("target-%d", i+1)
+		}
+		observation, err := domainbom.DiscoverModelsWithHashes(ctx, plan, scope, d.discoveryHasher())
+		if err != nil {
+			return nil, err
+		}
+		found = append(found, observation)
+	}
+	return found, nil
+}
+
 func writeDomainBOMs(dir string, documents map[string][]byte, generated time.Time, phase string) (err error) {
 	var written []string
 	defer func() {
@@ -268,35 +302,9 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 		var docs map[string][]byte
 		docs, err = domain.generate(ctx, dual)
 		if err == nil && len(domain.modelDirs) > 0 {
-			var found []domainbom.ModelDiscovery
-			for i, path := range domain.modelDirs {
-				if i >= 12 {
-					return "", errors.New("at most twelve model directories are supported")
-				}
-				root, err := localfs.ResolveLocal(path)
-				if err != nil {
-					return "", err
-				}
-				patterns, err := domain.hash.excludeInputs(nil, root)
-				if err != nil {
-					return "", err
-				}
-				plan, planErr := localfs.Build(ctx, root, patterns)
-				if planErr != nil {
-					return "", planErr
-				}
-				if localfs.Within(plan.Root, staging) {
-					return "", errors.New("model BOM output must be outside the inspected directory")
-				}
-				scope := ""
-				if len(domain.modelDirs) > 1 {
-					scope = fmt.Sprintf("target-%d", i+1)
-				}
-				observation, discoverErr := domainbom.DiscoverModelsWithHashes(ctx, plan, scope, domain.discoveryHasher())
-				if discoverErr != nil {
-					return "", discoverErr
-				}
-				found = append(found, observation)
+			found, discoverErr := domain.discoverModelDirectories(ctx, staging)
+			if discoverErr != nil {
+				return "", discoverErr
 			}
 			err = domainbom.AddDiscoveredModels(ctx, docs, found, dual)
 			if err == nil && len(docs["aibom.cdx.json"]) == 0 {
@@ -358,10 +366,16 @@ func splitArchivedBOMs(ctx context.Context, input, staging string, dual bool) er
 
 // Absence of inventory evidence leaves coverage unknown. Each domain receives a
 // real, explicitly scoped CycloneDX document, even on hosts with no such evidence.
-func completeDomainProfiles(docs map[string][]byte, dual bool) error {
+func completeDomainProfiles(docs map[string][]byte, dual, native bool) error {
+	modelReason := "no model identified in admitted scan paths or supplied evidence"
+	serviceReason := "no service inventory, OpenAPI evidence or proxy backend declaration found"
+	if native {
+		modelReason = "no model evidence supplied"
+		serviceReason = "no SaaS service inventory or OpenAPI evidence supplied"
+	}
 	for _, p := range []struct{ kind, reason string }{
-		{"aibom", "no model identified in admitted scan paths or supplied evidence"},
-		{"saasbom", "no service inventory, OpenAPI evidence or proxy backend declaration found"},
+		{"aibom", modelReason},
+		{"saasbom", serviceReason},
 		{"mbom", "no manufacturing or build provenance supplied"},
 	} {
 		if _, exists := docs[p.kind+".cdx.json"]; !exists {

@@ -133,6 +133,7 @@ func Split(ctx context.Context, collectionDir, outputDir string, include17 bool,
 	if include17 {
 		specs = append(specs, "1.7")
 	}
+	var nativePlatform, nativeDigest string
 	for _, spec := range specs {
 		name := "sbom" + suffix(spec)
 		if sums[name] == "" {
@@ -141,6 +142,19 @@ func Split(ctx context.Context, collectionDir, outputDir string, include17 bool,
 		inventory, readErr := readSource(ctx, in, name, sums[name], "inventory", spec, data)
 		if readErr != nil {
 			return readErr
+		}
+		platform, readErr := inventory.metadataProperty(nativePlatformProperty)
+		if readErr != nil {
+			return readErr
+		}
+		if spec == "1.6" {
+			nativePlatform = platform
+			nativeDigest, err = readNativeEvidence(ctx, in, sums[nativeEvidenceFilename], nativePlatform)
+			if err != nil {
+				return err
+			}
+		} else if platform != nativePlatform {
+			return fmt.Errorf("original CycloneDX sources disagree about the native platform")
 		}
 		v := version{SpecVersion: spec, Sources: []source{inventory}}
 		for _, kind := range []string{"sbom", "hbom", "cbom"} {
@@ -156,6 +170,9 @@ func Split(ctx context.Context, collectionDir, outputDir string, include17 bool,
 			if readErr != nil {
 				return readErr
 			}
+			if err = bindNativeOperations(operation, nativePlatform, nativeDigest); err != nil {
+				return err
+			}
 			if len(operationsDir) == 1 {
 				if err = bindOperations(ctx, in, sums["collection.json"], operation); err != nil {
 					return err
@@ -168,6 +185,9 @@ func Split(ctx context.Context, collectionDir, outputDir string, include17 bool,
 			v.Sources = append(v.Sources, operation)
 			v.Profiles = append(v.Profiles, p)
 		} else {
+			if nativePlatform != "" {
+				return fmt.Errorf("verified native operations source %s required", name)
+			}
 			if _, statErr := operations.Stat(name); !os.IsNotExist(statErr) {
 				return fmt.Errorf("operations source is missing its checksum")
 			}
@@ -262,10 +282,22 @@ func writeProfile(ctx context.Context, out *output, s source, spec, kind string,
 			return profile{}, err
 		}
 	}
-	header, err := projectionHeader(s, kind, known)
+	header, err := projectionHeader(s, kind, known, len(components)+len(services))
 	if err != nil {
 		return profile{}, err
 	}
+	dependencies, err := projectDependencies(s, data, known)
+	if err != nil {
+		return profile{}, err
+	}
+	name := kind + suffix(spec)
+	hash, err := out.write(name, func(w io.Writer) error {
+		return writeDocument(ctx, w, header, components, services, dependencies, data)
+	})
+	return profile{Kind: kind, Filename: name, SHA256: hash}, err
+}
+
+func projectDependencies(s source, data *spool, known map[string]bool) ([]relationship, error) {
 	var dependencies []relationship
 	for _, dependency := range s.Dependencies {
 		if !known[dependency.Ref] {
@@ -273,11 +305,11 @@ func writeProfile(ctx context.Context, out *output, s source, spec, kind string,
 		}
 		raw, readErr := data.get(dependency.SHA256)
 		if readErr != nil {
-			return profile{}, readErr
+			return nil, readErr
 		}
 		var row object
-		if err = json.Unmarshal(raw, &row); err != nil {
-			return profile{}, err
+		if err := json.Unmarshal(raw, &row); err != nil {
+			return nil, err
 		}
 		if !known[stringValue(row["ref"])] {
 			continue
@@ -285,8 +317,8 @@ func writeProfile(ctx context.Context, out *output, s source, spec, kind string,
 		for _, field := range []string{"dependsOn", "provides"} {
 			if values, ok := row[field]; ok {
 				var refs []string
-				if err = json.Unmarshal(values, &refs); err != nil {
-					return profile{}, err
+				if err := json.Unmarshal(values, &refs); err != nil {
+					return nil, err
 				}
 				filtered := []string{}
 				for _, ref := range refs {
@@ -300,18 +332,14 @@ func writeProfile(ctx context.Context, out *output, s source, spec, kind string,
 		encoded, _ := json.Marshal(row)
 		d, saveErr := data.putRelationship(encoded)
 		if saveErr != nil {
-			return profile{}, saveErr
+			return nil, saveErr
 		}
 		dependencies = append(dependencies, d)
 	}
-	name := kind + suffix(spec)
-	hash, err := out.write(name, func(w io.Writer) error {
-		return writeDocument(ctx, w, header, components, services, dependencies, data)
-	})
-	return profile{Kind: kind, Filename: name, SHA256: hash}, err
+	return dependencies, nil
 }
 
-func projectionHeader(s source, kind string, known map[string]bool) (object, error) {
+func projectionHeader(s source, kind string, known map[string]bool, memberCount int) (object, error) {
 	header := object{}
 	if domainKind(kind) {
 		header = copyObject(s.Header)
@@ -338,6 +366,21 @@ func projectionHeader(s source, kind string, known map[string]bool) (object, err
 	if len(s.Normalization) > 0 {
 		normalized, _ := json.Marshal(s.Normalization)
 		properties = append(properties, map[string]string{"name": "koda:bom:source-normalization", "value": string(normalized)})
+	}
+	native := false
+	if s.Kind == "inventory" {
+		for _, p := range properties {
+			if p["name"] == nativePlatformProperty {
+				native = true
+				break
+			}
+		}
+	}
+	if native {
+		status, coverage := nativeProfileCoverage(kind, memberCount)
+		properties = append(properties,
+			map[string]string{"name": "koda:bom:profile-status", "value": status},
+			map[string]string{"name": "koda:bom:profile-coverage", "value": coverage})
 	}
 	metadata["properties"], _ = json.Marshal(properties)
 	header["metadata"], _ = json.Marshal(metadata)
@@ -369,6 +412,18 @@ func projectionHeader(s source, kind string, known map[string]bool) (object, err
 			}
 		}
 		header["compositions"], _ = json.Marshal(compositions)
+	}
+	if native {
+		if memberCount == 0 {
+			header["compositions"] = json.RawMessage(`[{"aggregate":"unknown"}]`)
+		} else if len(compositions) == 0 {
+			header["compositions"] = json.RawMessage(`[{"aggregate":"incomplete"}]`)
+		} else {
+			for _, c := range compositions {
+				c["aggregate"] = json.RawMessage(`"incomplete"`)
+			}
+			header["compositions"], _ = json.Marshal(compositions)
+		}
 	}
 	if err := deduplicateCompositions(header); err != nil {
 		return nil, err

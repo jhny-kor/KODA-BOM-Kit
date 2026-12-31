@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.2.1"
+var version = "0.2.2"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -133,7 +133,7 @@ func validAssetTag(tag string) bool {
 	return true
 }
 func usage() {
-	fmt.Fprintln(os.Stderr, "  koda-bom (no arguments)\n    Linux: scan / into "+defaultOutputDir+", emit individual and merged BOMs\n    macOS and Windows: run platform-inventory into "+defaultOutputDir+"\n  koda-bom [scan options] (Linux)\n  koda-bom ai-bom --model-dir DIR --output-dir DIR [--cyclonedx-17]")
+	fmt.Fprintln(os.Stderr, "  koda-bom (no arguments)\n    Linux: scan / into "+defaultOutputDir+", emit individual and merged BOMs\n    macOS and Windows: collect platform inventory into "+defaultOutputDir+", emit individual and merged BOMs\n  koda-bom [scan options] (Linux)\n  koda-bom [platform-inventory options] (macOS or Windows)\n  koda-bom ai-bom --model-dir DIR --output-dir DIR [--cyclonedx-17]")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan [--separate-boms] [domain evidence options] --output-dir DIR\n  koda-bom bom-split --collection DIR --output-dir DIR [--cyclonedx-17]\n  koda-bom bom-merge --set DIR --output-dir DIR [--cyclonedx-17]\n  koda-bom domain-bom --output-dir DIR [--saas-evidence FILE] [--model-evidence FILE --model-artifact FILE] [--provenance FILE --provenance-artifact FILE] [--cyclonedx-17]")
 	fmt.Fprintln(os.Stderr, "  koda-bom obom --collection DIR --output-dir DIR [--cyclonedx-17] [--environment LABEL] [--deployment-id ID] [--kubernetes-evidence FILE] [--network-evidence FILE]")
 	fmt.Fprintln(os.Stderr, "  live host scan additionally accepts --environment LABEL --deployment-id ID --kubernetes-evidence FILE\n  scan accepts --build-sbom FILE with --build-artifact FILE")
@@ -142,7 +142,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  koda-bom reconcile --artifact FILE.war|FILE.ear --supplier-sbom FILE.json --output-dir DIR [--format both|cyclonedx|spdx] [--cyclonedx-17] [--timeout 30m|0]")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --target DIRECTORY --target DIRECTORY --output-dir DIR [--exclude-dir ABSOLUTE_DIRECTORY]...")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --output-dir DIR [--asset-evidence FILE]...\n  koda-bom asset-import --asset-evidence FILE [--asset-evidence FILE]... --output-dir DIR\n  koda-bom assess --sbom FILE [--advisories FILE] [--context FILE] [--kev FILE] --output FILE\n  koda-bom nis-sbom --sbom FILE.cdx.json --organization NAME --output FILE.csv [--product NAME] [--product-version VERSION] [--author NAME] [--sequence 1] [--spdx FILE.spdx.json]")
-	fmt.Fprintln(os.Stderr, "  koda-bom platform-inventory --output-dir DIR (macOS or Windows)")
+	fmt.Fprintln(os.Stderr, "  koda-bom platform-inventory [--output-dir DIR] [--format both|cyclonedx|spdx] [--cyclonedx-17]\n    [--separate-boms=false] [--asset-evidence FILE] [domain evidence options] (macOS or Windows)")
 	fmt.Fprintln(os.Stderr, "  koda-bom diff --before DIR --after DIR --output-dir DIR")
 	fmt.Fprintln(os.Stderr, "  koda-bom sign --input DIR --private-key FILE\n  koda-bom verify --input DIR --public-key FILE")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --nvidia-observation FILE (Linux live-host scan)")
@@ -151,21 +151,22 @@ func usage() {
 
 const defaultOutputDir = "./bom-output"
 
-func defaultCommandArgs(goos string) []string {
-	switch goos {
-	case "darwin", "windows":
-		return []string{"platform-inventory", "--output-dir", defaultOutputDir}
-	default:
-		return []string{"scan"}
+func commandArgs(goos string, args []string) []string {
+	command := "scan"
+	if goos == "darwin" || goos == "windows" {
+		command = "platform-inventory"
 	}
+	if len(args) == 0 {
+		return []string{command}
+	}
+	if strings.HasPrefix(args[0], "-") && args[0] != "--help" && args[0] != "-h" && args[0] != "--version" {
+		return append([]string{command}, args...)
+	}
+	return args
 }
 
 func run(args []string) int {
-	if len(args) == 0 {
-		args = defaultCommandArgs(runtime.GOOS)
-	} else if strings.HasPrefix(args[0], "-") && args[0] != "--help" && args[0] != "-h" && args[0] != "--version" {
-		args = append([]string{"scan"}, args...)
-	}
+	args = commandArgs(runtime.GOOS, args)
 	switch args[0] {
 	case "version", "--version":
 		json.NewEncoder(os.Stdout).Encode(baseToolInfo())
@@ -917,7 +918,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		if err := domainbom.AddDiscoveredServices(ctx, domainDocs, serviceDiscoveries, cyclonedx17); err != nil {
 			return fail("service-discovery", err)
 		}
-		if err := completeDomainProfiles(domainDocs, cyclonedx17); err != nil {
+		if err := completeDomainProfiles(domainDocs, cyclonedx17, false); err != nil {
 			return fail("domain-bom", err)
 		}
 	}

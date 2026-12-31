@@ -15,25 +15,54 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.1"><img src="badges/release.svg" alt="v0.2.1"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
 [설치와 첫 실행](README.ko.md)
 
-쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. Linux는 호스트 전체를 검사하고 macOS와 Windows는 기본 시스템·앱 정보를 수집합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다.
+쓰기 권한이 있는 폴더에서 `koda-bom`만 입력하세요. 세 운영체제 모두 BOM 7종과 병합본을 생성합니다. 마지막 줄에 `./bom-output/` 아래의 새 결과 폴더가 표시됩니다.
 
 | OS | `bom-output/<run>/` |
 |---|---|
 | Linux 호스트 수집 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `assets.json` · `sbom.cdx.json` · `collection.json` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
 
 상태와 누락 사유는 다음 파일에서 확인하세요 `collection.json` (`status`, `issues`). **0** — 완료 · **3** — 부분 수집 · **2** — 실패.
 
 macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
 
 이 목록은 식별 가능한 자료 종류를 설명합니다. 모든 버전의 모든 제품에 대한 완전 수집이나 취약점 판정을 보장하는 목록이 아닙니다. 실행 결과 `collection.json`의 상태와 근거를 함께 확인하세요.
+
+## 운영체제별 수집 범위
+
+빈 BOM은 수집한 근거가 없다는 뜻입니다. 실제로 자산이 없다고 판단할 수 없습니다. macOS와 Windows에서는 앱 내부 라이브러리, 주변기기 펌웨어, 소켓과 프로세스의 연결 정보가 누락될 수 있습니다. 실행 권한에 따라 조회 범위가 달라집니다.
+
+| BOM | Linux | macOS | Windows |
+|---|---|---|---|
+| SBOM | 패키지·라이브러리 | 설치 앱 · system_profiler | 레지스트리 등록 앱·핫픽스 |
+| HBOM | DMI · PCI · USB · NVMe | 시스템·펌웨어 · Apple / Boot ROM / OS Loader | 시스템·펌웨어 · CIM/BIOS |
+| CBOM | X.509 · SSH · TLS · JKS | 인증서 · System / System Roots | 인증서 · LocalMachine (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | 프로세스·서비스 · launchctl | 프로세스·서비스 · Windows Services |
+| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · 입력 파일 필요 | `--model-dir` · 입력 파일 필요 |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | 입력 파일 필요 | 입력 파일 필요 |
+| MBOM | 입력 파일 필요 | 입력 파일 필요 | 입력 파일 필요 |
+
+- **Linux**에서 호스트 루트(`/`)를 검사할 때도 컨테이너 네임스페이스, 장치 드라이버, 파일 읽기 권한에 따라 관측 범위가 달라집니다. 디렉터리·이미지 검사에는 실행 중인 호스트의 장치나 프로세스를 임의로 연결하지 않습니다.
+- **macOS**에서는 현재 세션에서 `launchctl list`로 보이는 작업만 확인합니다. **Windows**에서는 등록되지 않은 포터블 앱과 일부 업데이트가 빠질 수 있습니다. 서비스 상태만으로 어떤 프로세스가 해당 서비스를 실행하는지 추정하지 않습니다.
+- 두 운영체제의 CBOM에는 시스템 인증서의 SHA-256 지문, 알고리즘, 유효기간을 기록합니다. 개인 키와 사용자 인증서 저장소는 수집하지 않으며 인증서의 신뢰·폐기 여부를 판정하지 않습니다. OBOM에 프로세스 실행 인자나 소켓 연결은 포함하지 않습니다.
+- 각 명령은 새 결과 폴더를 만듭니다. 필요한 옵션을 한 명령에 함께 지정하세요. 아래 예시의 경로는 실제 자료로 바꾸고 모델 디렉터리 밖에 결과를 저장하세요. `--model-dir`은 로컬 파일을 검사하므로 모델의 현재 GPU 사용량이나 실제 추론 설정은 확인할 수 없습니다. 제조·빌드 이력은 출처 증명 자료와 대상 파일이 일치해야 반영됩니다.
+
+**macOS · Windows**
+
+```sh
+koda-bom --model-dir ./models
+koda-bom --saas-evidence openapi.json
+koda-bom --provenance provenance.json --provenance-artifact app.zip
+
+koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.json --model-artifact model.safetensors --saas-evidence openapi.json --provenance provenance.json --provenance-artifact app.zip
+```
 
 ## CycloneDX 7종과 Linux 수집 범위
 
@@ -56,7 +85,6 @@ macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`�
 | OS | os-release, vendor release, RPM/DEB/APK 패키지 DB | 읽기 권한·DB 손상·source package/module stream 누락 가능 |
 | 하드웨어·펌웨어 | Linux CPU·마이크로코드(x86 CPUID 시그니처, 소켓·코어, ARM 코어 이름), DMI/BIOS, UEFI·ESRT, PCI/드라이버, NVMe/SCSI, USB, TPM에서 노출되는 식별 정보. RAID/HBA(mpt3sas, qla2xxx, lpfc, hpsa, smartpqi), RDMA(InfiniBand·Mellanox), GPU VBIOS(NVIDIA, amdgpu), NIC 펌웨어(`ethtool -i`와 같은 읽기 전용 ioctl) | 모델과 구성에 따라 필드가 다릅니다. megaraid_sas는 sysfs에 펌웨어 버전이 없어 내보낸 증적이 필요합니다. BMC는 `/dev/ipmi0`의 IPMI `Get Device ID`로 읽으며 root와 IPMI 커널 모듈이 필요하고, 리비전 표기는 제조사 공개 버전과 다를 수 있습니다. NIC 펌웨어는 드라이버가 보고하는 값입니다. VM과 컨테이너 관측에는 물리 호스트 확인이 필요할 수 있습니다. |
 | 외부 장비 | 로컬 파일로 내보낸 Redfish·fwupd·devlink 또는 공통 JSON | 장비가 보고한 버전과 상태를 보존합니다. 매칭되지 않은 장비와 미확인 필드는 수집 범위를 함께 확인합니다. |
-| Windows·macOS | `platform-inventory`의 시스템·OS·펌웨어 및 설치 앱 메타데이터 | Windows는 교차 빌드 확인 범위입니다. 개별 앱 내부 의존성과 제공자별 업데이트는 추가 증적이 필요합니다. |
 | 실행 중 소프트웨어 | 실행 파일 및 메모리 매핑의 경로·파일 식별 정보, 경로를 식별한 설치 패키지 | 프로세스와 수집기의 파일시스템 범위가 같은 경우에만 설치 패키지를 연결합니다. 교체가 확인되면 재시작 검토 근거를 남깁니다. |
 | 호스트 식별 | machine-id, DMI product UUID·제품/보드 시리얼의 SHA-256, 운영자 `--asset-tag` | 호스트 `/` 수집만 해당. DMI 시리얼은 root 권한 필요. 공용 기본값은 기록하지 않음. 해시는 가명화이며 익명화가 아님 |
 | 수신 대기 소켓 | 수집기 네트워크 네임스페이스의 `/proc/<pid>/net` LISTEN TCP·바인딩 UDP와 `/proc/<pid>/fd` 소유 프로세스 | 바인딩 주소만 확인하며 방화벽 노출은 확인하지 않음. 다른 네임스페이스의 소켓 미관측. 소유자 미확인 소켓은 `unattributedSockets` |

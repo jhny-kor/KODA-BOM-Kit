@@ -11,7 +11,7 @@ import (
 
 func TestDomainBOMsCarryGenerationMetadata(t *testing.T) {
 	docs := map[string][]byte{}
-	if err := completeDomainProfiles(docs, true); err != nil {
+	if err := completeDomainProfiles(docs, true, false); err != nil {
 		t.Fatal(err)
 	}
 	docs["aibom.cdx.json"] = []byte(`{"bomFormat":"CycloneDX","components":[{"name":"m","size":12345678901234567890}],"metadata":{"properties":[{"name":"koda:domain:kind","value":"aibom"}],"tools":["old"]}}`)
