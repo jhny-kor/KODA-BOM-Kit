@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -73,12 +73,15 @@ OpenAPI ใช้ YAML ได้ด้วย YAML ต้องมีเอกส
 
 ## AI-BOM
 
-เรียก `koda-bom ai-bom` โดยไม่ระบุพาธเพื่อสร้างเฉพาะ AI-BOM ระบบ Linux ตรวจไฟล์ในเครื่องที่เข้าถึงได้และโวลุ่มที่มีชื่อ ส่วน macOS และ Windows ตรวจคลังโมเดลที่รู้จัก ใช้ `--model-dir` เพื่อจำกัดขอบเขต
+บน Linux คำสั่ง `koda-bom` และ `koda-bom ai-bom` จะค้นหาเมทาดาทาของโมเดลโดยอัตโนมัติในพื้นที่แชร์ที่รองรับ มองเห็นได้ และเมานต์อยู่แล้ว เช่น NFS, CIFS/SMB และ CephFS ส่วน macOS และ Windows ยังคงตรวจคลังโมเดลในเครื่องที่รู้จัก ใช้ `--skip-shared-model-discovery` เพื่อปิดการค้นหาพื้นที่แชร์อัตโนมัติ หรือ `--shared-model-dir /mnt/models` เพื่อเลือกไดเรกทอรีแชร์
 
-ดูรายการที่ข้าม ข้อผิดพลาด และขีดจำกัดที่ `modelDiscovery` ใน `collection.json` หรือ `model-discovery.json` คำสั่งเริ่มระบบไม่ยืนยันว่ามีการอนุมาน Linux ตรวจพื้นที่แชร์เมื่อระบุ `--shared-model-dir` เท่านั้นและไม่แฮชไฟล์น้ำหนักทั้งหมดบนพื้นที่แชร์
+การสแกนพื้นที่แชร์อัตโนมัติใช้กระบวนการแยกที่จำกัดเวลาและจำนวนรายการ อ่านเฉพาะเมทาดาทาตามสิทธิ์ของบัญชีปัจจุบัน โดยไม่แฮชไฟล์น้ำหนักทั้งหมด และตัดการเมานต์ที่ซ้ำกัน ตัวเก็บข้อมูลจะไม่เมานต์พื้นที่จัดเก็บหรือขอข้อมูลยืนยันตัวตน ตรวจข้อผิดพลาดด้านสิทธิ์ การหมดเวลา และขีดจำกัดได้ที่ `modelDiscovery` ใน `collection.json` หรือ `model-discovery.json` เมื่อเรียก AI-BOM แยก คำสั่งเริ่มระบบเพียงอย่างเดียวไม่ยืนยันว่ามีการอนุมาน
+
+การค้นหาพื้นที่แชร์อัตโนมัติใช้กับการสแกนโฮสต์ Linux ตามค่าเริ่มต้นและ AI-BOM ที่ไม่ระบุพาธ เป้าหมายในเครื่องที่ระบุ พาธที่ยกเว้น การสแกนอิมเมจ และการทำงานที่ใช้เฉพาะไฟล์อินพุตจะคงขอบเขตเดิม โวลุ่ม Docker และ PVC ของ Kubernetes จะถูกตรวจเมื่อระบบไฟล์ที่รองรับมองเห็นได้ในเนมสเปซการเมานต์ของตัวเก็บข้อมูลเท่านั้น พื้นที่ที่ยังไม่เมานต์หรือเข้าถึงไม่ได้อยู่นอกขอบเขต
 
 ```sh
 koda-bom ai-bom
+koda-bom --skip-shared-model-discovery
 # Linux
 koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 ```
@@ -96,7 +99,6 @@ koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 - ไฟล์ ONNX ให้รุ่น IR ผู้สร้าง รุ่นโมเดล และชุดตัวดำเนินการ โดเมนตัวดำเนินการนอก `ai.onnx` และ `ai.onnx.ml` แสดงเป็น `onnx:custom-operator-domain` เพราะต้องใช้ไลบรารีตัวดำเนินการแบบกำหนดเองที่เป็น native code
 - checkpoint ของ PyTorch (`pytorch_model*.bin`, `.pt`, `.pth`, `.ckpt` แบบ zip หรือแบบเดิม) เป็น pickle ที่เรียกฟังก์ชันที่ import ไว้เมื่อโหลด KODA ไล่ดู opcode ของ pickle โดยไม่รัน และบันทึก `pickle:safety` เป็น `allowlisted-imports-only`, `unknown-imports` หรือ `dangerous-imports` พร้อม `pickle:dangerous-import` แต่ละรายการ เช่น `os.system` ไฟล์ที่ไล่ไม่ถึงท้ายรายงานด้วย `pickle:inspection=incomplete` และไม่ถือว่าเป็น allowlisted-only โดยยังเก็บ import ที่พบก่อนล้มเหลว pickle โปรโตคอล 0/1 และทั้งห้าสตรีมของไฟล์ `torch.save` แบบเดิมก็ถูกตรวจด้วย ไฟล์ที่ไม่ใช่ allowlisted-only ควรเปลี่ยนไปใช้ safetensors ไฟล์ pickle และ ONNX ในโฟลเดอร์โมเดลของ Hugging Face เช่น `pytorch_model.bin`, `training_args.bin` หรือ `optimizer.pt` จะเชื่อมกับโมเดลนั้น และโมเดลบันทึกผลที่ปลอดภัยน้อยที่สุดเป็น `artifact-pickle-safety` หากมีไฟล์ที่ตรวจไม่ได้ โมเดลจะได้อย่างน้อย `unknown-imports` พร้อม `artifact-inspection-status=incomplete`
 - บนโฮสต์ที่ทำงานอยู่ โปรเซส vLLM, TGI, llama.cpp, SGLang, Triton หรือ LMDeploy ที่เริ่มด้วยพาธโมเดลหรือ ID ของ repository จะทำให้โมเดลที่ตรงกันได้ `runtime-state=referenced-by-running-process` และ `serving-process` และโปรเซสใน OBOM มี `model-reference` ผลนี้อิงอาร์กิวเมนต์ตอนเริ่มทำงาน Ollama เลือกโมเดลตามคำขอจึงไม่ถูกจับคู่
-- การสแกนโฮสต์ของ `/` อ่านโมเดลใน named volume ของ Docker และ Podman แบบ rootful ด้วย (`/var/lib/docker/volumes/<name>/_data`, `/var/lib/containers/storage/volumes/<name>/_data` และใช้ค่า `data-root` ของ Docker) ซึ่งการสแกนระบบไฟล์และคอนเทนเนอร์ข้ามไป volume ที่ mount มาจากที่อื่น (bind, NFS) จะถูกข้าม และการสแกนโฮสต์อ่านต้นทาง bind ในเครื่องอยู่แล้ว โมเดลเหล่านี้จับคู่กับโปรเซสที่ให้บริการได้ด้วย ID ของ repository บน Hugging Face เท่านั้น เพราะเซิร์ฟเวอร์ในคอนเทนเนอร์ใช้พาธภายในคอนเทนเนอร์ โมเดลใน root filesystem ของคอนเทนเนอร์และอิมเมจไม่ถูกจับคู่ การค้นหาใน volume ทำงานพร้อมการเก็บข้อมูลคอนเทนเนอร์ ดังนั้น `--no-containers` หรือ `--no-context` จะปิดการค้นหานี้
 
 ### Qwen บนเซิร์ฟเวอร์ Linux ที่ใช้ NVIDIA GPU
 

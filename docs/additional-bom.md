@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -73,16 +73,19 @@ Use this schema for providers, trust boundaries, data classification and service
 
 ## AI-BOM
 
-Run `koda-bom ai-bom` without a path to collect only AI evidence. Linux checks eligible local files and named volumes. macOS and Windows check known model stores. Use `--model-dir` for a narrower local scan.
+On Linux, `koda-bom` and `koda-bom ai-bom` automatically discover model metadata on visible, already mounted supported shares, including NFS, CIFS/SMB and CephFS. macOS and Windows continue to inspect known local model stores. Use `--skip-shared-model-discovery` to disable automatic shared discovery or `--shared-model-dir /mnt/models` to select a shared directory.
 
-Check `collection.json` → `modelDiscovery` or the standalone `model-discovery.json` for skipped configurations, unreadable metadata and limits. A process declaration does not confirm inference. Linux checks mounted shares only with explicit `--shared-model-dir` and does not hash shared weights.
+Automatic shared scans run in isolated processes with time and entry limits, inspect metadata without hashing entire weight files, and use the current account's read permissions. Equivalent mounts are deduplicated. The collector does not mount storage or request credentials. Review permission failures, timeouts and scan limits in `collection.json` → `modelDiscovery` or standalone `model-discovery.json`. A process declaration alone does not confirm inference.
+
+Automatic shared discovery accompanies the default Linux host scan and path-free AI-BOM. Explicit local targets, excluded paths, image scans and supplied-input-only runs retain their scope. Docker volumes and Kubernetes PVCs are eligible only when their supported mounted filesystem is visible in the collector's mount namespace. Unmounted shares and inaccessible storage remain outside coverage.
 
 Linux prioritizes directories with weights or indexes. Each scope has separate limits of 16,384 ordinary configuration reads and 2,048 model metadata reads. Review `diagnostics.configsSkipped`, `configsUnreadable`, `metadataFailures` and `issues`. Compare `artifacts.candidatePaths` with `metadataObservedPaths` to identify gaps in weight coverage.
 
-A repository observed only at launch is marked `verification=unverified`. Container paths require a unique match backed by local mount and file identity. Use an absolute path on an already mounted share such as NFS, CIFS or Ceph. Shared inspection requires Linux `openat2`, rejects nested mounts and links outside the selected tree and cannot be combined with `--hash-model-weights`.
+A repository observed only at launch is marked `verification=unverified`. Container paths require a unique match backed by local mount and file identity. Use an absolute path on an already mounted share such as NFS, CIFS or Ceph. Shared inspection requires Linux `openat2`, rejects nested mounts and links outside the selected tree and inspects metadata only. Automatic shared discovery stays metadata-only when local weight hashing is enabled. Explicit `--shared-model-dir` cannot be combined with `--hash-model-weights`.
 
 ```sh
 koda-bom ai-bom
+koda-bom --skip-shared-model-discovery
 # Linux
 koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 ```
@@ -100,7 +103,6 @@ Inspect a model directory on the target server. Host collection applies the same
 - ONNX files report IR version, producer, model version and operator sets. Operator domains outside `ai.onnx` and `ai.onnx.ml` are listed as `onnx:custom-operator-domain`, because they need a native custom operator library.
 - PyTorch checkpoints (`pytorch_model*.bin`, `.pt`, `.pth`, `.ckpt`, zip or legacy) are pickles that run the callables they import when loaded. KODA walks the pickle opcodes without executing them and records `pickle:safety`: `allowlisted-imports-only`, `unknown-imports` or `dangerous-imports` with each `pickle:dangerous-import` such as `os.system`. A file the scanner cannot walk to the end, including protocol 0/1 pickles and every stream of a legacy `torch.save` file, is reported with `pickle:inspection=incomplete` and never as allowlisted-only; imports found before the failure are kept. Prefer safetensors for any file that is not allowlisted-only. Pickle and ONNX files in a Hugging Face model folder, such as `pytorch_model.bin`, `training_args.bin` or `optimizer.pt`, are linked to that model, which reports the least safe result as `artifact-pickle-safety`. A file that cannot be inspected raises the model to at least `unknown-imports` with `artifact-inspection-status=incomplete`.
 - On a live host, a vLLM, TGI, llama.cpp, SGLang, Triton or LMDeploy process started with a model path or repository ID marks the matching model `runtime-state=referenced-by-running-process` with `serving-process`, and the OBOM process carries `model-reference`. This reflects the start-up arguments; Ollama chooses models per request and is not matched.
-- A host scan of `/` also reads models in Docker and rootful Podman named volumes (`/var/lib/docker/volumes/<name>/_data`, `/var/lib/containers/storage/volumes/<name>/_data`; a Docker `data-root` is honoured), which the filesystem and container scans otherwise skip. A volume mounted from elsewhere (bind, NFS) is skipped; the host scan reads local bind sources. These models match a serving process by Hugging Face repository ID only, because a containerized server names paths inside its container. Models in container root filesystems and images are not matched. Volume discovery runs with container collection, so `--no-containers` or `--no-context` turns it off.
 
 ### Qwen on a Linux server with NVIDIA GPUs
 

@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -35,9 +35,11 @@ macOS と Windows では収集範囲が限定されるため、終了コード 3
 
 macOS と Windows でも `koda-bom` は LM Studio、Ollama、Hugging Face のモデル保存先を自動検索します。`--model-dir` で検索先を指定し、`--skip-model-discovery` で自動検索を無効にできます。ファイルだけでは推論中かどうかは分かりません。
 
-パスなしで `koda-bom ai-bom` を実行すると AI-BOM のみを生成します。Linux は対象のローカルファイルと名前付きボリューム、macOS と Windows は既知のモデル保存先を調べます。`--model-dir` で範囲を絞れます。
+Linux では `koda-bom` と `koda-bom ai-bom` が、現在見えるマウント済みの共有ストレージからモデルのメタデータを自動検出します。NFS、CIFS/SMB、CephFS などに対応します。macOS と Windows は既知のローカルモデル保存先を調べます。自動共有検出を無効にするには `--skip-shared-model-discovery`、共有ディレクトリを選ぶには `--shared-model-dir /mnt/models` を使います。
 
-スキップ、読み取り失敗、上限は `collection.json` の `modelDiscovery` または単独実行時の `model-discovery.json` で確認します。起動引数は推論の証明にはなりません。Linux の共有領域は `--shared-model-dir` 指定時のみ調べ、重み全体をハッシュしません。
+共有の自動検出は時間と件数を制限した別プロセスで実行します。現在のアカウントの読み取り権限でメタデータを確認し、重みファイル全体のハッシュは計算しません。同じマウントの重複検査を防ぎます。ストレージのマウントや認証情報の要求は行いません。権限不足、タイムアウト、検査上限は `collection.json` の `modelDiscovery` または単独実行の `model-discovery.json` で確認できます。起動引数だけでは推論を確認できません。
+
+自動共有検出は既定の Linux ホスト収集とパス指定のない AI-BOM に適用されます。指定したローカル対象、除外パス、イメージ検査、入力ファイルのみの実行は既存の範囲を維持します。Docker ボリュームと Kubernetes PVC は、収集プロセスのマウント名前空間に対応ファイルシステムとして見える場合のみ対象です。未マウントまたはアクセス不能なストレージは対象外です。
 
 識別できる証拠を示します。各回の状態と理由を `collection.json` で確認してください。収集範囲は読めるメタデータ、インストール形式、権限に依存します。脆弱性評価には勧告との照合が必要です。
 

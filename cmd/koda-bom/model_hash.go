@@ -20,7 +20,7 @@ type modelHashFlags struct {
 }
 
 func (h *modelHashFlags) bind(flags *flag.FlagSet) {
-	flags.BoolVar(&h.weights, "hash-model-weights", false, "hash admitted discovered model artifacts in full")
+	flags.BoolVar(&h.weights, "hash-model-weights", false, "hash discovered local model artifacts in full (automatic shared scans remain metadata-only)")
 	flags.StringVar(&h.cacheDir, "hash-cache", "", "directory for authenticated completed model hash checkpoints (Linux)")
 	flags.StringVar(&h.privateKey, "hash-cache-private-key", "", "external Ed25519 PKCS#8 PEM key for saving checkpoints")
 	flags.StringVar(&h.publicKey, "hash-cache-public-key", "", "trusted external Ed25519 SPKI PEM key for resuming checkpoints")
@@ -32,6 +32,9 @@ func (h *modelHashFlags) bind(flags *flag.FlagSet) {
 
 func (d *domainFlags) startHashing(discovery bool) (func(), error) {
 	stop := func() {}
+	if len(d.sharedModelDirs) > 0 && d.skipSharedModelDiscovery {
+		return stop, fmt.Errorf("--shared-model-dir cannot be combined with --skip-shared-model-discovery")
+	}
 	if len(d.sharedModelDirs) > 0 && d.hash.weights {
 		return stop, fmt.Errorf("--shared-model-dir supports metadata only; omit --hash-model-weights")
 	}

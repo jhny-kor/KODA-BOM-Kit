@@ -15,15 +15,15 @@
   <a href="verification.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-## 0.2.4 현재 검증 범위
+## 0.2.5 현재 검증 범위
 
-KODA BOM Kit의 현재 소스 버전은 `0.2.4`입니다. Linux amd64 폐쇄망 배포본의 압축파일과 SHA-256
-체크섬은 [공식 릴리스](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4)에서
+KODA BOM Kit의 현재 소스 버전은 `0.2.5`입니다. Linux amd64 폐쇄망 배포본의 압축파일과 SHA-256
+체크섬은 [공식 릴리스](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5)에서
 받습니다. 반입·압축 해제·실행 명령은 [폐쇄망 실행 안내](air-gapped.ko.md)에 있습니다.
 각 배포본의 실행 파일 SHA-256과 실행 환경은 해당 릴리스 설명에서 확인합니다.
 [검증 결과 기록](검증결과.ko.md)과 아래 0.1.5 이하 배포·VM 절차는 해당 버전의 이력입니다.
@@ -31,7 +31,7 @@ KODA BOM Kit의 현재 소스 버전은 `0.2.4`입니다. Linux amd64 폐쇄망 
 Linux 전체 수집은 x86_64와 ARM64를 대상으로 합니다. Docker/OCI 이미지 수집은
 linux/amd64 이미지가 대상입니다. macOS·Windows의 `platform-inventory`는 OS가 제공하는
 고정된 읽기 전용 명령으로 기본 자산을 수집하므로, Linux `scan`의 추가 명령 비실행
-검증과 별도로 확인합니다. Windows는 현재 교차 빌드만 확인했습니다.
+검증과 별도로 확인합니다. Windows 실행은 네이티브 CI 작업과 배포 실행 파일의 기본 동작 테스트로 확인합니다. 해당 릴리스 커밋의 검사 결과를 함께 확인하세요.
 
 ### CycloneDX 1.6·1.7 동시 출력 검증
 

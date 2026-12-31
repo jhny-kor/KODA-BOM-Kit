@@ -15,14 +15,14 @@
   <a href="verification-results.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-Estos registros de KODA BOM Kit y versiones anteriores incluyen fecha, hash, entorno, resultados parciales y áreas pendientes. La publicación oficial 0.2.4 identifica el archivo, checksum y alcance. Cada nuevo ejecutable requiere sus propias pruebas.
+Estos registros de KODA BOM Kit y versiones anteriores incluyen fecha, hash, entorno, resultados parciales y áreas pendientes. La publicación oficial 0.2.5 identifica el archivo, checksum y alcance. Cada nuevo ejecutable requiere sus propias pruebas.
 
-[Publicación 0.2.4](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4)
+[Publicación 0.2.5](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5)
 
 ## 2026-11-21 — separación y combinación
 

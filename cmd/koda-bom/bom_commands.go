@@ -27,6 +27,7 @@ import (
 
 type domainFlags struct {
 	sharedModelDirs                                        stringsFlag
+	skipSharedModelDiscovery                               bool
 	saas, models, weights, provenance, products, modelDirs stringsFlag
 	hash                                                   modelHashFlags
 	hashOptionsSet                                         bool

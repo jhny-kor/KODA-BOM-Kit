@@ -25,7 +25,24 @@ func discoverSharedModels(ctx context.Context, dirs []string, out string) ([]dom
 		if err != nil {
 			return nil, err
 		}
+		observation.Issues = append(observation.Issues, plan.Issues...)
 		found = append(found, observation)
 	}
 	return found, nil
+}
+
+func (d domainFlags) hostSharedModels(ctx context.Context, out string, useProcesses bool) ([]domainbom.ModelDiscovery, error) {
+	if d.skipSharedModelDiscovery {
+		return nil, nil
+	}
+	if len(d.sharedModelDirs) > 0 {
+		return discoverSharedModels(ctx, d.sharedModelDirs, out)
+	}
+	var hints []string
+	if useProcesses {
+		if dirs, _, _ := localfs.AutoSharedModelDirs(nil); len(dirs) > 0 {
+			hints = sharedRuntimeHints(ctx)
+		}
+	}
+	return autoSharedModels(ctx, hints, out)
 }

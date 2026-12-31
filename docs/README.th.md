@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.th.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — ทั้งสามระบบสร้าง BOM เจ็ดประเภทและฉบับรวม</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><b>ดาวน์โหลด v0.2.4</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>ดาวน์โหลด v0.2.5</b></a> ·
   ผู้เขียนต้นฉบับ <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">คลังโค้ดทางการ</a>
 </p>
 
-> **[KODA BOM Kit 0.2.4](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
+> **[KODA BOM Kit 0.2.5](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
 
 ## ติดตั้งจาก GitHub
 
@@ -78,7 +78,11 @@ koda-bom
 
 บน macOS และ Windows คำสั่ง `koda-bom` จะค้นหาโมเดลใน LM Studio, Ollama และ Hugging Face โดยอัตโนมัติ ใช้ `--model-dir` เพื่อเลือกโฟลเดอร์อื่น หรือ `--skip-model-discovery` เพื่อปิดการค้นหาอัตโนมัติ ไฟล์โมเดลเพียงอย่างเดียวไม่ยืนยันว่าโมเดลกำลังทำงาน
 
-เรียก `koda-bom ai-bom` โดยไม่ระบุพาธเพื่อสร้างเฉพาะ AI-BOM ระบบ Linux ตรวจไฟล์ในเครื่องที่เข้าถึงได้และโวลุ่มที่มีชื่อ ส่วน macOS และ Windows ตรวจคลังโมเดลที่รู้จัก ใช้ `--model-dir` เพื่อจำกัดขอบเขต
+บน Linux คำสั่ง `koda-bom` และ `koda-bom ai-bom` จะค้นหาเมทาดาทาของโมเดลโดยอัตโนมัติในพื้นที่แชร์ที่รองรับ มองเห็นได้ และเมานต์อยู่แล้ว เช่น NFS, CIFS/SMB และ CephFS ส่วน macOS และ Windows ยังคงตรวจคลังโมเดลในเครื่องที่รู้จัก ใช้ `--skip-shared-model-discovery` เพื่อปิดการค้นหาพื้นที่แชร์อัตโนมัติ หรือ `--shared-model-dir /mnt/models` เพื่อเลือกไดเรกทอรีแชร์
+
+การสแกนพื้นที่แชร์อัตโนมัติใช้กระบวนการแยกที่จำกัดเวลาและจำนวนรายการ อ่านเฉพาะเมทาดาทาตามสิทธิ์ของบัญชีปัจจุบัน โดยไม่แฮชไฟล์น้ำหนักทั้งหมด และตัดการเมานต์ที่ซ้ำกัน ตัวเก็บข้อมูลจะไม่เมานต์พื้นที่จัดเก็บหรือขอข้อมูลยืนยันตัวตน ตรวจข้อผิดพลาดด้านสิทธิ์ การหมดเวลา และขีดจำกัดได้ที่ `modelDiscovery` ใน `collection.json` หรือ `model-discovery.json` เมื่อเรียก AI-BOM แยก คำสั่งเริ่มระบบเพียงอย่างเดียวไม่ยืนยันว่ามีการอนุมาน
+
+การค้นหาพื้นที่แชร์อัตโนมัติใช้กับการสแกนโฮสต์ Linux ตามค่าเริ่มต้นและ AI-BOM ที่ไม่ระบุพาธ เป้าหมายในเครื่องที่ระบุ พาธที่ยกเว้น การสแกนอิมเมจ และการทำงานที่ใช้เฉพาะไฟล์อินพุตจะคงขอบเขตเดิม โวลุ่ม Docker และ PVC ของ Kubernetes จะถูกตรวจเมื่อระบบไฟล์ที่รองรับมองเห็นได้ในเนมสเปซการเมานต์ของตัวเก็บข้อมูลเท่านั้น พื้นที่ที่ยังไม่เมานต์หรือเข้าถึงไม่ได้อยู่นอกขอบเขต
 
 ## ติดตั้งแบบออฟไลน์ · Linux amd64
 
@@ -87,7 +91,7 @@ koda-bom
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.4-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -118,7 +122,7 @@ koda-bom
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.4-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

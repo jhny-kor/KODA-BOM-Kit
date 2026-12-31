@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"io"
 	"os"
 	"path"
@@ -8,6 +9,7 @@ import (
 	"strings"
 
 	"koda.local/security-sbom-linux/internal/domainbom"
+	"koda.local/security-sbom-linux/internal/hostcontext"
 	"koda.local/security-sbom-linux/internal/model"
 	"koda.local/security-sbom-linux/internal/nvidia"
 )
@@ -168,4 +170,40 @@ func noModelSymlinks(root, selector string) bool {
 		}
 	}
 	return true
+}
+
+// Shared paths are excluded from exported host process evidence. Read only
+// allowlisted server selectors for scheduling; these hints cannot admit paths.
+func sharedRuntimeHints(ctx context.Context) []string {
+	root, err := os.OpenRoot("/")
+	if err != nil {
+		return nil
+	}
+	defer root.Close()
+	links, _ := hostcontext.ModelProcesses(ctx, nil)
+	host := readModelMountinfo(root, "proc/self/mountinfo")
+	seen := map[string]bool{}
+	var hints []string
+	for _, p := range links {
+		if ctx.Err() != nil || len(hints) >= 128 {
+			break
+		}
+		if len(p.ModelPathReferences) == 0 || p.StartTicks == 0 || nvidia.ProcessStartTicks(root, p.PID) != p.StartTicks {
+			continue
+		}
+		var mounts string
+		if !p.FilesystemComparable {
+			mounts = readModelMountinfo(root, "proc/"+strconv.Itoa(p.PID)+"/mountinfo")
+		}
+		for _, selector := range p.ModelPathReferences {
+			if !p.FilesystemComparable {
+				selector = mappedModelPath(mounts, host, selector)
+			}
+			if selector != "" && len(selector) < 4096 && !seen[selector] && len(hints) < 128 {
+				hints = append(hints, "/"+selector)
+				seen[selector] = true
+			}
+		}
+	}
+	return hints
 }

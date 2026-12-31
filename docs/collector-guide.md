@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -42,9 +42,11 @@ On macOS and Windows, code 3 with `platform_scope` means the inventory covers on
 
 On macOS and Windows, `koda-bom` automatically checks LM Studio, Ollama and Hugging Face model stores. Use `--model-dir` to select a different directory or `--skip-model-discovery` to disable automatic discovery. Model files alone cannot confirm active inference.
 
-Run `koda-bom ai-bom` without a path to collect only AI evidence. Linux checks eligible local files and named volumes. macOS and Windows check known model stores. Use `--model-dir` for a narrower local scan.
+On Linux, `koda-bom` and `koda-bom ai-bom` automatically discover model metadata on visible, already mounted supported shares, including NFS, CIFS/SMB and CephFS. macOS and Windows continue to inspect known local model stores. Use `--skip-shared-model-discovery` to disable automatic shared discovery or `--shared-model-dir /mnt/models` to select a shared directory.
 
-Check `collection.json` → `modelDiscovery` or the standalone `model-discovery.json` for skipped configurations, unreadable metadata and limits. A process declaration does not confirm inference. Linux checks mounted shares only with explicit `--shared-model-dir` and does not hash shared weights.
+Automatic shared scans run in isolated processes with time and entry limits, inspect metadata without hashing entire weight files, and use the current account's read permissions. Equivalent mounts are deduplicated. The collector does not mount storage or request credentials. Review permission failures, timeouts and scan limits in `collection.json` → `modelDiscovery` or standalone `model-discovery.json`. A process declaration alone does not confirm inference.
+
+Automatic shared discovery accompanies the default Linux host scan and path-free AI-BOM. Explicit local targets, excluded paths, image scans and supplied-input-only runs retain their scope. Docker volumes and Kubernetes PVCs are eligible only when their supported mounted filesystem is visible in the collector's mount namespace. Unmounted shares and inaccessible storage remain outside coverage.
 
 ## 0.1.17 · Model weight hashes
 
@@ -187,7 +189,7 @@ The collector does not sign its output. For an author signature, sign `SHA256SUM
 The release build uses Go and Python 3 on the build host. Go 1.26.11 was used for this release. Use a verified Go binary and SHA-256 for an alternate toolchain. Offline builds require a populated module cache. The release archive targets Linux amd64, and the source also builds for Linux ARM64. Build provenance is written to `release.json`.
 
 ```sh
-VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.5 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

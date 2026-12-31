@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -73,12 +73,15 @@ OpenAPIはYAMLでも指定できます。YAMLは1文書のみで、重複キー�
 
 ## AI-BOM
 
-パスなしで `koda-bom ai-bom` を実行すると AI-BOM のみを生成します。Linux は対象のローカルファイルと名前付きボリューム、macOS と Windows は既知のモデル保存先を調べます。`--model-dir` で範囲を絞れます。
+Linux では `koda-bom` と `koda-bom ai-bom` が、現在見えるマウント済みの共有ストレージからモデルのメタデータを自動検出します。NFS、CIFS/SMB、CephFS などに対応します。macOS と Windows は既知のローカルモデル保存先を調べます。自動共有検出を無効にするには `--skip-shared-model-discovery`、共有ディレクトリを選ぶには `--shared-model-dir /mnt/models` を使います。
 
-スキップ、読み取り失敗、上限は `collection.json` の `modelDiscovery` または単独実行時の `model-discovery.json` で確認します。起動引数は推論の証明にはなりません。Linux の共有領域は `--shared-model-dir` 指定時のみ調べ、重み全体をハッシュしません。
+共有の自動検出は時間と件数を制限した別プロセスで実行します。現在のアカウントの読み取り権限でメタデータを確認し、重みファイル全体のハッシュは計算しません。同じマウントの重複検査を防ぎます。ストレージのマウントや認証情報の要求は行いません。権限不足、タイムアウト、検査上限は `collection.json` の `modelDiscovery` または単独実行の `model-discovery.json` で確認できます。起動引数だけでは推論を確認できません。
+
+自動共有検出は既定の Linux ホスト収集とパス指定のない AI-BOM に適用されます。指定したローカル対象、除外パス、イメージ検査、入力ファイルのみの実行は既存の範囲を維持します。Docker ボリュームと Kubernetes PVC は、収集プロセスのマウント名前空間に対応ファイルシステムとして見える場合のみ対象です。未マウントまたはアクセス不能なストレージは対象外です。
 
 ```sh
 koda-bom ai-bom
+koda-bom --skip-shared-model-discovery
 # Linux
 koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 ```
@@ -96,7 +99,6 @@ koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 - ONNXファイルからIRバージョン、生成ツール、モデルバージョン、演算子セットを読みます。`ai.onnx`・`ai.onnx.ml` 以外の演算子ドメインはネイティブのカスタム演算子ライブラリが必要なため、`onnx:custom-operator-domain` として示します。
 - PyTorchチェックポイント（`pytorch_model*.bin`、`.pt`、`.pth`、`.ckpt`、zip形式または旧形式）は、読み込み時にimportした関数を実行するpickleです。KODAは実行せずにpickleのopcodeだけを走査し、`pickle:safety` を `allowlisted-imports-only`、`unknown-imports`、`dangerous-imports` のいずれかで記録し、`os.system` などの危険なimportを `pickle:dangerous-import` として列挙します。最後まで走査できないファイルは `pickle:inspection=incomplete` とし、許可リストのみとは判定せず、それまでに見つけたimportは保持します。プロトコル0/1のpickleと旧形式 `torch.save` の5ストリームもすべて検査します。許可リストのみでないファイルにはsafetensorsを推奨します。Hugging Faceのモデルフォルダー内のpickle・ONNXファイル（`pytorch_model.bin`、`training_args.bin`、`optimizer.pt` など）はそのモデルに結び、最も危険な結果をモデルの `artifact-pickle-safety` として記録します。検査できないファイルがあれば、モデルを少なくとも `unknown-imports` とし、`artifact-inspection-status=incomplete` を記録します。
 - 稼働中のホストで、vLLM・TGI・llama.cpp・SGLang・Triton・LMDeployのプロセスがモデルパスまたはリポジトリIDを指定して起動されていれば、一致するモデルに `runtime-state=referenced-by-running-process` と `serving-process` を記録し、OBOMのプロセスに `model-reference` を残します。起動引数に基づく判定で、リクエストごとにモデルを選ぶOllamaは対象外です。
-- `/` のホスト収集は、DockerとrootfulなPodmanの名前付きボリューム（`/var/lib/docker/volumes/<name>/_data`, `/var/lib/containers/storage/volumes/<name>/_data`。Dockerの `data-root` 設定を反映）からもモデルを探します。このボリュームはファイルシステム収集とコンテナ収集のどちらからも外れる場所です。別の場所からマウントしたボリューム（bind、NFS）は飛ばし、ローカルのbind元はホスト収集が読みます。コンテナ内のサーバーはコンテナ内部のパスを使うため、ボリュームのモデルはHugging FaceリポジトリIDでのみサービングプロセスと照合します。コンテナのroot filesystemとイメージのモデルは照合しません。ボリューム探索はコンテナ収集と一緒に実行されるため、`--no-containers` または `--no-context` を指定すると無効になります。
 
 ### NVIDIA GPUを搭載したLinuxのQwen
 

@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -73,12 +73,15 @@ Use este formato para provedores, fronteiras de confiança, classificação e de
 
 ## AI-BOM
 
-Execute `koda-bom ai-bom` sem caminho para gerar apenas a AI-BOM. O Linux verifica arquivos locais permitidos e volumes nomeados. macOS e Windows verificam repositórios conhecidos. Use `--model-dir` para restringir a busca.
+No Linux, `koda-bom` e `koda-bom ai-bom` descobrem automaticamente metadados de modelos em compartilhamentos compatíveis, visíveis e já montados, incluindo NFS, CIFS/SMB e CephFS. macOS e Windows continuam verificando os repositórios locais conhecidos. Use `--skip-shared-model-discovery` para desativar a descoberta compartilhada automática ou `--shared-model-dir /mnt/models` para escolher um diretório compartilhado.
 
-Consulte omissões, erros e limites em `modelDiscovery` de `collection.json` ou em `model-discovery.json`. Argumentos de inicialização não comprovam inferência. O Linux só examina compartilhamentos com `--shared-model-dir` e não calcula o hash completo dos pesos compartilhados.
+As varreduras automáticas de compartilhamentos usam processos isolados com limites de tempo e entradas. Leem metadados com as permissões da conta atual, sem calcular o hash dos arquivos de pesos inteiros. Montagens equivalentes são deduplicadas. O coletor não monta armazenamento nem solicita credenciais. Consulte erros de permissão, tempo excedido e limites em `modelDiscovery` de `collection.json` ou em `model-discovery.json` na execução isolada de AI-BOM. Argumentos de inicialização não comprovam inferência.
+
+A descoberta compartilhada automática acompanha a coleta padrão do host Linux e AI-BOM sem caminho. Alvos locais explícitos, exclusões, varreduras de imagens e execuções apenas com arquivos de entrada mantêm seu escopo. Volumes Docker e PVCs Kubernetes são incluídos somente quando o sistema de arquivos compatível está visível no namespace de montagem do coletor. Armazenamento não montado ou inacessível fica fora da cobertura.
 
 ```sh
 koda-bom ai-bom
+koda-bom --skip-shared-model-discovery
 # Linux
 koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 ```
@@ -96,7 +99,6 @@ Informe o diretório do modelo no servidor. A coleta do host aplica as mesmas ve
 - Arquivos ONNX informam versão IR, produtor, versão do modelo e conjuntos de operadores. Domínios de operadores fora de `ai.onnx` e `ai.onnx.ml` são listados como `onnx:custom-operator-domain`, pois exigem uma biblioteca nativa de operadores personalizados.
 - Checkpoints do PyTorch (`pytorch_model*.bin`, `.pt`, `.pth`, `.ckpt`, zip ou legados) são pickles que executam ao carregar as funções que importam. O KODA percorre os opcodes do pickle sem executá-los e registra `pickle:safety`: `allowlisted-imports-only`, `unknown-imports` ou `dangerous-imports`, com cada `pickle:dangerous-import`, como `os.system`. Um arquivo que o scanner não consegue percorrer até o fim é informado com `pickle:inspection=incomplete` e nunca como somente permitido; as importações encontradas antes da falha são mantidas. Pickles de protocolo 0/1 e os cinco fluxos de um arquivo `torch.save` legado também são verificados. Prefira safetensors para qualquer arquivo que não seja somente permitido. Arquivos pickle e ONNX em uma pasta de modelo do Hugging Face, como `pytorch_model.bin`, `training_args.bin` ou `optimizer.pt`, são ligados a esse modelo, que informa o resultado menos seguro em `artifact-pickle-safety`. Um arquivo que não pode ser inspecionado eleva o modelo a pelo menos `unknown-imports`, com `artifact-inspection-status=incomplete`.
 - Em um host em execução, um processo vLLM, TGI, llama.cpp, SGLang, Triton ou LMDeploy iniciado com um caminho de modelo ou ID de repositório marca o modelo correspondente com `runtime-state=referenced-by-running-process` e `serving-process`, e o processo no OBOM leva `model-reference`. Isso reflete os argumentos de inicialização; o Ollama escolhe o modelo a cada requisição e não é vinculado.
-- Uma coleta de host de `/` também lê modelos em volumes nomeados do Docker e do Podman com root (`/var/lib/docker/volumes/<name>/_data`, `/var/lib/containers/storage/volumes/<name>/_data`; o `data-root` do Docker é respeitado), que as coletas do sistema de arquivos e de contêineres ignoram. Um volume montado de outro lugar (bind, NFS) é ignorado; a coleta de host lê as origens bind locais. Esses modelos são vinculados a um processo de serviço apenas pelo ID de repositório do Hugging Face, porque um servidor em contêiner usa caminhos internos do contêiner. Modelos em sistemas de arquivos raiz de contêineres e em imagens não são vinculados. A busca em volumes roda com a coleta de contêineres, então `--no-containers` ou `--no-context` a desativa.
 
 ### Qwen no Linux com GPUs NVIDIA
 

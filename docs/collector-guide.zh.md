@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -42,9 +42,11 @@ macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platfo
 
 在 macOS 和 Windows 上，`koda-bom` 自动检查 LM Studio、Ollama 和 Hugging Face 模型目录。使用 `--model-dir` 指定其他目录，或使用 `--skip-model-discovery` 关闭自动查找。仅凭文件无法判断模型是否正在推理。
 
-直接运行 `koda-bom ai-bom` 即可单独生成 AI-BOM。Linux 检查允许访问的本地文件和命名卷，macOS 和 Windows 检查已知模型目录。使用 `--model-dir` 缩小范围。
+在 Linux 上，`koda-bom` 和 `koda-bom ai-bom` 自动发现当前可见、已挂载且受支持的共享存储中的模型元数据，包括 NFS、CIFS/SMB 和 CephFS。macOS 和 Windows 继续检查已知本地模型目录。使用 `--skip-shared-model-discovery` 关闭自动共享发现，或使用 `--shared-model-dir /mnt/models` 选择共享目录。
 
-请在 `collection.json` 的 `modelDiscovery` 或单独运行时的 `model-discovery.json` 中查看跳过项、读取失败和限额。启动参数不能证明模型正在推理。Linux 仅检查 `--shared-model-dir` 指定的共享目录，不计算共享权重的完整哈希。
+自动共享扫描在独立进程中运行，并限制时间和条目数量。仅以当前账户的读取权限检查元数据，不对整个权重文件计算哈希。等效挂载会去重。采集器不会挂载存储或请求凭据。请在 `collection.json` 的 `modelDiscovery` 或单独运行的 `model-discovery.json` 中查看权限错误、超时和扫描限额。启动参数本身不能证明模型正在推理。
+
+自动共享发现适用于默认 Linux 主机扫描和不指定路径的 AI-BOM。显式本地目标、排除路径、镜像扫描以及仅使用输入文件的运行保留原有范围。Docker 卷和 Kubernetes PVC 仅在采集器的挂载命名空间中以受支持文件系统可见时才纳入扫描。未挂载或无法访问的存储不在覆盖范围内。
 
 ## 0.1.17 · 模型权重哈希
 
@@ -187,7 +189,7 @@ KODA SBOM Tracker 每次登记只接受一个 SBOM 文件。以下上限为 Trac
 构建主机需要 Go 和 Python 3。此版本使用 Go 1.26.11。使用其他 Go 时需提供经过验证的可执行文件及其 SHA-256。离线构建需要已填充的模块缓存。发布的压缩包面向 Linux amd64，源码也支持构建 Linux ARM64。构建信息写入 `release.json`。
 
 ```sh
-VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.5 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

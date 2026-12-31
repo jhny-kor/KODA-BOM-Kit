@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -35,9 +35,11 @@ Sous macOS et Windows, le code 3 avec `platform_scope` indique une couverture li
 
 Sur macOS et Windows, `koda-bom` recherche automatiquement les modèles de LM Studio, Ollama et Hugging Face. Utilisez `--model-dir` pour choisir un autre dossier ou `--skip-model-discovery` pour désactiver la recherche. Les fichiers seuls ne confirment pas une inférence en cours.
 
-Exécutez `koda-bom ai-bom` sans chemin pour générer uniquement l’AI-BOM. Linux examine les fichiers locaux autorisés et les volumes nommés. macOS et Windows examinent les dépôts connus. Utilisez `--model-dir` pour limiter la recherche.
+Sous Linux, `koda-bom` et `koda-bom ai-bom` détectent automatiquement les métadonnées des modèles sur les partages compatibles, visibles et déjà montés, dont NFS, CIFS/SMB et CephFS. macOS et Windows continuent à examiner les dépôts locaux connus. Utilisez `--skip-shared-model-discovery` pour désactiver cette détection ou `--shared-model-dir /mnt/models` pour choisir un répertoire partagé.
 
-Consultez les omissions, erreurs et limites dans `modelDiscovery` de `collection.json` ou dans `model-discovery.json`. Les arguments de démarrage ne prouvent pas une inférence. Linux examine uniquement les partages indiqués via `--shared-model-dir`, sans hachage intégral des poids.
+Les analyses automatiques des partages utilisent des processus isolés avec des limites de durée et de nombre d’entrées. Elles lisent les métadonnées avec les permissions du compte courant, sans hacher les fichiers de poids entiers. Les montages équivalents sont dédupliqués. Le collecteur ne monte pas de stockage et ne demande pas d’identifiants. Consultez les erreurs de permissions, délais dépassés et limites dans `modelDiscovery` de `collection.json` ou dans `model-discovery.json` pour AI-BOM seul. Les arguments de démarrage ne prouvent pas une inférence.
+
+La détection automatique des partages accompagne la collecte Linux par défaut et AI-BOM sans chemin. Les cibles locales explicites, exclusions, analyses d’images et exécutions basées uniquement sur des fichiers d’entrée gardent leur périmètre. Les volumes Docker et PVC Kubernetes sont inclus uniquement si leur système de fichiers compatible est visible dans l’espace de noms de montage du collecteur. Le stockage non monté ou inaccessible reste hors couverture.
 
 Cette matrice décrit les preuves identifiables. Consultez l'état et les motifs dans `collection.json`. L'exhaustivité dépend des métadonnées, formats et permissions. L'évaluation des vulnérabilités exige des avis concordants.
 

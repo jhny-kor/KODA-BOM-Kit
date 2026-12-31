@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.es.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — Los tres sistemas generan siete BOM y una versión consolidada.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><b>Descargar v0.2.4</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>Descargar v0.2.5</b></a> ·
   Autor original <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Repositorio oficial</a>
 </p>
 
-> **[KODA BOM Kit 0.2.4](collector-guide.es.md)** — Compare análisis, registre datos de NVIDIA, firme resultados sin conexión y reanude el cálculo de hashes de los pesos del modelo.
+> **[KODA BOM Kit 0.2.5](collector-guide.es.md)** — Compare análisis, registre datos de NVIDIA, firme resultados sin conexión y reanude el cálculo de hashes de los pesos del modelo.
 
 ## Instalación desde GitHub
 
@@ -78,7 +78,11 @@ En macOS y Windows, el código 3 con `platform_scope` indica una cobertura limit
 
 En macOS y Windows, `koda-bom` busca modelos de LM Studio, Ollama y Hugging Face automáticamente. Usa `--model-dir` para elegir otra carpeta o `--skip-model-discovery` para desactivar la búsqueda. Los archivos no confirman que el modelo esté en uso.
 
-Ejecuta `koda-bom ai-bom` sin ruta para generar solo la AI-BOM. Linux revisa archivos locales permitidos y volúmenes con nombre. macOS y Windows revisan almacenes conocidos. Usa `--model-dir` para acotar la búsqueda.
+En Linux, `koda-bom` y `koda-bom ai-bom` detectan automáticamente metadatos de modelos en recursos compartidos compatibles, visibles y ya montados, como NFS, CIFS/SMB y CephFS. macOS y Windows siguen revisando los almacenes locales conocidos. Usa `--skip-shared-model-discovery` para desactivar la detección compartida automática o `--shared-model-dir /mnt/models` para elegir un directorio compartido.
+
+Los escaneos automáticos de recursos compartidos se ejecutan en procesos aislados con límites de tiempo y entradas. Leen metadatos con los permisos de la cuenta actual, sin calcular el hash de archivos de pesos completos. Se eliminan montajes equivalentes duplicados. El recolector no monta almacenamiento ni solicita credenciales. Consulta errores de permisos, tiempos de espera y límites en `modelDiscovery` de `collection.json` o en `model-discovery.json` al ejecutar solo AI-BOM. Los argumentos de inicio no confirman inferencia.
+
+La detección compartida automática acompaña al escaneo predeterminado del host Linux y a AI-BOM sin ruta. Los destinos locales explícitos, las exclusiones, los escaneos de imágenes y las ejecuciones basadas solo en archivos de entrada conservan su alcance. Los volúmenes Docker y PVC de Kubernetes se incluyen únicamente si el sistema de archivos compatible es visible en el espacio de nombres de montaje del recolector. El almacenamiento sin montar o inaccesible queda fuera de cobertura.
 
 ## Instalación sin conexión · Linux amd64
 
@@ -87,7 +91,7 @@ Descarga el archivo para Linux amd64 y su fichero SHA-256. Copia ambos a un dire
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.4-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -118,7 +122,7 @@ Para volver a combinar las listas, copia el directorio `boms/` completo, con su 
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.4-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

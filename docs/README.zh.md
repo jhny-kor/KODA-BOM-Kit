@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.zh.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — 三种系统均生成七种 BOM 和合并版。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><b>下载 v0.2.4</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>下载 v0.2.5</b></a> ·
   原作者 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">官方仓库</a>
 </p>
 
-> **[KODA BOM Kit 0.2.4](collector-guide.zh.md)** — 了解如何比较采集结果、记录 NVIDIA 观测数据、离线签名和恢复模型权重哈希计算。
+> **[KODA BOM Kit 0.2.5](collector-guide.zh.md)** — 了解如何比较采集结果、记录 NVIDIA 观测数据、离线签名和恢复模型权重哈希计算。
 
 ## 从 GitHub 安装
 
@@ -78,7 +78,11 @@ macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platfo
 
 在 macOS 和 Windows 上，`koda-bom` 自动检查 LM Studio、Ollama 和 Hugging Face 模型目录。使用 `--model-dir` 指定其他目录，或使用 `--skip-model-discovery` 关闭自动查找。仅凭文件无法判断模型是否正在推理。
 
-直接运行 `koda-bom ai-bom` 即可单独生成 AI-BOM。Linux 检查允许访问的本地文件和命名卷，macOS 和 Windows 检查已知模型目录。使用 `--model-dir` 缩小范围。
+在 Linux 上，`koda-bom` 和 `koda-bom ai-bom` 自动发现当前可见、已挂载且受支持的共享存储中的模型元数据，包括 NFS、CIFS/SMB 和 CephFS。macOS 和 Windows 继续检查已知本地模型目录。使用 `--skip-shared-model-discovery` 关闭自动共享发现，或使用 `--shared-model-dir /mnt/models` 选择共享目录。
+
+自动共享扫描在独立进程中运行，并限制时间和条目数量。仅以当前账户的读取权限检查元数据，不对整个权重文件计算哈希。等效挂载会去重。采集器不会挂载存储或请求凭据。请在 `collection.json` 的 `modelDiscovery` 或单独运行的 `model-discovery.json` 中查看权限错误、超时和扫描限额。启动参数本身不能证明模型正在推理。
+
+自动共享发现适用于默认 Linux 主机扫描和不指定路径的 AI-BOM。显式本地目标、排除路径、镜像扫描以及仅使用输入文件的运行保留原有范围。Docker 卷和 Kubernetes PVC 仅在采集器的挂载命名空间中以受支持文件系统可见时才纳入扫描。未挂载或无法访问的存储不在覆盖范围内。
 
 ## 离线安装 · Linux amd64
 
@@ -87,7 +91,7 @@ macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platfo
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.4-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -118,7 +122,7 @@ macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platfo
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.4-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

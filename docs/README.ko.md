@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.ko.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — 세 운영체제 모두 BOM 7종과 병합본을 생성합니다.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><b>v0.2.4 다운로드</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>v0.2.5 다운로드</b></a> ·
   원저자 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">공식 저장소</a>
 </p>
 
-> **[KODA BOM Kit 0.2.4](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
+> **[KODA BOM Kit 0.2.5](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
 
 ## GitHub에서 설치
 
@@ -78,7 +78,11 @@ macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`�
 
 macOS와 Windows에서도 `koda-bom`만 실행하면 LM Studio·Ollama·Hugging Face 모델 저장소를 자동 탐색합니다. `--model-dir`을 지정하면 해당 경로만 검사합니다. 자동 탐색을 끄려면 `--skip-model-discovery`를 사용하세요. 모델 파일만으로는 실제 추론 중인지 알 수 없습니다.
 
-AI-BOM만 생성하려면 경로 없이 `koda-bom ai-bom`을 실행하세요. Linux는 검사 가능한 로컬 파일과 이름 있는 볼륨을, macOS와 Windows는 알려진 모델 저장소를 확인합니다. 로컬 검사 범위를 좁히려면 `--model-dir`을 사용하세요.
+Linux에서는 `koda-bom`과 `koda-bom ai-bom`이 현재 보이는 마운트된 공유 스토리지에서 모델 메타데이터를 자동으로 탐색합니다. NFS, CIFS/SMB, CephFS 등을 지원합니다. macOS와 Windows는 알려진 로컬 모델 저장소를 계속 검사합니다. 자동 공유 탐색을 끄려면 `--skip-shared-model-discovery`, 특정 공유 디렉터리를 선택하려면 `--shared-model-dir /mnt/models`를 사용하세요.
+
+공유 스토리지 자동 탐색은 시간과 항목 수를 제한한 별도 프로세스에서 실행합니다. 현재 계정의 읽기 권한으로 메타데이터를 검사하며 가중치 파일 전체 해시는 계산하지 않습니다. 동일한 마운트는 중복 검사하지 않습니다. 저장소를 새로 마운트하거나 인증 정보를 요청하지 않습니다. 권한 부족, 시간 초과, 탐색 한도는 `collection.json`의 `modelDiscovery` 또는 단독 실행의 `model-discovery.json`에서 확인하세요. 프로세스 실행 옵션만으로 실제 추론 여부를 판단할 수 없습니다.
+
+자동 공유 탐색은 기본 Linux 호스트 수집과 경로 없는 AI-BOM 수집에 적용됩니다. 명시한 로컬 대상, 제외 경로, 이미지 검사 및 입력 파일만 사용하는 실행은 기존 범위를 유지합니다. Docker 볼륨과 Kubernetes PVC도 수집기의 마운트 네임스페이스에서 지원하는 파일시스템으로 보일 때만 대상이 됩니다. 마운트되지 않았거나 접근할 수 없는 저장소는 수집할 수 없습니다.
 
 ## 폐쇄망 설치 · Linux amd64
 
@@ -87,7 +91,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.4-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -118,7 +122,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.4-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

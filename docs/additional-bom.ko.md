@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -71,16 +71,19 @@
 
 ## AI-BOM
 
-AI-BOM만 생성하려면 경로 없이 `koda-bom ai-bom`을 실행하세요. Linux는 검사 가능한 로컬 파일과 이름 있는 볼륨을, macOS와 Windows는 알려진 모델 저장소를 확인합니다. 로컬 검사 범위를 좁히려면 `--model-dir`을 사용하세요.
+Linux에서는 `koda-bom`과 `koda-bom ai-bom`이 현재 보이는 마운트된 공유 스토리지에서 모델 메타데이터를 자동으로 탐색합니다. NFS, CIFS/SMB, CephFS 등을 지원합니다. macOS와 Windows는 알려진 로컬 모델 저장소를 계속 검사합니다. 자동 공유 탐색을 끄려면 `--skip-shared-model-discovery`, 특정 공유 디렉터리를 선택하려면 `--shared-model-dir /mnt/models`를 사용하세요.
 
-전체 수집에서는 `collection.json`의 `modelDiscovery`, 단독 수집에서는 `model-discovery.json`에서 건너뛴 설정, 읽기 실패, 한도 도달 여부를 확인하세요. 프로세스의 실행 옵션만으로 실제 추론 여부를 판단할 수 없습니다. Linux 공유 스토리지는 `--shared-model-dir`로 명시한 경우에만 검사하고 공유 가중치 전체 해시는 계산하지 않습니다.
+공유 스토리지 자동 탐색은 시간과 항목 수를 제한한 별도 프로세스에서 실행합니다. 현재 계정의 읽기 권한으로 메타데이터를 검사하며 가중치 파일 전체 해시는 계산하지 않습니다. 동일한 마운트는 중복 검사하지 않습니다. 저장소를 새로 마운트하거나 인증 정보를 요청하지 않습니다. 권한 부족, 시간 초과, 탐색 한도는 `collection.json`의 `modelDiscovery` 또는 단독 실행의 `model-discovery.json`에서 확인하세요. 프로세스 실행 옵션만으로 실제 추론 여부를 판단할 수 없습니다.
+
+자동 공유 탐색은 기본 Linux 호스트 수집과 경로 없는 AI-BOM 수집에 적용됩니다. 명시한 로컬 대상, 제외 경로, 이미지 검사 및 입력 파일만 사용하는 실행은 기존 범위를 유지합니다. Docker 볼륨과 Kubernetes PVC도 수집기의 마운트 네임스페이스에서 지원하는 파일시스템으로 보일 때만 대상이 됩니다. 마운트되지 않았거나 접근할 수 없는 저장소는 수집할 수 없습니다.
 
 Linux에서는 가중치·인덱스가 있는 경로를 먼저 검사합니다. 일반 설정 파일 16,384회와 모델 메타데이터 2,048회의 읽기 한도를 검사 범위별로 따로 적용합니다. `diagnostics.configsSkipped`, `configsUnreadable`, `metadataFailures`와 `issues`를 함께 확인하세요. `artifacts.candidatePaths`와 `metadataObservedPaths`가 다르면 일부 가중치를 확인하지 못한 것입니다.
 
-실행 시 지정한 저장소만 확인된 경우 `verification=unverified`가 표시됩니다. 컨테이너 경로는 로컬 마운트와 파일 식별 정보로 유일하게 확인될 때만 연결합니다. 공유 디렉터리는 이미 마운트된 NFS·CIFS·Ceph 등의 절대 경로를 사용하세요. Linux의 `openat2` 지원이 필요하며 중첩 마운트 및 검사 범위 밖으로 연결된 링크는 제외합니다. `--hash-model-weights`와 함께 사용할 수 없습니다.
+실행 시 지정한 저장소만 확인된 경우 `verification=unverified`가 표시됩니다. 컨테이너 경로는 로컬 마운트와 파일 식별 정보로 유일하게 확인될 때만 연결합니다. 공유 디렉터리는 이미 마운트된 NFS·CIFS·Ceph 등의 절대 경로를 사용하세요. Linux의 `openat2` 지원이 필요하며 중첩 마운트 및 검사 범위 밖으로 연결된 링크는 제외합니다. 자동 공유 탐색은 로컬 가중치 해시 옵션을 켜도 메타데이터만 검사합니다. 명시적 `--shared-model-dir`은 `--hash-model-weights`와 함께 사용할 수 없습니다.
 
 ```sh
 koda-bom ai-bom
+koda-bom --skip-shared-model-discovery
 # Linux
 koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 ```
@@ -98,7 +101,6 @@ koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 - ONNX 파일에서는 IR 버전, 생성 도구, 모델 버전, 연산자 집합을 읽습니다. `ai.onnx`·`ai.onnx.ml` 이외의 연산자 도메인은 네이티브 사용자 정의 연산자 라이브러리가 필요하므로 `onnx:custom-operator-domain`으로 표시합니다.
 - PyTorch 체크포인트(`pytorch_model*.bin`, `.pt`, `.pth`, `.ckpt`, zip 또는 구형식)는 로드할 때 import한 함수를 실행하는 pickle입니다. KODA는 실행하지 않고 pickle opcode만 읽어 `pickle:safety`를 `allowlisted-imports-only`, `unknown-imports`, `dangerous-imports` 중 하나로 기록하고, `os.system` 같은 위험 import는 `pickle:dangerous-import`로 나열합니다. 끝까지 해석하지 못한 파일은 `pickle:inspection=incomplete`로 표시하고 허용 목록 전용으로 판정하지 않으며, 그 전까지 찾은 import는 유지합니다. 프로토콜 0/1 pickle과 구형 `torch.save` 파일의 스트림 5개를 모두 검사합니다. 허용 목록만 쓰는 파일이 아니면 safetensors 사용을 권장합니다. Hugging Face 모델 폴더 안의 pickle·ONNX 파일(`pytorch_model.bin`, `training_args.bin`, `optimizer.pt` 등)은 그 모델에 연결하고, 가장 위험한 결과를 모델의 `artifact-pickle-safety`로 기록합니다. 검사하지 못한 파일이 있으면 모델을 최소 `unknown-imports`로 표시하고 `artifact-inspection-status=incomplete`를 기록합니다.
 - 실행 중인 호스트에서 vLLM·TGI·llama.cpp·SGLang·Triton·LMDeploy 프로세스가 모델 경로나 저장소 ID로 시작됐으면, 일치하는 모델에 `runtime-state=referenced-by-running-process`와 `serving-process`를 기록하고 OBOM 프로세스에는 `model-reference`를 남깁니다. 시작 인자 기준이며, 요청마다 모델을 고르는 Ollama는 연결하지 않습니다.
-- `/` 호스트 수집은 Docker와 rootful Podman의 명명 볼륨(`/var/lib/docker/volumes/<이름>/_data`, `/var/lib/containers/storage/volumes/<이름>/_data`, Docker `data-root` 설정 반영)에서도 모델을 찾습니다. 이 볼륨은 파일시스템 수집과 컨테이너 수집 모두에서 빠지는 곳입니다. 다른 곳에서 마운트한 볼륨(bind, NFS)은 건너뛰며, 로컬 bind 원본은 호스트 수집이 읽습니다. 컨테이너 안의 서버는 컨테이너 내부 경로를 쓰므로, 볼륨 모델은 Hugging Face 저장소 ID로만 서빙 프로세스와 대조합니다. 컨테이너 root filesystem과 이미지의 모델은 대조하지 않습니다. 볼륨 탐색은 컨테이너 수집과 함께 실행되므로 `--no-containers`나 `--no-context`를 지정하면 꺼집니다.
 - 공급자, 모델 계보, 학습 데이터와 라이선스를 추가하려면 아래의 모델 명세 및 대응 산출물을 지정합니다.
 
 ### Linux에서 Qwen과 NVIDIA GPU를 함께 확인하는 방법

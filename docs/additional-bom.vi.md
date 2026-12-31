@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -73,12 +73,15 @@ Dùng lược đồ sau để ghi nhà cung cấp, ranh giới tin cậy, phân 
 
 ## AI-BOM
 
-Chạy `koda-bom ai-bom` không cần đường dẫn để chỉ tạo AI-BOM. Linux kiểm tra tệp cục bộ được phép và ổ đĩa có tên. macOS và Windows kiểm tra các kho mô hình đã biết. Dùng `--model-dir` để thu hẹp phạm vi.
+Trên Linux, `koda-bom` và `koda-bom ai-bom` tự động tìm siêu dữ liệu mô hình trên vùng chia sẻ được hỗ trợ, đã gắn kết và đang hiển thị, gồm NFS, CIFS/SMB và CephFS. macOS và Windows tiếp tục kiểm tra các kho mô hình cục bộ đã biết. Dùng `--skip-shared-model-discovery` để tắt tự động tìm trên vùng chia sẻ hoặc `--shared-model-dir /mnt/models` để chọn thư mục chia sẻ.
 
-Xem mục bị bỏ qua, lỗi đọc và giới hạn trong `modelDiscovery` của `collection.json` hoặc `model-discovery.json`. Tham số khởi động không chứng minh mô hình đang suy luận. Linux chỉ kiểm tra thư mục chia sẻ được chỉ định bằng `--shared-model-dir` và không băm toàn bộ trọng số dùng chung.
+Quét tự động vùng chia sẻ chạy trong tiến trình riêng với giới hạn thời gian và số mục. Chỉ đọc siêu dữ liệu bằng quyền của tài khoản hiện tại, không băm toàn bộ tệp trọng số. Các điểm gắn kết tương đương được loại trùng. Bộ thu thập không gắn kết kho lưu trữ hay yêu cầu thông tin xác thực. Xem lỗi quyền truy cập, hết thời gian và giới hạn trong `modelDiscovery` của `collection.json` hoặc `model-discovery.json` khi chạy AI-BOM riêng. Tham số khởi động không chứng minh mô hình đang suy luận.
+
+Tự động tìm trên vùng chia sẻ áp dụng cho quét máy chủ Linux mặc định và AI-BOM không chỉ định đường dẫn. Đích cục bộ được chỉ định, đường dẫn loại trừ, quét ảnh và chạy chỉ với tệp đầu vào giữ nguyên phạm vi. Volume Docker và PVC Kubernetes chỉ được quét khi hệ thống tệp được hỗ trợ hiển thị trong không gian tên gắn kết của bộ thu thập. Kho chưa gắn kết hoặc không thể truy cập nằm ngoài phạm vi.
 
 ```sh
 koda-bom ai-bom
+koda-bom --skip-shared-model-discovery
 # Linux
 koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 ```
@@ -96,7 +99,6 @@ Kiểm tra thư mục chứa mô hình trên máy chủ đích. Khi quét toàn 
 - Tệp ONNX cung cấp phiên bản IR, công cụ tạo, phiên bản mô hình và các bộ toán tử. Miền toán tử ngoài `ai.onnx` và `ai.onnx.ml` được liệt kê là `onnx:custom-operator-domain` vì cần thư viện toán tử tùy chỉnh dạng mã gốc.
 - Checkpoint PyTorch (`pytorch_model*.bin`, `.pt`, `.pth`, `.ckpt`, dạng zip hoặc cũ) là pickle sẽ chạy các hàm được import khi nạp. KODA duyệt opcode pickle mà không thực thi và ghi `pickle:safety` là `allowlisted-imports-only`, `unknown-imports` hoặc `dangerous-imports`, kèm từng `pickle:dangerous-import` như `os.system`. Tệp không duyệt được tới cuối được ghi `pickle:inspection=incomplete`, không bao giờ được coi là chỉ dùng danh sách cho phép, và vẫn giữ các import tìm thấy trước khi lỗi. Pickle giao thức 0/1 và cả năm luồng của tệp `torch.save` dạng cũ đều được kiểm tra. Nên dùng safetensors cho tệp không thuộc loại chỉ dùng danh sách cho phép. Tệp pickle và ONNX trong thư mục mô hình Hugging Face, như `pytorch_model.bin`, `training_args.bin` hoặc `optimizer.pt`, được liên kết với mô hình đó, và mô hình ghi kết quả kém an toàn nhất trong `artifact-pickle-safety`. Nếu có tệp không kiểm tra được, mô hình được ghi ít nhất là `unknown-imports` kèm `artifact-inspection-status=incomplete`.
 - Trên máy chủ đang chạy, tiến trình vLLM, TGI, llama.cpp, SGLang, Triton hoặc LMDeploy được khởi động với đường dẫn mô hình hoặc ID kho sẽ làm mô hình tương ứng được ghi `runtime-state=referenced-by-running-process` và `serving-process`, còn tiến trình trong OBOM có `model-reference`. Kết quả dựa trên tham số khởi động; Ollama chọn mô hình theo từng yêu cầu nên không được liên kết.
-- Lần quét máy chủ `/` cũng đọc mô hình trong volume có tên của Docker và Podman chạy root (`/var/lib/docker/volumes/<name>/_data`, `/var/lib/containers/storage/volumes/<name>/_data`; tôn trọng `data-root` của Docker), nơi mà quét hệ thống tệp và quét container đều bỏ qua. Volume được mount từ nơi khác (bind, NFS) bị bỏ qua; quét máy chủ đọc nguồn bind cục bộ. Các mô hình này chỉ được đối chiếu với tiến trình phục vụ qua ID kho Hugging Face, vì máy chủ trong container dùng đường dẫn bên trong container. Mô hình trong root filesystem của container và image không được đối chiếu. Việc tìm trong volume chạy cùng thu thập container, nên `--no-containers` hoặc `--no-context` sẽ tắt nó.
 
 ### Qwen trên máy chủ Linux có GPU NVIDIA
 

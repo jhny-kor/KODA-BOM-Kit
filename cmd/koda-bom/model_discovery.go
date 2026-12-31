@@ -36,6 +36,7 @@ func modelDiscoveryReports(discoveries []domainbom.ModelDiscovery) []discoveryRe
 
 func (d *domainFlags) bindSharedModels(flags *flag.FlagSet) {
 	if runtime.GOOS == "linux" {
+		flags.BoolVar(&d.skipSharedModelDiscovery, "skip-shared-model-discovery", false, "skip automatic model metadata discovery on mounted Linux shares")
 		flags.Var(&d.sharedModelDirs, "shared-model-dir", "inspect model metadata under an explicitly allowed mounted shared directory (repeatable, Linux only)")
 	}
 }
@@ -92,7 +93,11 @@ func (d domainFlags) standaloneDiscoveries(ctx context.Context, out string) ([]d
 		denied = append(denied, d.hash.protectedPaths...)
 		links, procIssues := hostcontext.ModelProcesses(ctx, denied)
 		found[0].Issues = append(found[0].Issues, procIssues...)
-		return associateRuntimeModels(found, links), ctx.Err()
+		shared, err := d.hostSharedModels(ctx, out, true)
+		if err != nil {
+			return nil, err
+		}
+		return associateRuntimeModels(append(found, shared...), links), ctx.Err()
 	default:
 		return nil, errors.New("automatic model discovery requires Linux, macOS or Windows")
 	}

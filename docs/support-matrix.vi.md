@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -35,9 +35,11 @@ Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu th
 
 Trên macOS và Windows, `koda-bom` tự động tìm mô hình trong kho LM Studio, Ollama và Hugging Face. Dùng `--model-dir` để chọn thư mục khác hoặc `--skip-model-discovery` để tắt tìm kiếm tự động. Tệp mô hình không chứng minh mô hình đang chạy.
 
-Chạy `koda-bom ai-bom` không cần đường dẫn để chỉ tạo AI-BOM. Linux kiểm tra tệp cục bộ được phép và ổ đĩa có tên. macOS và Windows kiểm tra các kho mô hình đã biết. Dùng `--model-dir` để thu hẹp phạm vi.
+Trên Linux, `koda-bom` và `koda-bom ai-bom` tự động tìm siêu dữ liệu mô hình trên vùng chia sẻ được hỗ trợ, đã gắn kết và đang hiển thị, gồm NFS, CIFS/SMB và CephFS. macOS và Windows tiếp tục kiểm tra các kho mô hình cục bộ đã biết. Dùng `--skip-shared-model-discovery` để tắt tự động tìm trên vùng chia sẻ hoặc `--shared-model-dir /mnt/models` để chọn thư mục chia sẻ.
 
-Xem mục bị bỏ qua, lỗi đọc và giới hạn trong `modelDiscovery` của `collection.json` hoặc `model-discovery.json`. Tham số khởi động không chứng minh mô hình đang suy luận. Linux chỉ kiểm tra thư mục chia sẻ được chỉ định bằng `--shared-model-dir` và không băm toàn bộ trọng số dùng chung.
+Quét tự động vùng chia sẻ chạy trong tiến trình riêng với giới hạn thời gian và số mục. Chỉ đọc siêu dữ liệu bằng quyền của tài khoản hiện tại, không băm toàn bộ tệp trọng số. Các điểm gắn kết tương đương được loại trùng. Bộ thu thập không gắn kết kho lưu trữ hay yêu cầu thông tin xác thực. Xem lỗi quyền truy cập, hết thời gian và giới hạn trong `modelDiscovery` của `collection.json` hoặc `model-discovery.json` khi chạy AI-BOM riêng. Tham số khởi động không chứng minh mô hình đang suy luận.
+
+Tự động tìm trên vùng chia sẻ áp dụng cho quét máy chủ Linux mặc định và AI-BOM không chỉ định đường dẫn. Đích cục bộ được chỉ định, đường dẫn loại trừ, quét ảnh và chạy chỉ với tệp đầu vào giữ nguyên phạm vi. Volume Docker và PVC Kubernetes chỉ được quét khi hệ thống tệp được hỗ trợ hiển thị trong không gian tên gắn kết của bộ thu thập. Kho chưa gắn kết hoặc không thể truy cập nằm ngoài phạm vi.
 
 Bảng này mô tả các bằng chứng có thể nhận diện. Kiểm tra trạng thái và lý do trong `collection.json` của từng lần chạy. Độ đầy đủ phụ thuộc vào siêu dữ liệu đọc được, cách cài đặt và quyền truy cập. Đánh giá lỗ hổng cần khuyến cáo phù hợp với những gì đã quan sát.
 

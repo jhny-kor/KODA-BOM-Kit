@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.pt.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — Os três sistemas geram sete BOMs e uma versão consolidada.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><b>Baixar v0.2.4</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>Baixar v0.2.5</b></a> ·
   Autor original <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Repositório oficial</a>
 </p>
 
-> **[KODA BOM Kit 0.2.4](collector-guide.pt.md)** — Compare coletas, registre dados da NVIDIA, assine resultados offline e retome o cálculo de hashes dos pesos do modelo.
+> **[KODA BOM Kit 0.2.5](collector-guide.pt.md)** — Compare coletas, registre dados da NVIDIA, assine resultados offline e retome o cálculo de hashes dos pesos do modelo.
 
 ## Instalar pelo GitHub
 
@@ -78,7 +78,11 @@ No macOS e no Windows, o código 3 com `platform_scope` indica cobertura limitad
 
 No macOS e no Windows, `koda-bom` busca modelos do LM Studio, Ollama e Hugging Face automaticamente. Use `--model-dir` para escolher outra pasta ou `--skip-model-discovery` para desativar a busca. Os arquivos não confirmam que o modelo está em uso.
 
-Execute `koda-bom ai-bom` sem caminho para gerar apenas a AI-BOM. O Linux verifica arquivos locais permitidos e volumes nomeados. macOS e Windows verificam repositórios conhecidos. Use `--model-dir` para restringir a busca.
+No Linux, `koda-bom` e `koda-bom ai-bom` descobrem automaticamente metadados de modelos em compartilhamentos compatíveis, visíveis e já montados, incluindo NFS, CIFS/SMB e CephFS. macOS e Windows continuam verificando os repositórios locais conhecidos. Use `--skip-shared-model-discovery` para desativar a descoberta compartilhada automática ou `--shared-model-dir /mnt/models` para escolher um diretório compartilhado.
+
+As varreduras automáticas de compartilhamentos usam processos isolados com limites de tempo e entradas. Leem metadados com as permissões da conta atual, sem calcular o hash dos arquivos de pesos inteiros. Montagens equivalentes são deduplicadas. O coletor não monta armazenamento nem solicita credenciais. Consulte erros de permissão, tempo excedido e limites em `modelDiscovery` de `collection.json` ou em `model-discovery.json` na execução isolada de AI-BOM. Argumentos de inicialização não comprovam inferência.
+
+A descoberta compartilhada automática acompanha a coleta padrão do host Linux e AI-BOM sem caminho. Alvos locais explícitos, exclusões, varreduras de imagens e execuções apenas com arquivos de entrada mantêm seu escopo. Volumes Docker e PVCs Kubernetes são incluídos somente quando o sistema de arquivos compatível está visível no namespace de montagem do coletor. Armazenamento não montado ou inacessível fica fora da cobertura.
 
 ## Instalação offline · Linux amd64
 
@@ -87,7 +91,7 @@ Baixe o pacote para Linux amd64 e o arquivo SHA-256 correspondente. Transfira am
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.4-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -118,7 +122,7 @@ Para consolidar as listas novamente, copie todo o diretório `boms/`, incluindo 
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.4-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

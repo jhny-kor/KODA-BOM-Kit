@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -73,12 +73,15 @@ Sağlayıcı, güven sınırı, veri sınıflandırması ve hizmet bağımlılı
 
 ## AI-BOM
 
-Yalnız AI-BOM için `koda-bom ai-bom` komutunu yol belirtmeden çalıştırın. Linux izin verilen yerel dosyaları ve adlandırılmış birimleri, macOS ve Windows bilinen model depolarını tarar. Kapsamı `--model-dir` ile daraltın.
+Linux üzerinde `koda-bom` ve `koda-bom ai-bom`, NFS, CIFS/SMB ve CephFS dahil görünür, önceden bağlanmış ve desteklenen paylaşımlardaki model üst verilerini otomatik bulur. macOS ve Windows bilinen yerel model depolarını taramaya devam eder. Otomatik paylaşım keşfini kapatmak için `--skip-shared-model-discovery`, bir paylaşım dizini seçmek için `--shared-model-dir /mnt/models` kullanın.
 
-Atlanan dosyalar, hatalar ve sınırlar için `collection.json` içindeki `modelDiscovery` alanına veya `model-discovery.json` dosyasına bakın. Başlatma seçenekleri çıkarım yapıldığını kanıtlamaz. Linux yalnız `--shared-model-dir` ile belirtilen paylaşımları inceler ve ağırlıkların tam özetini hesaplamaz.
+Otomatik paylaşım taramaları süre ve girdi sınırları olan ayrı süreçlerde çalışır. Mevcut hesabın okuma izinleriyle üst verileri inceler, ağırlık dosyalarının tamamının özetini hesaplamaz. Eşdeğer bağlamalar tekilleştirilir. Toplayıcı depolama bağlamaz veya kimlik bilgisi istemez. İzin hataları, zaman aşımları ve sınırlar için `collection.json` içindeki `modelDiscovery` alanına veya tek başına AI-BOM çalıştırıldığında `model-discovery.json` dosyasına bakın. Başlatma seçenekleri çıkarım yapıldığını kanıtlamaz.
+
+Otomatik paylaşım keşfi varsayılan Linux ana makine taramasında ve yol belirtilmeyen AI-BOM çalıştırmasında kullanılır. Açık yerel hedefler, hariç tutulan yollar, imaj taramaları ve yalnız girdi dosyalarıyla çalışan işlemler kapsamını korur. Docker birimleri ve Kubernetes PVC’leri yalnız desteklenen dosya sistemi toplayıcının bağlama ad alanında görünürse taranır. Bağlanmamış veya erişilemeyen depolama kapsam dışındadır.
 
 ```sh
 koda-bom ai-bom
+koda-bom --skip-shared-model-discovery
 # Linux
 koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 ```
@@ -96,7 +99,6 @@ Hedef sunucudaki model dizinini belirtin. Ana makine toplaması izin verilen yol
 - ONNX dosyaları IR sürümünü, üreticiyi, model sürümünü ve operatör kümelerini bildirir. `ai.onnx` ve `ai.onnx.ml` dışındaki operatör alanları yerel bir özel operatör kütüphanesi gerektirdiğinden `onnx:custom-operator-domain` olarak listelenir.
 - PyTorch kontrol noktaları (`pytorch_model*.bin`, `.pt`, `.pth`, `.ckpt`, zip veya eski biçim), yüklenirken içe aktardıkları fonksiyonları çalıştıran pickle dosyalarıdır. KODA pickle opcode'larını çalıştırmadan gezer ve `pickle:safety` değerini `allowlisted-imports-only`, `unknown-imports` veya `dangerous-imports` olarak, `os.system` gibi her `pickle:dangerous-import` ile birlikte kaydeder. Sonuna kadar gezilemeyen dosya `pickle:inspection=incomplete` ile bildirilir ve asla yalnızca izinli sayılmaz; hatadan önce bulunan içe aktarmalar korunur. Protokol 0/1 pickle dosyaları ve eski `torch.save` dosyasının beş akışı da denetlenir. Yalnızca izinli olmayan her dosya için safetensors tercih edin. Bir Hugging Face model klasöründeki `pytorch_model.bin`, `training_args.bin` veya `optimizer.pt` gibi pickle ve ONNX dosyaları o modele bağlanır; model en az güvenli sonucu `artifact-pickle-safety` olarak bildirir. İncelenemeyen bir dosya modeli en az `unknown-imports` düzeyine çıkarır ve `artifact-inspection-status=incomplete` kaydedilir.
 - Çalışan bir host'ta model yolu veya depo kimliğiyle başlatılmış vLLM, TGI, llama.cpp, SGLang, Triton ya da LMDeploy süreci, eşleşen modele `runtime-state=referenced-by-running-process` ve `serving-process` yazdırır; OBOM'daki süreç `model-reference` taşır. Bu başlangıç argümanlarını yansıtır; modeli her istekte seçen Ollama eşleştirilmez.
-- `/` host taraması Docker ve root'lu Podman adlandırılmış birimlerindeki (`/var/lib/docker/volumes/<name>/_data`, `/var/lib/containers/storage/volumes/<name>/_data`; Docker `data-root` ayarı dikkate alınır) modelleri de okur; dosya sistemi ve konteyner taramaları bu birimleri atlar. Başka yerden bağlanmış bir birim (bind, NFS) atlanır; yerel bind kaynaklarını host taraması okur. Konteynerdeki bir sunucu konteyner içi yolları kullandığından bu modeller sunucu süreciyle yalnızca Hugging Face depo kimliğiyle eşleştirilir. Konteyner kök dosya sistemlerindeki ve imajlardaki modeller eşleştirilmez. Birim taraması konteyner toplamayla birlikte çalışır; `--no-containers` veya `--no-context` onu kapatır.
 
 ### NVIDIA GPU bulunan Linux sunucusunda Qwen
 

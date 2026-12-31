@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.2.4"
+var version = "0.2.5"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -101,7 +101,12 @@ type summary struct {
 	Images                             []containerSummary       `json:"images,omitempty"`
 }
 
-func main() { os.Exit(run(os.Args[1:])) }
+func main() {
+	if runAutoSharedWorker() {
+		return
+	}
+	os.Exit(run(os.Args[1:]))
+}
 
 // authorFlag sets model.SBOMAuthor, the author named in every document of the run.
 type authorFlag struct{}
@@ -907,8 +912,9 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		}
 		finishPhase("containers")
 	}
-	if len(domain.sharedModelDirs) > 0 {
-		shared, err := discoverSharedModels(ctx, domain.sharedModelDirs, out)
+	// Never widen a targeted scan or override operator-supplied exclusions.
+	if *separateBOMs && !multiple && image == "" && target == "/" && configuredExcludePatternCount == 0 && len(excludedDirs) == 0 {
+		shared, err := domain.hostSharedModels(ctx, out, !noContext)
 		if err != nil {
 			return fail("shared-model-discovery", err)
 		}

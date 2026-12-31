@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -73,12 +73,15 @@ OpenAPI也可以使用YAML。YAML只能包含一個文檔，拒絕重複鍵，�
 
 ## AI-BOM
 
-直接執行 `koda-bom ai-bom` 即可單獨產生 AI-BOM。Linux 檢查允許存取的本機檔案和具名磁碟區，macOS 和 Windows 檢查已知模型目錄。使用 `--model-dir` 縮小範圍。
+在 Linux 上，`koda-bom` 和 `koda-bom ai-bom` 自動探索目前可見、已掛載且受支援的共用儲存空間中的模型中繼資料，包括 NFS、CIFS/SMB 和 CephFS。macOS 和 Windows 繼續檢查已知的本機模型目錄。使用 `--skip-shared-model-discovery` 關閉自動共用探索，或使用 `--shared-model-dir /mnt/models` 選擇共用目錄。
 
-請在 `collection.json` 的 `modelDiscovery` 或單獨執行時的 `model-discovery.json` 查看略過項目、讀取失敗及上限。啟動參數無法證明模型正在推論。Linux 僅檢查 `--shared-model-dir` 指定的共用目錄，不計算共用權重的完整雜湊。
+自動共用掃描在獨立程序中執行，並限制時間和項目數量。僅以目前帳戶的讀取權限檢查中繼資料，不對整個權重檔案計算雜湊。等效掛載會去除重複。收集器不會掛載儲存空間或要求認證資訊。請在 `collection.json` 的 `modelDiscovery` 或單獨執行的 `model-discovery.json` 查看權限錯誤、逾時和掃描上限。啟動參數本身無法證明模型正在推論。
+
+自動共用探索適用於預設 Linux 主機掃描和不指定路徑的 AI-BOM。明確指定的本機目標、排除路徑、映像掃描及僅使用輸入檔案的執行保留原有範圍。Docker 磁碟區和 Kubernetes PVC 僅在收集器的掛載命名空間中以受支援檔案系統可見時才納入掃描。未掛載或無法存取的儲存空間不在涵蓋範圍內。
 
 ```sh
 koda-bom ai-bom
+koda-bom --skip-shared-model-discovery
 # Linux
 koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 ```
@@ -96,7 +99,6 @@ koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
 - ONNX文件提供IR版本、生成工具、模型版本和算子集。`ai.onnx`、`ai.onnx.ml` 以外的算子域需要原生自定義算子庫，因此列為 `onnx:custom-operator-domain`。
 - PyTorch檢查點（`pytorch_model*.bin`、`.pt`、`.pth`、`.ckpt`，zip或舊格式）是加載時會執行其導入函數的pickle。KODA不執行文件，只遍歷pickle操作碼，並將 `pickle:safety` 記錄為 `allowlisted-imports-only`、`unknown-imports` 或 `dangerous-imports`，`os.system` 等危險導入列為 `pickle:dangerous-import`。無法遍歷到末尾的文件記為 `pickle:inspection=incomplete`，絕不判定為僅允許列表，並保留失敗前找到的導入；協議0/1 pickle和舊版 `torch.save` 文件的全部五個流也會檢查。非僅允許列表的文件建議改用safetensors。Hugging Face模型文件夾中的pickle和ONNX文件（如 `pytorch_model.bin`、`training_args.bin`、`optimizer.pt`）關聯到該模型，模型以 `artifact-pickle-safety` 記錄其中最不安全的結果。若有文件無法檢查，模型至少標記為 `unknown-imports`，並記錄 `artifact-inspection-status=incomplete`。
 - 在運行中的主機上，以模型路徑或倉庫ID啓動的vLLM、TGI、llama.cpp、SGLang、Triton或LMDeploy進程會使匹配的模型記錄 `runtime-state=referenced-by-running-process` 和 `serving-process`，OBOM進程帶有 `model-reference`。這基於啓動參數；按請求選擇模型的Ollama不做匹配。
-- `/` 主機收集也會讀取Docker與rootful Podman命名卷（`/var/lib/docker/volumes/<name>/_data`, `/var/lib/containers/storage/volumes/<name>/_data`，遵循Docker的 `data-root` 設定）中的模型，這些卷在檔案系統收集和容器收集中都會被略過。從其他位置掛載的卷（bind、NFS）會被略過，本機bind來源由主機收集讀取。容器內的伺服器使用容器內部路徑，因此卷中的模型只按Hugging Face倉庫ID與服務進程匹配。容器root filesystem和映像中的模型不做匹配。卷搜尋隨容器收集一起執行，因此指定 `--no-containers` 或 `--no-context` 會關閉它。
 
 ### Linux 上的 Qwen 與 NVIDIA GPU
 

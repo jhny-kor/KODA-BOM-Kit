@@ -15,7 +15,7 @@
   <a href="docs/README.tr.md"><img src="docs/badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="docs/badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="docs/badges/release.svg" alt="v0.2.5"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="Apache-2.0"></a>
   <a href="docs/support-matrix.md"><img src="docs/badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — All three systems write seven BOMs and a merged BOM.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><b>Download v0.2.4</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>Download v0.2.5</b></a> ·
   Original author <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Official repository</a>
 </p>
 
-> **[KODA BOM Kit 0.2.4](docs/collector-guide.md)** — Compare scans, capture NVIDIA observations, sign results offline and resume model weight hashing.
+> **[KODA BOM Kit 0.2.5](docs/collector-guide.md)** — Compare scans, capture NVIDIA observations, sign results offline and resume model weight hashing.
 
 ## Install from GitHub
 
@@ -78,7 +78,11 @@ On macOS and Windows, code 3 with `platform_scope` means the inventory covers on
 
 On macOS and Windows, `koda-bom` automatically checks LM Studio, Ollama and Hugging Face model stores. Use `--model-dir` to select a different directory or `--skip-model-discovery` to disable automatic discovery. Model files alone cannot confirm active inference.
 
-Run `koda-bom ai-bom` without a path to collect only AI evidence. Linux checks eligible local files and named volumes. macOS and Windows check known model stores. Use `--model-dir` for a narrower local scan.
+On Linux, `koda-bom` and `koda-bom ai-bom` automatically discover model metadata on visible, already mounted supported shares, including NFS, CIFS/SMB and CephFS. macOS and Windows continue to inspect known local model stores. Use `--skip-shared-model-discovery` to disable automatic shared discovery or `--shared-model-dir /mnt/models` to select a shared directory.
+
+Automatic shared scans run in isolated processes with time and entry limits, inspect metadata without hashing entire weight files, and use the current account's read permissions. Equivalent mounts are deduplicated. The collector does not mount storage or request credentials. Review permission failures, timeouts and scan limits in `collection.json` → `modelDiscovery` or standalone `model-discovery.json`. A process declaration alone does not confirm inference.
+
+Automatic shared discovery accompanies the default Linux host scan and path-free AI-BOM. Explicit local targets, excluded paths, image scans and supplied-input-only runs retain their scope. Docker volumes and Kubernetes PVCs are eligible only when their supported mounted filesystem is visible in the collector's mount namespace. Unmounted shares and inaccessible storage remain outside coverage.
 
 ## Offline installation · Linux amd64
 
@@ -87,7 +91,7 @@ Download the Linux amd64 archive and its matching SHA-256 file. Transfer both to
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.4-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -118,7 +122,7 @@ To merge again, copy the entire `boms/` directory, including its manifest, relat
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.4-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

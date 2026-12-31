@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -35,9 +35,11 @@ macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `pla
 
 在 macOS 和 Windows 上，`koda-bom` 會自動檢查 LM Studio、Ollama 和 Hugging Face 模型目錄。使用 `--model-dir` 指定其他目錄，或以 `--skip-model-discovery` 關閉自動搜尋。僅憑檔案無法確認模型是否正在推論。
 
-直接執行 `koda-bom ai-bom` 即可單獨產生 AI-BOM。Linux 檢查允許存取的本機檔案和具名磁碟區，macOS 和 Windows 檢查已知模型目錄。使用 `--model-dir` 縮小範圍。
+在 Linux 上，`koda-bom` 和 `koda-bom ai-bom` 自動探索目前可見、已掛載且受支援的共用儲存空間中的模型中繼資料，包括 NFS、CIFS/SMB 和 CephFS。macOS 和 Windows 繼續檢查已知的本機模型目錄。使用 `--skip-shared-model-discovery` 關閉自動共用探索，或使用 `--shared-model-dir /mnt/models` 選擇共用目錄。
 
-請在 `collection.json` 的 `modelDiscovery` 或單獨執行時的 `model-discovery.json` 查看略過項目、讀取失敗及上限。啟動參數無法證明模型正在推論。Linux 僅檢查 `--shared-model-dir` 指定的共用目錄，不計算共用權重的完整雜湊。
+自動共用掃描在獨立程序中執行，並限制時間和項目數量。僅以目前帳戶的讀取權限檢查中繼資料，不對整個權重檔案計算雜湊。等效掛載會去除重複。收集器不會掛載儲存空間或要求認證資訊。請在 `collection.json` 的 `modelDiscovery` 或單獨執行的 `model-discovery.json` 查看權限錯誤、逾時和掃描上限。啟動參數本身無法證明模型正在推論。
+
+自動共用探索適用於預設 Linux 主機掃描和不指定路徑的 AI-BOM。明確指定的本機目標、排除路徑、映像掃描及僅使用輸入檔案的執行保留原有範圍。Docker 磁碟區和 Kubernetes PVC 僅在收集器的掛載命名空間中以受支援檔案系統可見時才納入掃描。未掛載或無法存取的儲存空間不在涵蓋範圍內。
 
 本表描述可識別的證據。每次運行請查看 `collection.json` 的狀態與原因。完整性取決於可讀元數據、安裝形式及權限。漏洞判斷需要匹配公告證據。
 
