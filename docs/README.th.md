@@ -35,17 +35,6 @@
 
 สคริปต์ตรวจสอบ SHA-256 และติดตั้งรุ่นล่าสุดสำหรับบัญชีของคุณ ใช้คำสั่งตามระบบปฏิบัติการ Linux รองรับการสแกนเต็มรูปแบบ ส่วน macOS และ Windows เก็บข้อมูลระบบและแอปพื้นฐาน
 
-**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
-
-```sh
-brew install jhny-kor/tap/koda-bom
-koda-bom version
-```
-
-- Linux — `koda-bom --output-dir ./bom-output`
-- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
-- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
-
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
@@ -66,17 +55,6 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```
 
 อัปเดต — `.\install.ps1 -Replace` · ถอนการติดตั้ง — `.\install.ps1 -Uninstall`
-
-**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
-
-แตกไฟล์ ZIP ในโฟลเดอร์ว่าง แล้วเรียกคำสั่งจากโฟลเดอร์ที่มีไฟล์ YAML สามไฟล์ หากจำเป็น ผู้ดูแลระบบเปิดใช้ไฟล์ในเครื่องได้ด้วย `winget settings --enable LocalManifestFiles` หรือใช้ PowerShell ด้านบน เปิดเทอร์มินัลใหม่หลังติดตั้ง
-
-```powershell
-winget validate --manifest .
-winget install --manifest .
-```
-
-`koda-bom platform-inventory --output-dir .\bom-output`
 
 ## ติดตั้งแบบออฟไลน์ · Linux amd64
 

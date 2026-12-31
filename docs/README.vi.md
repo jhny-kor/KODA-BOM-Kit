@@ -35,17 +35,6 @@
 
 Tập lệnh kiểm tra SHA-256 và cài bản mới nhất cho tài khoản hiện tại. Dùng lệnh theo hệ điều hành. Linux hỗ trợ quét toàn bộ. macOS và Windows thu thập thông tin cơ bản về hệ thống và ứng dụng.
 
-**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
-
-```sh
-brew install jhny-kor/tap/koda-bom
-koda-bom version
-```
-
-- Linux — `koda-bom --output-dir ./bom-output`
-- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
-- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
-
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
@@ -66,17 +55,6 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```
 
 Cập nhật — `.\install.ps1 -Replace` · Gỡ cài đặt — `.\install.ps1 -Uninstall`
-
-**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
-
-Giải nén ZIP vào thư mục trống và chạy lệnh trong thư mục chứa ba tệp YAML. Nếu cần, quản trị viên có thể bật tệp kê khai cục bộ bằng `winget settings --enable LocalManifestFiles`. Bạn cũng có thể dùng PowerShell ở trên. Mở cửa sổ dòng lệnh mới sau khi cài.
-
-```powershell
-winget validate --manifest .
-winget install --manifest .
-```
-
-`koda-bom platform-inventory --output-dir .\bom-output`
 
 ## Cài đặt ngoại tuyến · Linux amd64
 

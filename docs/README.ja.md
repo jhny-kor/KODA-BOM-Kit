@@ -35,17 +35,6 @@
 
 最新リリースの SHA-256 を検証し、現在のユーザー用にインストールします。OS に合うコマンドを実行してください。Linux は全体を、macOS と Windows は基本的なシステムとアプリの情報を収集します。
 
-**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
-
-```sh
-brew install jhny-kor/tap/koda-bom
-koda-bom version
-```
-
-- Linux — `koda-bom --output-dir ./bom-output`
-- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
-- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
-
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
@@ -66,17 +55,6 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```
 
 更新 — `.\install.ps1 -Replace` · 削除 — `.\install.ps1 -Uninstall`
-
-**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
-
-マニフェスト ZIP を空のフォルダーに展開し、3つの YAML ファイルがある場所で以下を実行します。無効な場合、管理者が `winget settings --enable LocalManifestFiles` で有効にするか、上記の PowerShell を使用してください。インストール後、新しいターミナルを開きます。
-
-```powershell
-winget validate --manifest .
-winget install --manifest .
-```
-
-`koda-bom platform-inventory --output-dir .\bom-output`
 
 ## オフラインインストール · Linux amd64
 

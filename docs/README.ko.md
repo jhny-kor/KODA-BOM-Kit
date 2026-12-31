@@ -35,17 +35,6 @@
 
 설치 스크립트가 최신 버전의 SHA-256을 확인하고 현재 사용자 계정에 설치합니다. 운영체제에 맞는 명령을 실행하세요. Linux에서는 전체 수집을 지원하며 macOS와 Windows에서는 기본 시스템·앱 정보를 수집합니다.
 
-**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
-
-```sh
-brew install jhny-kor/tap/koda-bom
-koda-bom version
-```
-
-- Linux — `koda-bom --output-dir ./bom-output`
-- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
-- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
-
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
@@ -66,17 +55,6 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```
 
 업데이트 — `.\install.ps1 -Replace` · 삭제 — `.\install.ps1 -Uninstall`
-
-**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
-
-매니페스트 ZIP을 내려받아 빈 폴더에 풀고 YAML 파일 3개가 있는 폴더에서 아래 명령을 실행하세요. 로컬 매니페스트 사용에는 관리자 승인이 필요합니다. 기능이 꺼져 있으면 관리자가 `winget settings --enable LocalManifestFiles`로 활성화하거나 위의 PowerShell 설치 방법을 사용하세요. 설치 후 새 터미널을 여세요.
-
-```powershell
-winget validate --manifest .
-winget install --manifest .
-```
-
-`koda-bom platform-inventory --output-dir .\bom-output`
 
 ## 폐쇄망 설치 · Linux amd64
 

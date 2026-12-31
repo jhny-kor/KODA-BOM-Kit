@@ -35,17 +35,6 @@
 
 Betik SHA-256 değerini doğrular ve en son sürümü hesabınıza kurar. İşletim sisteminize uygun komutu kullanın. Linux tam taramayı destekler. macOS ve Windows temel sistem ve uygulama bilgilerini toplar.
 
-**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
-
-```sh
-brew install jhny-kor/tap/koda-bom
-koda-bom version
-```
-
-- Linux — `koda-bom --output-dir ./bom-output`
-- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
-- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
-
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
@@ -66,17 +55,6 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```
 
 Güncelle — `.\install.ps1 -Replace` · Kaldır — `.\install.ps1 -Uninstall`
-
-**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
-
-ZIP arşivini boş bir klasöre çıkarın ve komutları üç YAML dosyasının bulunduğu klasörde çalıştırın. Gerekirse yönetici `winget settings --enable LocalManifestFiles` ile yerel bildirimleri etkinleştirebilir. Yukarıdaki PowerShell yükleyicisini de kullanabilirsiniz. Kurulumdan sonra yeni bir terminal açın.
-
-```powershell
-winget validate --manifest .
-winget install --manifest .
-```
-
-`koda-bom platform-inventory --output-dir .\bom-output`
 
 ## Çevrimdışı kurulum · Linux amd64
 

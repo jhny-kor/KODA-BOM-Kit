@@ -35,17 +35,6 @@
 
 指令碼會驗證最新版的 SHA-256 並為目前使用者安裝。請執行對應系統的命令。Linux 支援完整收集，macOS 和 Windows 收集基本系統與應用程式資訊。
 
-**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
-
-```sh
-brew install jhny-kor/tap/koda-bom
-koda-bom version
-```
-
-- Linux — `koda-bom --output-dir ./bom-output`
-- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
-- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
-
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
@@ -66,17 +55,6 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```
 
 更新 — `.\install.ps1 -Replace` · 移除 — `.\install.ps1 -Uninstall`
-
-**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
-
-將資訊清單 ZIP 解壓縮到空白資料夾，在包含三個 YAML 檔案的資料夾中執行下列命令。若未啟用本機資訊清單，請由管理員執行 `winget settings --enable LocalManifestFiles`，或使用上方的 PowerShell 安裝程式。安裝後開啟新終端機。
-
-```powershell
-winget validate --manifest .
-winget install --manifest .
-```
-
-`koda-bom platform-inventory --output-dir .\bom-output`
 
 ## 離線安裝 · Linux amd64
 

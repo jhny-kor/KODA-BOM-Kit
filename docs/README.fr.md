@@ -35,17 +35,6 @@
 
 Le script vérifie le SHA-256 et installe la dernière version pour votre compte. Utilisez la commande de votre système. Linux permet une collecte complète. macOS et Windows recensent le système et les applications de base.
 
-**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
-
-```sh
-brew install jhny-kor/tap/koda-bom
-koda-bom version
-```
-
-- Linux — `koda-bom --output-dir ./bom-output`
-- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
-- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
-
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
@@ -66,17 +55,6 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```
 
 Mettre à jour — `.\install.ps1 -Replace` · Désinstaller — `.\install.ps1 -Uninstall`
-
-**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
-
-Décompressez le ZIP dans un dossier vide et exécutez les commandes dans le dossier des trois fichiers YAML. Si nécessaire, un administrateur peut activer les manifestes locaux avec `winget settings --enable LocalManifestFiles`. Vous pouvez aussi utiliser PowerShell ci-dessus. Ouvrez un nouveau terminal après installation.
-
-```powershell
-winget validate --manifest .
-winget install --manifest .
-```
-
-`koda-bom platform-inventory --output-dir .\bom-output`
 
 ## Installation hors ligne · Linux amd64
 

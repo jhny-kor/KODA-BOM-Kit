@@ -35,17 +35,6 @@
 
 脚本验证最新版的 SHA-256 后为当前用户安装。请运行对应系统的命令。Linux 支持完整采集，macOS 和 Windows 采集基本系统和应用信息。
 
-**[Homebrew](https://github.com/jhny-kor/homebrew-tap) · Linux / macOS**
-
-```sh
-brew install jhny-kor/tap/koda-bom
-koda-bom version
-```
-
-- Linux — `koda-bom --output-dir ./bom-output`
-- macOS — `koda-bom platform-inventory --output-dir ./bom-output`
-- `brew update && brew upgrade jhny-kor/tap/koda-bom` · `brew uninstall jhny-kor/tap/koda-bom`
-
 **Linux · macOS** (x86_64 / ARM64)
 
 ```sh
@@ -66,17 +55,6 @@ Invoke-WebRequest https://raw.githubusercontent.com/jhny-kor/KODA-BOM-Kit/main/i
 ```
 
 更新 — `.\install.ps1 -Replace` · 卸载 — `.\install.ps1 -Uninstall`
-
-**WinGet · Windows x64** · [KODA-BOM-Kit-winget.zip](https://github.com/jhny-kor/KODA-BOM-Kit/releases/latest/download/KODA-BOM-Kit-winget.zip)
-
-将清单 ZIP 解压到空目录，在包含三个 YAML 文件的目录中运行以下命令。如果本地清单已禁用，请由管理员运行 `winget settings --enable LocalManifestFiles` 启用，或改用上方的 PowerShell 安装程序。安装后打开新终端。
-
-```powershell
-winget validate --manifest .
-winget install --manifest .
-```
-
-`koda-bom platform-inventory --output-dir .\bom-output`
 
 ## 离线安装 · Linux amd64
 
