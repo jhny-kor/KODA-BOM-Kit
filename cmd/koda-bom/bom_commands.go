@@ -26,6 +26,7 @@ import (
 )
 
 type domainFlags struct {
+	modelPage                                              domainbom.ModelDiscoveryOptions
 	sharedModelDirs                                        stringsFlag
 	skipSharedModelDiscovery                               bool
 	saas, models, weights, provenance, products, modelDirs stringsFlag
@@ -104,7 +105,7 @@ func (d domainFlags) discoverModelDirectories(ctx context.Context, out string) (
 		if len(d.modelDirs) > 1 {
 			scope = fmt.Sprintf("target-%d", i+1)
 		}
-		observation, err := domainbom.DiscoverModelsWithHashes(ctx, plan, scope, d.discoveryHasher())
+		observation, err := domainbom.DiscoverModelsWithOptions(ctx, plan, scope, d.discoveryHasher(), d.modelPage)
 		if err != nil {
 			return nil, err
 		}
@@ -238,6 +239,8 @@ func runBOMCommand(command string, args []string) int {
 	case "ai-bom":
 		domain.bindModels(flags)
 		domain.bindSharedModels(flags)
+		flags.StringVar(&domain.modelPage.StartAfter, "model-start-after", "", "resume standalone model artifacts after a relative nextCursor in one --model-dir")
+		flags.IntVar(&domain.modelPage.MaxModelReads, "model-metadata-read-limit", 0, "metadata read budget for one --model-dir (0 uses default, maximum 262144)")
 		flags.Var(&domain.modelDirs, "model-dir", "inspect an installed local model directory (repeatable)")
 	case "domain-bom":
 		domain.bind(flags)
@@ -247,6 +250,10 @@ func runBOMCommand(command string, args []string) int {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
+		return 2
+	}
+	if (domain.modelPage.StartAfter != "" || domain.modelPage.MaxModelReads != 0) && (len(domain.modelDirs) != 1 || len(domain.sharedModelDirs) != 0) {
+		fmt.Fprintln(os.Stderr, "model paging requires one local --model-dir and no shared input")
 		return 2
 	}
 	evidenceCommand := command == "domain-bom" || command == "ai-bom"
@@ -300,6 +307,7 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 		return "", err
 	}
 	defer os.RemoveAll(staging)
+	var quality summary
 	switch command {
 	case "bom-split":
 		err = splitArchivedBOMs(ctx, input, staging, dual)
@@ -316,7 +324,12 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 			if discoverErr != nil {
 				return "", discoverErr
 			}
-			if err = collect.WriteJSON(staging, "model-discovery.json", modelDiscoveryReports(found)); err != nil {
+			for _, d := range found {
+				quality.Issues = append(quality.Issues, d.Issues...)
+			}
+			quality.ModelDiscovery = modelDiscoveryReports(found)
+			quality.Completeness = &collectionCompleteness{ModelArtifacts: modelArtifactCompleteness(found, 0)}
+			if err = collect.WriteJSON(staging, "model-discovery.json", quality.ModelDiscovery); err != nil {
 				return "", err
 			}
 			err = domainbom.AddDiscoveredModels(ctx, docs, found, dual)
@@ -332,6 +345,12 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 	}
 	if err != nil {
 		return "", err
+	}
+	if command == "domain-bom" || command == "ai-bom" {
+		quality.Status = collectionStatus(quality.Issues)
+		if err = writeQuality(staging, staging, quality); err != nil {
+			return "", err
+		}
 	}
 	if err = collect.Checksums(staging); err != nil {
 		return "", err
@@ -422,7 +441,7 @@ func emptyDomainProfile(docs map[string][]byte, kind, reason string, dual bool) 
 
 // Stage the split set, merged graph and extended checksum manifest together.
 // Reuse the already verified hashes of the primary inventory, which may be multi-GB.
-func splitScanBOMs(ctx context.Context, dir string, dual bool) (err error) {
+func splitScanBOMs(ctx context.Context, dir string, dual bool, report summary) (err error) {
 	stage, err := os.MkdirTemp(dir, ".bom-products-")
 	if err != nil {
 		return err
@@ -439,6 +458,9 @@ func splitScanBOMs(ctx context.Context, dir string, dual bool) (err error) {
 		return err
 	}
 	if err = bomset.Merge(ctx, set, stage, dual); err != nil {
+		return err
+	}
+	if err = writeQuality(stage, set, report); err != nil {
 		return err
 	}
 	if err = collect.Checksums(stage); err != nil {
@@ -465,7 +487,7 @@ func splitScanBOMs(ctx context.Context, dir string, dual bool) (err error) {
 	if err = os.WriteFile(sumFile, []byte(strings.Join(lines, "\n")+"\n"), 0600); err != nil {
 		return err
 	}
-	names := []string{"boms", "bom.cdx.json"}
+	names := []string{"boms", "bom.cdx.json", "collection-quality.json", "collection-quality.html"}
 	if dual {
 		names = append(names, "bom.cdx-1.7.json")
 	}

@@ -97,3 +97,42 @@ func TestMalformedPythonZipappPreservesOtherPackages(t *testing.T) {
 		t.Fatalf("missing partial diagnostic %+v", issues)
 	}
 }
+
+func TestWheelAndCopiedPythonSourceEvidence(t *testing.T) {
+	root := t.TempDir()
+	data := pythonArchiveFixture(t, map[string]string{"audit-1.dist-info/METADATA": "Name: audit\nVersion: 1\n"})
+	if err := os.WriteFile(filepath.Join(root, "audit.whl"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	for dir, source := range map[string]string{"copied": "__version__ = \"1.2.3\"\n", "executed": "__version__ = dangerous()\n", "comment": "# __version__ = \"4\"\n", "multiline": "'''\n__version__ = \"4\"\n'''\n"} {
+		if err := os.Mkdir(filepath.Join(root, dir), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, dir, "__init__.py"), []byte(source), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	plan, err := localfs.Build(context.Background(), root, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inventory := &sbom.SBOM{}
+	inventory.Artifacts.Packages = pkg.NewCollection()
+	if err := collectPythonZipapps(context.Background(), inventory, plan); err != nil {
+		t.Fatal(err)
+	}
+	if err := collectPythonSources(context.Background(), inventory, plan); err != nil {
+		t.Fatal(err)
+	}
+	if inventory.Artifacts.Packages.PackageCount() != 2 {
+		t.Fatalf("unexpected packages %+v", inventory.Artifacts.Packages.Sorted())
+	}
+	for _, p := range inventory.Artifacts.Packages.Sorted() {
+		if p.Name == "audit" && p.FoundBy != pythonWheelCollector {
+			t.Fatal("wheel not distinguished")
+		}
+		if p.Name == "copied" && (p.PURL != "" || p.FoundBy != pythonSourceCollector) {
+			t.Fatal("source identity overstated")
+		}
+	}
+}

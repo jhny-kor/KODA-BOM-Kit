@@ -15,10 +15,21 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 收集品質與範圍 · 0.2.6
+
+預設的個別BOM收集及 `ai-bom` / `domain-bom` 會產生 `collection-quality.json` 和 `collection-quality.html`。單獨合併與僅SPDX輸出不產生這些報告。HTML可直接在本機開啟。計數表示已發現候選項與記錄的失敗。沒有獨立基準清單時，全部資產的收集率未知。
+
+Linux也識別wheel中繼資料與宣告版本的複製式Python模組，但這些證據不能證明已安裝。SaaSBOM讀取允許範圍內的nginx/Apache include、OpenAPI JSON及應用程式URL宣告，不能證明實際使用。MBOM自動發現掃描範圍內支援的製造JSON與in-toto建置證據。建置證據必須匹配本機產物，簽章真實性仍未驗證。
+
+AI收集支援具有充分模型證據的 `settings.json`。中繼資料讀取預設限制32,768次，可用 `--model-metadata-read-limit` 設定至262,144次。要繼續單一本機 `--model-dir` 中的獨立模型檔案收集，將相對路徑 `nextCursor` 傳給 `ai-bom --model-start-after`。請保留兩次結果並檢查診斷。共用儲存仍有獨立的時間與項目限制。
+
+HBOM記錄可取得的macOS和Windows實體、邏輯CPU數。Linux CBOM讀取超過20張憑證的包與允許的信任庫，並報告解析、權限和大小限制。Windows也讀取My庫中的公開憑證。不匯出私密金鑰，PFX/P12需要匯出公開憑證。Linux OBOM保留檔案排除規則，同時觀測 `/run` 程序與通訊端中繼資料並報告未知擁有者。
+
 
 [安裝與首次執行](README.zh-hant.md)
 
@@ -73,7 +84,7 @@ Windows PowerShell使用 `.\koda-bom.exe platform-inventory --output-dir .\repor
 | 包來源 | apt Packages平文/gz/lz4按名稱匹配，dnf歷史和yum `from_repo` 提供倉庫ID。分類為 `repository`、`local-file`、`not-recorded`。缺少歷史、dnf5、apk不支持。省略倉庫URL/本地路徑，dnf DB複製到臨時目錄只讀打開 |
 | 啓動服務 | systemd wants/requires、unit/drop-in、首個 `ExecStart`、socket激活、包PURL。排除被屏蔽unit，主機以 `system.slice` 進程判斷運行。自定義slice可能顯示停止。已啓用的定時器記錄 `On*` 計劃和其啓動的服務 |
 | 硬件CPE | 支持Intel Xeon/Core、AMD EPYC/Ryzen、Dell PowerEdge設備/BIOS、Lenovo ThinkSystem設備模式。未知型號、HPE、BMC不猜測CPE |
-| 證書 | 公共X.509指紋、有效期、算法、密鑰長度、狀態。弱項包括SHA-1/MD5、低於2048位RSA、DSA。經典算法 `nistQuantumSecurityLevel=0`。排除主體/簽發者名稱與私鑰，跳過發行版信任庫及超過20證書的文件。另記錄SSH主機公鑰（`etc/ssh/ssh_host_*_key.pub`）及其OpenSSH SHA-256指紋 |
+| CBOM | 收集超過20張的公開X.509憑證包、允許的信任庫、JKS公開項目、SSH公開金鑰與加密設定宣告。報告解析、存取和大小限制。Windows包含Root、CA和My公開憑證庫。不匯出私密金鑰，PFX/P12需要匯出公開憑證。 |
 | 應用 | 當前snap及內置DEB、active flatpak/AppStream、conda渠道名、`.pyz`/`.pex`、JAR、靜態JS、Go/Rust。保留Docker/OCI產物哈希和可驗證摘要 |
 
 ## 容器與輸出
@@ -215,7 +226,7 @@ X.509、公開密鑰、算法生成 `cryptographic-asset`。候選簽發者關�
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

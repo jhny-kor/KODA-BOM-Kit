@@ -15,10 +15,21 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Chất lượng và phạm vi thu thập · 0.2.6
+
+Quét mặc định với BOM riêng và `ai-bom` / `domain-bom` tạo `collection-quality.json` và `collection-quality.html`. Hợp nhất riêng và đầu ra chỉ SPDX không tạo báo cáo này. Mở HTML trực tiếp trên máy. Số liệu mô tả ứng viên đã thấy và lỗi đã ghi nhận. Chưa thể xác định độ bao phủ toàn bộ khi không có danh mục độc lập.
+
+Linux nhận diện siêu dữ liệu wheel và mô-đun Python được sao chép có khai báo phiên bản. Điều này không chứng minh đã cài đặt. SaaSBOM đọc include nginx/Apache trong phạm vi cho phép, OpenAPI JSON và URL ứng dụng khai báo, không chứng minh đang sử dụng. MBOM phát hiện JSON sản xuất được hỗ trợ và bằng chứng in-toto trong phạm vi quét. Bằng chứng xây dựng cần sản phẩm cục bộ khớp, chữ ký vẫn chưa được xác minh.
+
+AI hỗ trợ `settings.json` có đủ bằng chứng mô hình. Giới hạn mặc định là 32.768 lần đọc, tối đa 262.144 qua `--model-metadata-read-limit`. Để tiếp tục tệp mô hình độc lập trong một `--model-dir` cục bộ, truyền `nextCursor` tương đối vào `ai-bom --model-start-after`. Giữ cả hai kết quả và xem chẩn đoán. Vùng chia sẻ vẫn có giới hạn thời gian và số mục riêng.
+
+HBOM ghi số lõi CPU vật lý và logic trên macOS, Windows khi có dữ liệu. CBOM Linux đọc bó hơn 20 chứng chỉ và kho tin cậy được phép, báo lỗi phân tích, quyền và kích thước. Windows cũng đọc chứng chỉ công khai trong My. Không xuất khóa riêng, PFX/P12 cần bản xuất chứng chỉ công khai. OBOM Linux quan sát tiến trình và socket trong `/run`, giữ loại trừ tệp và báo socket chưa rõ chủ sở hữu.
+
 
 [Cài đặt và chạy lần đầu](README.vi.md)
 
@@ -73,7 +84,7 @@ Trong Windows PowerShell, dùng `.\koda-bom.exe platform-inventory --output-dir 
 | Nguồn gói | Danh sách `Packages` của apt (thô/gz/lz4) được đối chiếu theo tên. Lịch sử dnf và `from_repo` của yum cung cấp ID kho. Các giá trị gồm `repository`, `local-file`, `not-recorded`. Chưa hỗ trợ trường hợp thiếu lịch sử, dnf5 hoặc apk. Không lưu URL kho hay đường dẫn cục bộ. Cơ sở dữ liệu dnf được sao chép vào thư mục tạm và mở chỉ đọc. |
 | Dịch vụ khởi động | Dùng `*.wants`/`*.requires` của systemd, khai báo unit/drop-in, `ExecStart` đầu tiên, kích hoạt bằng socket và PURL của gói. Bỏ qua unit bị mask. Trên máy chủ, trạng thái chạy/dừng dựa vào tiến trình trong `system.slice`. Dịch vụ dùng slice tùy chỉnh có thể được ghi là dừng. Timer đã bật ghi lịch `On*` và dịch vụ mà nó khởi động. |
 | CPE phần cứng | Hỗ trợ các mẫu Intel Xeon/Core, AMD EPYC/Ryzen, thiết bị và BIOS Dell PowerEdge, thiết bị Lenovo ThinkSystem. Để trống CPE của mẫu chưa nhận diện, HPE hoặc BMC. |
-| Chứng thư | Dấu vân tay, thời hạn hiệu lực, thuật toán, kích thước khóa và trạng thái của chứng thư công khai X.509. Dấu hiệu yếu gồm chữ ký SHA-1/MD5, RSA dưới 2048 bit và DSA. Thuật toán cổ điển có `nistQuantumSecurityLevel=0`. Bỏ qua tên chủ thể, tên tổ chức phát hành, khóa riêng, kho tin cậy của bản phân phối và gói chứa hơn 20 chứng thư. Khóa công khai máy chủ SSH (`etc/ssh/ssh_host_*_key.pub`) cũng được ghi cùng dấu vân tay SHA-256 của OpenSSH. |
+| CBOM | Thu thập chứng chỉ X.509 công khai, gói trên 20 chứng chỉ và kho được phép, mục công khai JKS, khóa công khai SSH và cấu hình mật mã khai báo. Báo giới hạn phân tích, truy cập và kích thước. Windows gồm Root, CA và My. Không xuất khóa riêng. PFX/P12 cần xuất chứng chỉ công khai. |
 | Ứng dụng | Phiên bản snap đang hoạt động và gói Debian nhúng, bản flatpak/AppStream đang dùng, siêu dữ liệu conda kèm tên kênh, siêu dữ liệu `.pyz`/`.pex`, JAR, JavaScript tĩnh và thông tin biên dịch Go/Rust. Giữ giá trị băm của tệp OCI/Docker và digest đã xác minh nếu có. |
 
 ## Container và đầu ra
@@ -215,7 +226,7 @@ Mảng `risks` của báo cáo liệt kê các rủi ro mà bộ thu thập đã
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

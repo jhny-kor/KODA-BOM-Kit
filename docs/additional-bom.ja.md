@@ -15,10 +15,21 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 収集品質と範囲 · 0.2.6
+
+個別BOMを出力する既定の収集と `ai-bom` / `domain-bom` は `collection-quality.json` と `collection-quality.html` を生成します。単独マージとSPDX専用出力では生成しません。HTMLはサーバーなしで開けます。件数は観測候補と記録された失敗を示します。独立した基準台帳がなければ、全資産の収集率は不明です。
+
+Linuxではwheelメタデータとバージョン宣言のあるコピー済みPythonモジュールも識別します。インストール済みとは断定できません。SaaSBOMは許可範囲のnginx・Apache include、OpenAPI JSON、アプリのURL宣言を読みます。実際の使用は確認しません。MBOMは範囲内の対応製造JSONとin-totoビルド証拠を検出します。ビルド証拠には一致するローカル成果物が必要で、署名の真正性は未検証です。
+
+AI検出は十分なモデル根拠を持つ `settings.json` に対応します。メタデータ読み取りは既定32,768回、`--model-metadata-read-limit` で最大262,144回です。単一のローカル `--model-dir` で単独モデルファイル検出を続けるには、相対パス `nextCursor` を `ai-bom --model-start-after` に渡してください。両方の結果を保存して診断を確認します。共有検出の時間・件数制限は別です。
+
+HBOMは取得できるmacOS・Windowsの物理・論理CPU数を記録します。Linux CBOMは20件超の証明書束と許可された信頼ストアを読み、解析・権限・サイズ制限を報告します。WindowsのMyストアも公開証明書のみ対象です。秘密鍵は出力せず、PFX/P12には公開証明書のエクスポートが必要です。Linux OBOMはファイル除外を保ち、`/run` のプロセス・ソケットを観測して所有者不明を報告します。
+
 
 
 `domain-bom` はローカルの証拠と成果物を読み、`saasbom.cdx.json`、`aibom.cdx.json`、`mbom.cdx.json` を生成します。`--cyclonedx-17` で1.7版を追加します。`scan` も同じ証拠オプションを受け付けます。通常のホスト収集では7種の個別BOMを `boms/`、統合文書を `bom.cdx.json` に保存します。

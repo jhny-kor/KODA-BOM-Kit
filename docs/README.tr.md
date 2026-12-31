@@ -15,21 +15,32 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.tr.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
+## Toplama kalitesi ve kapsam · 0.2.6
+
+Ayrı BOM üreten varsayılan taramalar ile `ai-bom` / `domain-bom`, `collection-quality.json` ve `collection-quality.html` üretir. Bağımsız birleştirme ve yalnızca SPDX çıktısı bunları üretmez. HTML yerel olarak açılabilir. Sayılar gözlenen adayları ve kaydedilen hataları gösterir. Bağımsız envanter olmadan genel kapsama oranı bilinmez.
+
+Linux wheel üst verilerini ve sürüm bildiren kopyalanmış Python modüllerini tanır. Bu, kurulum kanıtı değildir. SaaSBOM izin verilen nginx/Apache include dosyalarını, OpenAPI JSON ve uygulama URL beyanlarını okur, kullanımı kanıtlamaz. MBOM tarama kapsamındaki desteklenen üretim JSON ve in-toto kanıtlarını bulur. Derleme kanıtı eşleşen yerel ürün gerektirir ve imzalar doğrulanmamıştır.
+
+AI yeterli model kanıtı içeren `settings.json` dosyalarını kabul eder. Varsayılan üst veri bütçesi 32.768 okuma olup `--model-metadata-read-limit` ile en fazla 262.144 olabilir. Tek bir yerel `--model-dir` içinde bağımsız model dosyalarına devam etmek için göreli `nextCursor` değerini `ai-bom --model-start-after` seçeneğine verin. Her iki sonucu saklayıp tanılamayı inceleyin. Paylaşımların ayrı süre ve girdi sınırları korunur.
+
+HBOM mevcut macOS ve Windows fiziksel/mantıksal CPU çekirdek sayılarını kaydeder. Linux CBOM 20’den fazla sertifikalı paketleri ve izin verilen güven depolarını okur, ayrıştırma, izin ve boyut sorunlarını bildirir. Windows My depolarındaki açık sertifikaları da okur. Özel anahtarlar dışa aktarılmaz, PFX/P12 için açık sertifika dışa aktarımı gerekir. Linux OBOM dosya dışlamalarını koruyarak `/run` süreç ve soket üst verilerini gözler, sahibi bilinmeyen soketleri bildirir.
+
+
 <p align="center"><strong>Linux · macOS · Windows — Üç sistem de yedi BOM ve bir birleşik BOM üretir.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>v0.2.5 sürümünü indir</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><b>v0.2.6 sürümünü indir</b></a> ·
   İlk yazar <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Resmî depo</a>
 </p>
 
-> **[KODA BOM Kit 0.2.5](collector-guide.tr.md)** — Taramaları karşılaştırın, NVIDIA verilerini kaydedin, sonuçları çevrimdışı imzalayın ve model ağırlıklarının özetini hesaplamaya devam edin.
+> **[KODA BOM Kit 0.2.6](collector-guide.tr.md)** — Taramaları karşılaştırın, NVIDIA verilerini kaydedin, sonuçları çevrimdışı imzalayın ve model ağırlıklarının özetini hesaplamaya devam edin.
 
 ## GitHub üzerinden kurulum
 
@@ -69,8 +80,8 @@ koda-bom
 
 | OS | `bom-output/<run>/` |
 |---|---|
-| Linux ana makine taraması | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
+| Linux ana makine taraması | `bom.cdx.json` · `boms/` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
 
 Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`, `issues`). **0** — tamamlandı · **3** — kısmi sonuç · **2** — başarısız.
 
@@ -91,7 +102,7 @@ Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her 
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.6-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -114,7 +125,7 @@ Son satırda `bom-output/` altında oluşturulan dizin gösterilir. Birleşik en
 | `boms/obom.cdx.json` | Hizmetler, süreçler, soketler ve paketler arasında gözlenen ilişkiler |
 | `boms/aibom.cdx.json` | Yerel model dosyaları, ağırlıklar ve sağlanan model üst verileri |
 | `boms/saasbom.cdx.json` | OpenAPI belgesinde veya hizmet bildiriminde tanımlanan hizmetler ile vekil yapılandırmasında beyan edilen arka uçlar |
-| `boms/mbom.cdx.json` | Sağlanan kanıtların tanımladığı üretim ve derleme süreçleri |
+| `boms/mbom.cdx.json` | tarama kapsamındaki desteklenen üretim JSON ve in-toto kanıtlarını bulur. Derleme kanıtı eşleşen yerel ürün gerektirir ve imzalar doğrulanmamıştır. |
 
 İlgili kanıt bulunmadığında bir liste boş kalabilir. Nedeni için listenin kanıt durumuna ve `collection.json` dosyasına bakın. Tracker'a üst dizindeki tek bir `sbom.cdx.json` (önerilir) veya `sbom.spdx.json` dosyasını gönderin; bkz. [Tracker kayıt sınırları](collector-guide.tr.md#trackera-kaydetme). Varsayılan biçimler CycloneDX 1.6 ve SPDX 2.3’tür. CycloneDX 1.7 çıktısını da almak için `--cyclonedx-17` ekleyin.
 
@@ -122,7 +133,7 @@ Listeleri yeniden birleştirmek için bildirim, ilişki ve sağlama toplamı dos
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.6-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

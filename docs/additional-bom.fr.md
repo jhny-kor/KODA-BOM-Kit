@@ -15,10 +15,21 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Qualité et périmètre de collecte · 0.2.6
+
+Les analyses par défaut avec BOM séparés et `ai-bom` / `domain-bom` génèrent `collection-quality.json` et `collection-quality.html`. La fusion seule et la sortie SPDX seule ne les génèrent pas. Ouvrez le HTML localement. Les nombres décrivent les candidats observés et les échecs consignés. La couverture globale reste inconnue sans inventaire indépendant.
+
+Linux identifie les métadonnées wheel et les modules Python copiés déclarant une version. Cela ne prouve pas leur installation. SaaSBOM lit les includes nginx/Apache autorisés, OpenAPI JSON et les URL déclarées dans les applications, sans prouver leur usage. MBOM découvre les JSON de fabrication pris en charge et les preuves in-toto dans le périmètre. Une preuve de compilation exige un produit local correspondant et les signatures restent non vérifiées.
+
+AI accepte `settings.json` avec des preuves de modèle suffisantes. Le budget est de 32 768 lectures par défaut, jusqu’à 262 144 avec `--model-metadata-read-limit`. Pour poursuivre les fichiers de modèles autonomes dans un seul `--model-dir` local, transmettez le `nextCursor` relatif à `ai-bom --model-start-after`. Conservez les deux résultats et vérifiez les diagnostics. Les partages gardent leurs limites de durée et de nombre d’entrées.
+
+HBOM relève les nombres de cœurs physiques et logiques macOS et Windows disponibles. CBOM Linux lit les lots de plus de 20 certificats et les magasins de confiance autorisés, avec diagnostics de lecture, droits et taille. Windows lit aussi les certificats publics My. Les clés privées ne sont jamais exportées et PFX/P12 exige un export public. OBOM Linux observe processus et sockets sous `/run` en conservant les exclusions de fichiers et signale les propriétaires inconnus.
+
 
 
 `domain-bom` lit des preuves et artefacts locaux pour créer `saasbom.cdx.json`, `aibom.cdx.json` et `mbom.cdx.json`. `--cyclonedx-17` ajoute les versions 1.7. `scan` accepte les mêmes options. La collecte de l'hôte place les sept BOM dans `boms/` et le document fusionné dans `bom.cdx.json`.

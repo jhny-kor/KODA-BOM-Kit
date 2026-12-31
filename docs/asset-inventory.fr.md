@@ -15,10 +15,21 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Qualité et périmètre de collecte · 0.2.6
+
+Les analyses par défaut avec BOM séparés et `ai-bom` / `domain-bom` génèrent `collection-quality.json` et `collection-quality.html`. La fusion seule et la sortie SPDX seule ne les génèrent pas. Ouvrez le HTML localement. Les nombres décrivent les candidats observés et les échecs consignés. La couverture globale reste inconnue sans inventaire indépendant.
+
+Linux identifie les métadonnées wheel et les modules Python copiés déclarant une version. Cela ne prouve pas leur installation. SaaSBOM lit les includes nginx/Apache autorisés, OpenAPI JSON et les URL déclarées dans les applications, sans prouver leur usage. MBOM découvre les JSON de fabrication pris en charge et les preuves in-toto dans le périmètre. Une preuve de compilation exige un produit local correspondant et les signatures restent non vérifiées.
+
+AI accepte `settings.json` avec des preuves de modèle suffisantes. Le budget est de 32 768 lectures par défaut, jusqu’à 262 144 avec `--model-metadata-read-limit`. Pour poursuivre les fichiers de modèles autonomes dans un seul `--model-dir` local, transmettez le `nextCursor` relatif à `ai-bom --model-start-after`. Conservez les deux résultats et vérifiez les diagnostics. Les partages gardent leurs limites de durée et de nombre d’entrées.
+
+HBOM relève les nombres de cœurs physiques et logiques macOS et Windows disponibles. CBOM Linux lit les lots de plus de 20 certificats et les magasins de confiance autorisés, avec diagnostics de lecture, droits et taille. Windows lit aussi les certificats publics My. Les clés privées ne sont jamais exportées et PFX/P12 exige un export public. OBOM Linux observe processus et sockets sous `/run` en conservant les exclusions de fichiers et signale les propriétaires inconnus.
+
 
 [Installation et première exécution](README.fr.md)
 
@@ -73,7 +84,7 @@ Sous PowerShell, utilisez `.\koda-bom.exe platform-inventory --output-dir .\repo
 | Origine | apt Packages texte/gz/lz4 par nom, historique dnf, yum `from_repo`. `repository`, `local-file`, `not-recorded`. Historique absent, dnf5 et apk non classés. URL/chemins omis. DB dnf copiée temporairement et lue seule |
 | Démarrage | systemd wants/requires, unités/drop-ins, premier `ExecStart`, activation socket, PURL. Unités masquées exclues. `system.slice` détermine l'état, un slice spécifique peut sembler arrêté. Les minuteurs activés enregistrent leur calendrier `On*` et le service qu'ils démarrent |
 | CPE | Intel Xeon/Core, AMD EPYC/Ryzen, Dell PowerEdge matériel/BIOS et Lenovo ThinkSystem matériel. Modèles inconnus, HPE, BMC sans CPE déduit |
-| Certificats | Empreinte X.509, validité, algorithmes, taille/état de clé. Indicateurs SHA-1/MD5, RSA <2048, DSA. Algorithmes classiques `nistQuantumSecurityLevel=0`. Noms sujet/émetteur et clés privées exclus. Magasins système et ensembles >20 certificats ignorés. Les clés publiques d'hôte SSH (`etc/ssh/ssh_host_*_key.pub`) sont aussi enregistrées avec leur empreinte SHA-256 OpenSSH |
+| CBOM | Certificats X.509 publics, lots de plus de 20 et magasins autorisés, entrées publiques JKS, clés publiques SSH et paramètres cryptographiques déclarés. Les limites de lecture, accès et taille sont signalées. Windows inclut Root, CA et My. Aucune clé privée exportée. PFX/P12 exige un export public. |
 | Applications | snap actif/DEB inclus, flatpak actif/AppStream, conda avec nom du canal, `.pyz`/`.pex`, JAR, JS statique, Go/Rust. Hashes Docker/OCI et digests vérifiés |
 
 ## Conteneurs et résultats
@@ -215,7 +226,7 @@ Le tableau `risks` du rapport liste les risques que le collecteur a enregistrés
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

@@ -54,7 +54,7 @@ func windowsServicePIDs(raw []byte, services []model.Service) map[string]int {
 }
 
 func windowsCertScript(store string) string {
-	// Callers supply fixed public trust store paths; personal stores are excluded.
+	// Only RawData is read. Private-key providers are never accessed.
 	return `$r=@(Get-ChildItem -LiteralPath 'Cert:\` + store + `' | Select-Object -First ` +
 		strconv.Itoa(maxNativeCertificates+1) + ` | ForEach-Object { $raw=$_.RawData; if ($raw.Length -le ` +
 		strconv.Itoa(maxNativeCertificateDER) + `) { [Convert]::ToBase64String($raw) } else { '' } }); ConvertTo-Json -InputObject $r -Depth 2 -Compress`
@@ -88,7 +88,7 @@ func parseWindowsServices(raw []byte) ([]model.Service, bool) {
 func CollectRuntime(ctx context.Context) ([]model.Asset, RuntimeEvidence, []model.Issue) {
 	operations := RuntimeEvidence{Platform: "windows"}
 	issues := []model.Issue{
-		issue("native_crypto_scope", "Certificate metadata is limited to the Windows LocalMachine and CurrentUser Root and CA stores; trust, revocation, private keys, personal stores, other user profiles and loaded cryptographic libraries were not evaluated"),
+		issue("native_crypto_scope", "Certificate metadata is limited to the Windows LocalMachine and CurrentUser Root, CA and personal public certificate stores; trust, revocation, private keys, other user profiles and loaded cryptographic libraries were not evaluated"),
 		issue("native_operations_scope", "Local process names and service states are point-in-time observations; local TCP listeners and UDP endpoints include observed owning PIDs and bind scope only; arguments, remote endpoints and dependencies were not collected"),
 	}
 	var certificates []model.Asset
@@ -98,6 +98,8 @@ func CollectRuntime(ctx context.Context) ([]model.Asset, RuntimeEvidence, []mode
 		{`LocalMachine\CA`, "windows-local-machine-ca-store"},
 		{`CurrentUser\Root`, "windows-current-user-root-store"},
 		{`CurrentUser\CA`, "windows-current-user-ca-store"},
+		{`LocalMachine\My`, "windows-local-machine-personal-store"},
+		{`CurrentUser\My`, "windows-current-user-personal-store"},
 	} {
 		raw, err := nativePowerShell(ctx, windowsCertScript(store.name))
 		if err != nil {

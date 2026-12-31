@@ -58,6 +58,19 @@ def exercise(binary, platform, image):
             return directory
 
         def check_products(directory, expected_profiles, dual=False):
+            quality = read_document(directory / 'collection-quality.json')
+            require(len(quality['profiles']) == 7, 'quality profiles')
+            for item in quality['profiles']:
+                profile = directory / 'boms' / (item['kind'] + '.cdx.json')
+                require(item['coveragePercent'] is None, 'unknown population')
+                require((item['state'] == 'not_generated') == (not profile.exists()), 'profile status')
+                if profile.exists():
+                    doc = read_document(profile)
+                    for key in ('components', 'services', 'formulation'):
+                        require(item['formulations' if key == 'formulation' else key] == len(doc.get(key, [])), key)
+            for ext in ('json', 'html'):
+                filename = 'collection-quality.' + ext
+                require((directory / filename).stat().st_size and filename in (directory / 'SHA256SUMS').read_text(), filename)
             validate(directory / 'boms')
             manifest = read_document(directory / 'boms/bom-set.json')
             require({v['specVersion'] for v in manifest['versions']} == ({'1.6', '1.7'} if dual else {'1.6'}),

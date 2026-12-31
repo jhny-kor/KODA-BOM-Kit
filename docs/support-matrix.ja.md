@@ -15,10 +15,21 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 収集品質と範囲 · 0.2.6
+
+個別BOMを出力する既定の収集と `ai-bom` / `domain-bom` は `collection-quality.json` と `collection-quality.html` を生成します。単独マージとSPDX専用出力では生成しません。HTMLはサーバーなしで開けます。件数は観測候補と記録された失敗を示します。独立した基準台帳がなければ、全資産の収集率は不明です。
+
+Linuxではwheelメタデータとバージョン宣言のあるコピー済みPythonモジュールも識別します。インストール済みとは断定できません。SaaSBOMは許可範囲のnginx・Apache include、OpenAPI JSON、アプリのURL宣言を読みます。実際の使用は確認しません。MBOMは範囲内の対応製造JSONとin-totoビルド証拠を検出します。ビルド証拠には一致するローカル成果物が必要で、署名の真正性は未検証です。
+
+AI検出は十分なモデル根拠を持つ `settings.json` に対応します。メタデータ読み取りは既定32,768回、`--model-metadata-read-limit` で最大262,144回です。単一のローカル `--model-dir` で単独モデルファイル検出を続けるには、相対パス `nextCursor` を `ai-bom --model-start-after` に渡してください。両方の結果を保存して診断を確認します。共有検出の時間・件数制限は別です。
+
+HBOMは取得できるmacOS・Windowsの物理・論理CPU数を記録します。Linux CBOMは20件超の証明書束と許可された信頼ストアを読み、解析・権限・サイズ制限を報告します。WindowsのMyストアも公開証明書のみ対象です。秘密鍵は出力せず、PFX/P12には公開証明書のエクスポートが必要です。Linux OBOMはファイル除外を保ち、`/run` のプロセス・ソケットを観測して所有者不明を報告します。
+
 
 [インストールと初回実行](README.ja.md)
 
@@ -51,11 +62,11 @@ Linux では `koda-bom` と `koda-bom ai-bom` が、現在見えるマウント�
 |---|---|---|---|
 | SBOM | パッケージとライブラリ | アプリ · system_profiler · Homebrew · pkg · package.json | 登録アプリと修正プログラム · Appx · EXE · package.json |
 | HBOM | DMI · PCI · USB · NVMe | システムとファームウェア · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | システムとファームウェア · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
-| CBOM | X.509 · SSH · TLS · JKS | 証明書 · System / System Roots | 証明書 · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| CBOM | X.509 · SSH · TLS · JKS | 証明書 · System / System Roots | 証明書 · LocalMachine (Root, CA, My) · CurrentUser (Root, CA, My) |
 | OBOM | /proc · systemd · TCP/UDP | プロセスとサービス · launchctl · PID · TCP/UDP | プロセスとサービス · Windows Services · PID · TCP/UDP |
 | AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
 | SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
-| MBOM | 入力ファイルが必要 | 入力ファイルが必要 | 入力ファイルが必要 |
+| MBOM | Linux · JSON / in-toto | 入力ファイルが必要 | 入力ファイルが必要 |
 
 **macOS · Windows**
 
@@ -81,7 +92,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | OBOM | ホスト・コンテナー・プロセス・実行ファイル・パッケージ・ソケット、systemd、プロセスごとの外部TCP接続先、systemdタイマー、cronジョブ、ファイアウォール設定の宣言 | 同一クラスターのPod/workload/Service/Ingress JSON、配置ラベル、ホスト一致の `--network-evidence` |
 | SaaSBOM | サービス仕様/OpenAPIを `saasbom.cdx.json` に変換。OpenAPI YAMLと、nginx・Apache・HAProxy設定で宣言されたバックエンドも対象 | 提供者・カタログ・API、外部依存、認証、信頼境界、分類したデータフロー |
 | AI-BOM | 設定、量子化/コンテキスト、重みインデックス、GGUF/safetensorsヘッダー/サイズ、Ollama。明示成果物の全体SHA-256。`aibom.cdx.json`。ONNXヘッダー、PyTorch pickleのimport安全性、Hugging Faceのモデルカード・キャッシュref、モデルサーバーが起動時に指定したモデルも観測 | モデルID・リビジョン・重み・系譜、カード/ライセンス、学習/評価データ出所 |
-| MBOM | 一致したSLSAまたは物理組立/試験の宣言・報告を `mbom.cdx.json` の `formulation` へ | CI工程・ツール・入出力・実行記録、製造工程・検査履歴 |
+| MBOM | Linux · JSON / in-toto | CI工程・ツール・入出力・実行記録、製造工程・検査履歴 |
 
 ## 層ごとの収集
 
@@ -104,7 +115,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | 起動サービス | systemd wants/requires、unit/drop-in、cgroup v1/v2。最初のExecStart、相対実行パスはパッケージ未接続。独自sliceは停止表示の場合あり。SysVは非対応。有効なタイマーは `On*` スケジュールと起動するサービスを記録 |
 | 機器CPE | Intel Xeon/Core、AMD EPYC/Ryzen、Dell PowerEdge機器/BIOS、Lenovo ThinkSystem機器。辞書/モデル欠落で一致しない場合あり。HPE/BMCは省略 |
 | 整合性 | RPM/dpkg/apkの実行/ライブラリハッシュ。設定/ghost除外、ホスト8 GiB・コンテナー1 GiB。prelinkによる誤差の可能性 |
-| CBOM・証明書 | PEM/DER、公開鍵/アルゴリズム、JKS v1/v2公開チェーン・別名ハッシュ。暗号化鍵を読み飛ばし整合性未検証。主体/発行者名、秘密鍵、PKCS#12内容、OS信頼ストア、20証明書超の束は除外。SSHホスト公開鍵も記録。`crypto-policies` と `openssl.cnf` のMinProtocol/CipherString/Ciphersuites/Groupsは宣言として記録し、`.include` とセクションの有効化は解決しません |
+| CBOM | 20件を超える公開X.509バンドルと許可された信頼ストア、JKS公開エントリ、SSH公開鍵、暗号設定宣言を収集します。解析・アクセス・サイズ制限を報告します。WindowsはRoot・CA・Myを含みます。秘密鍵は出力せず、PFX/P12は公開証明書のエクスポートが必要です。 |
 | カーネル | uname、インストール済みイメージ/モジュール、vermagic、RPM版。実行中とインストール済みを区別。モジュール欠落は内蔵機能の可能性があります |
 | ライブパッチ | livepatch sysfs、Oracle raw Ksplice、任意Ksplice/Uptrack/Canonical helper。起動・カーネル・時刻不一致は適用根拠に使いません。CVEは別解析が必要です |
 | Java | JDK/JRE release、JAR/WAR/EAR manifest、Maven。shaded metadataの削除/変更で部分識別 |

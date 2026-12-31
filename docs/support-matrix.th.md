@@ -15,10 +15,21 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## คุณภาพและขอบเขตการเก็บข้อมูล · 0.2.6
+
+การสแกนเริ่มต้นที่สร้าง BOM แยกและ `ai-bom` / `domain-bom` สร้าง `collection-quality.json` และ `collection-quality.html` การรวมแยกและผลลัพธ์เฉพาะ SPDX ไม่สร้างรายงานนี้ เปิด HTML ในเครื่องได้ ตัวเลขแสดงรายการที่พบและข้อผิดพลาดที่บันทึก หากไม่มีบัญชีทรัพย์สินอิสระ จะยังไม่ทราบอัตราครอบคลุมทั้งหมด
+
+Linux ตรวจพบเมทาดาทา wheel และโมดูล Python ที่คัดลอกและประกาศเวอร์ชัน แต่ไม่ได้ยืนยันการติดตั้ง SaaSBOM อ่าน include ของ nginx/Apache ที่อนุญาต รวมถึง OpenAPI JSON และ URL ที่แอปประกาศ โดยไม่ยืนยันการใช้งาน MBOM ตรวจพบ JSON การผลิตที่รองรับและหลักฐาน in-toto ในขอบเขต หลักฐานการสร้างต้องตรงกับไฟล์ผลิตภัณฑ์ในเครื่อง และยังไม่ตรวจสอบลายเซ็น
+
+AI รองรับ `settings.json` ที่มีหลักฐานโมเดลเพียงพอ ขีดจำกัดเริ่มต้นคืออ่านเมทาดาทา 32,768 ครั้ง สูงสุด 262,144 ผ่าน `--model-metadata-read-limit` หากต้องการทำต่อสำหรับไฟล์โมเดลอิสระใน `--model-dir` เดียวในเครื่อง ให้ส่ง `nextCursor` แบบสัมพัทธ์ไปยัง `ai-bom --model-start-after` เก็บผลลัพธ์ทั้งสองชุดและตรวจข้อความวินิจฉัย พื้นที่แชร์ยังมีข้อจำกัดเวลาและจำนวนรายการแยกต่างหาก
+
+HBOM บันทึกจำนวนคอร์จริงและคอร์ตรรกะของ macOS และ Windows เมื่อมีข้อมูล CBOM Linux อ่านชุดใบรับรองมากกว่า 20 รายการและคลังที่เชื่อถือได้ที่อนุญาต พร้อมรายงานปัญหาการอ่าน สิทธิ์ และขนาด Windows อ่านใบรับรองสาธารณะจาก My เพิ่มเติม ไม่ส่งออกกุญแจส่วนตัว และ PFX/P12 ต้องส่งออกใบรับรองสาธารณะ OBOM Linux อ่านเมทาดาทาโปรเซสและซ็อกเก็ตใต้ `/run` โดยคงการยกเว้นไฟล์และรายงานเจ้าของที่ไม่ทราบ
+
 
 [การติดตั้งและเรียกใช้ครั้งแรก](README.th.md)
 
@@ -51,11 +62,11 @@ BOM ว่างหมายถึงไม่พบหลักฐานที�
 |---|---|---|---|
 | SBOM | แพ็กเกจและไลบรารี | แอป · system_profiler · Homebrew · pkg · package.json | แอปในรีจิสทรีและแพตช์ · Appx · EXE · package.json |
 | HBOM | DMI · PCI · USB · NVMe | ระบบและเฟิร์มแวร์ · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | ระบบและเฟิร์มแวร์ · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
-| CBOM | X.509 · SSH · TLS · JKS | ใบรับรอง · System / System Roots | ใบรับรอง · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| CBOM | X.509 · SSH · TLS · JKS | ใบรับรอง · System / System Roots | ใบรับรอง · LocalMachine (Root, CA, My) · CurrentUser (Root, CA, My) |
 | OBOM | /proc · systemd · TCP/UDP | กระบวนการและบริการ · launchctl · PID · TCP/UDP | กระบวนการและบริการ · Windows Services · PID · TCP/UDP |
 | AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
 | SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
-| MBOM | ต้องระบุไฟล์ | ต้องระบุไฟล์ | ต้องระบุไฟล์ |
+| MBOM | Linux · JSON / in-toto | ต้องระบุไฟล์ | ต้องระบุไฟล์ |
 
 **macOS · Windows**
 
@@ -81,7 +92,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | OBOM | ความสัมพันธ์โฮสต์/คอนเทนเนอร์/โปรเซส/ไฟล์ปฏิบัติการ/แพ็กเกจ/ซ็อกเก็ต และ systemd activation ปลายทาง TCP ขาออกต่อโปรเซส ตัวตั้งเวลา systemd งาน cron และกฎไฟร์วอลล์ที่ประกาศ | Kubernetes JSON จากคลัสเตอร์เดียวกันสำหรับ Pod/workload/Service/Ingress ป้ายการปรับใช้ และ `--network-evidence` ที่ตรงกับโฮสต์ |
 | SaaSBOM | ข้อกำหนดบริการ/OpenAPI กลายเป็น `saasbom.cdx.json` รวมถึง OpenAPI YAML และ backend ที่ประกาศในการตั้งค่า nginx, Apache และ HAProxy | หลักฐานผู้ให้บริการ/แค็ตตาล็อก/API ส่วนพึ่งพาภายนอก การยืนยันตัวตน ขอบเขตความเชื่อถือ และการไหลของข้อมูลที่จำแนก |
 | AI-BOM | การตั้งค่าในเครื่อง quantization/context ดัชนีน้ำหนัก ส่วนหัว/ขนาด GGUF/safetensors ชั้น Ollama อาร์ติแฟกต์ที่ระบุชัดได้ SHA-256 ทั้งไฟล์ เอาต์พุตคือ `aibom.cdx.json` รวมถึงส่วนหัว ONNX ความปลอดภัยของ import ใน pickle ของ PyTorch model card และ ref แคชของ Hugging Face และโมเดลที่เซิร์ฟเวอร์โมเดลระบุตอนเริ่มทำงาน | ตัวตน/revision/น้ำหนักโมเดล สายสืบทอดจากโมเดลแม่ model card/ใบอนุญาต แหล่งข้อมูลฝึก/ประเมิน |
-| MBOM | SLSA provenance ที่ตรงกัน หรือการประกอบ/ทดสอบทางกายภาพที่ประกาศหรือรายงาน กลายเป็น `formulation` ใน `mbom.cdx.json` | ขั้นตอน/เครื่องมือ/อินพุต/เอาต์พุต/บันทึกการรัน CI หรือประวัติการประกอบ/กระบวนการ/การตรวจของผู้ผลิต |
+| MBOM | Linux · JSON / in-toto | ขั้นตอน/เครื่องมือ/อินพุต/เอาต์พุต/บันทึกการรัน CI หรือประวัติการประกอบ/กระบวนการ/การตรวจของผู้ผลิต |
 
 ## ชั้นการเก็บข้อมูล
 
@@ -104,7 +115,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | บริการบูต | systemd wants/requires, unit/drop-in และ cgroup v1/v2 ใช้เฉพาะ ExecStart แรก ไฟล์ปฏิบัติการพาธสัมพัทธ์ไม่ผูกแพ็กเกจ custom slice อาจปรากฏว่าหยุด ไม่รองรับ SysV ตัวตั้งเวลาที่เปิดใช้บันทึกกำหนดการ `On*` และบริการที่เริ่ม |
 | CPE ฮาร์ดแวร์ | Intel Xeon/Core, AMD EPYC/Ryzen, อุปกรณ์/BIOS Dell PowerEdge และอุปกรณ์ Lenovo ThinkSystem ที่รองรับ ช่องว่างพจนานุกรม/รุ่นอาจทำให้ไม่จับคู่ ละ CPE ของ HPE/BMC |
 | ความสมบูรณ์แพ็กเกจ | แฮชไฟล์ปฏิบัติการ/ไลบรารีในฐาน RPM/dpkg/apk ละ config/ghost file งบ 8 GiB ต่อโฮสต์และ 1 GiB ต่อคอนเทนเนอร์ prelink อาจทำให้เกิดความไม่ตรงกันผิดพลาด |
-| CBOM/ใบรับรอง | PEM/DER X.509 กุญแจ/อัลกอริทึมสาธารณะ public chain ของ JKS v1/v2 และแฮช alias ข้าม payload กุญแจเข้ารหัสและความสมบูรณ์ JKS ยังไม่ยืนยัน ละชื่อ subject/issuer กุญแจส่วนตัว เนื้อหา PKCS#12 trust store ของดิสทริบิวชัน และ bundle เกิน 20 ใบ รวมกุญแจสาธารณะของโฮสต์ SSH ส่วน `crypto-policies` และ MinProtocol/CipherString/Ciphersuites/Groups ใน `openssl.cnf` บันทึกเป็นข้อประกาศ โดยไม่ resolve `.include` และการเปิดใช้ section |
+| CBOM | รวบรวมใบรับรอง X.509 สาธารณะรวมชุดที่เกิน 20 ใบและคลังที่อนุญาต รายการสาธารณะ JKS คีย์สาธารณะ SSH และการตั้งค่าการเข้ารหัสที่ประกาศ รายงานข้อจำกัดการอ่าน การเข้าถึงและขนาด Windows รวม Root, CA และ My ไม่ส่งออกคีย์ส่วนตัว PFX/P12 ต้องส่งออกใบรับรองสาธารณะ |
 | เคอร์เนล | uname อิมเมจ/โมดูลที่ติดตั้ง vermagic และรุ่น RPM แยกเคอร์เนลที่รันกับที่ติดตั้งได้ การไม่มีหลักฐานโมดูลอาจเกิดจากคุณสมบัติ built-in |
 | Livepatch | Linux livepatch sysfs สถานะดิบ Oracle Ksplice และรายงาน helper ทางเลือก Ksplice/Uptrack/Canonical ค่า boot/เคอร์เนล/เวลาไม่ตรงกันทำให้หลักฐานการใช้งานไม่ใช้ได้ การพิจารณาว่า CVE ใช้กับระบบหรือไม่ต้องวิเคราะห์แยก |
 | Java | JDK/JRE release, manifest ของ JAR/WAR/EAR และเมทาดาทา Maven เมทาดาทา shaded ที่แก้หรือลบอาจจำกัดการระบุ |

@@ -15,10 +15,21 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Qualidade e escopo da coleta · 0.2.6
+
+As varreduras padrão com BOMs separados e `ai-bom` / `domain-bom` geram `collection-quality.json` e `collection-quality.html`. A mesclagem isolada e a saída somente SPDX não geram esses relatórios. Abra o HTML localmente. Os números descrevem candidatos observados e falhas registradas. A cobertura total permanece desconhecida sem inventário independente.
+
+Linux identifica metadados wheel e módulos Python copiados com versão declarada. Isso não comprova instalação. SaaSBOM lê includes nginx/Apache permitidos, OpenAPI JSON e URLs declaradas por aplicações, sem comprovar uso. MBOM descobre JSON de fabricação compatível e evidências in-toto dentro do escopo. Evidências de compilação exigem um produto local correspondente e as assinaturas permanecem não verificadas.
+
+AI aceita `settings.json` com evidências suficientes do modelo. O limite padrão é 32.768 leituras de metadados, até 262.144 com `--model-metadata-read-limit`. Para continuar arquivos de modelo independentes em um único `--model-dir` local, passe o `nextCursor` relativo a `ai-bom --model-start-after`. Preserve os dois resultados e revise os diagnósticos. Compartilhamentos mantêm limites próprios de tempo e entradas.
+
+HBOM registra núcleos físicos e lógicos de macOS e Windows quando disponíveis. CBOM Linux lê conjuntos com mais de 20 certificados e repositórios de confiança permitidos, com diagnósticos de análise, permissão e tamanho. Windows também lê certificados públicos de My. Chaves privadas nunca são exportadas e PFX/P12 exige exportação pública. OBOM Linux observa processos e sockets em `/run`, mantém exclusões de arquivos e informa proprietários desconhecidos.
+
 
 
 `domain-bom` lê evidências e artefatos locais para gerar `saasbom.cdx.json`, `aibom.cdx.json` e `mbom.cdx.json`. `--cyclonedx-17` acrescenta arquivos 1.7. `scan` aceita as mesmas opções. A coleta do host grava sete BOMs em `boms/` e o documento combinado em `bom.cdx.json`.

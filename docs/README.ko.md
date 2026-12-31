@@ -15,21 +15,32 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.ko.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
+## 수집 품질과 범위 · 0.2.6
+
+기본 분리 BOM 수집과 `ai-bom` / `domain-bom` 실행은 `collection-quality.json`과 `collection-quality.html`을 생성합니다. 단독 병합과 SPDX 전용 출력에는 생성하지 않습니다. HTML은 서버 없이 로컬에서 열 수 있습니다. 수치는 발견한 후보와 기록된 실패를 나타냅니다. 독립된 기준 목록이 없으면 전체 자산의 수집률은 측정 불가입니다.
+
+Linux는 wheel 메타데이터와 버전이 선언된 복사형 Python 모듈도 식별합니다. 이것만으로 설치 여부를 입증하지 않습니다. SaaSBOM은 허용된 nginx·Apache include, OpenAPI JSON과 앱 URL 선언을 읽으며 실제 사용 여부는 입증하지 않습니다. MBOM은 검사 범위의 지원 제조 JSON과 in-toto 빌드 증빙을 자동 발견합니다. 빌드 증빙에는 일치하는 로컬 산출물이 필요하며 서명 진위는 검증되지 않습니다.
+
+AI 탐색은 충분한 모델 근거가 있는 `settings.json`도 인식합니다. 모델 메타데이터 한도는 기본 32,768회이며 `--model-metadata-read-limit`로 최대 262,144회까지 지정할 수 있습니다. 하나의 로컬 `--model-dir`에서 단독 모델 파일 탐색을 이어가려면 상대 경로 `nextCursor`를 `ai-bom --model-start-after`에 전달합니다. 두 결과 폴더를 보존하고 진단을 확인하세요. 공유 탐색의 별도 시간·항목 제한은 유지됩니다.
+
+HBOM은 제공 가능한 macOS·Windows 물리·논리 CPU 수를 기록합니다. Linux CBOM은 20개 초과 묶음과 허용된 신뢰 저장소의 공개 인증서를 읽고 파싱·권한·크기 제한을 진단합니다. Windows My 저장소의 공개 인증서도 읽습니다. 개인키는 내보내지 않으며 PFX/P12는 공개 인증서 내보내기가 필요합니다. Linux OBOM은 파일 제외를 유지하면서 `/run` 프로세스·소켓 메타데이터를 관측하고 소유자 미확인 소켓을 보고합니다.
+
+
 <p align="center"><strong>Linux · macOS · Windows — 세 운영체제 모두 BOM 7종과 병합본을 생성합니다.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>v0.2.5 다운로드</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><b>v0.2.6 다운로드</b></a> ·
   원저자 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">공식 저장소</a>
 </p>
 
-> **[KODA BOM Kit 0.2.5](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
+> **[KODA BOM Kit 0.2.6](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
 
 ## GitHub에서 설치
 
@@ -69,8 +80,8 @@ koda-bom
 
 | OS | `bom-output/<run>/` |
 |---|---|
-| Linux 호스트 수집 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
+| Linux 호스트 수집 | `bom.cdx.json` · `boms/` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
 
 상태와 누락 사유는 다음 파일에서 확인하세요 `collection.json` (`status`, `issues`). **0** — 완료 · **3** — 부분 수집 · **2** — 실패.
 
@@ -91,7 +102,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.6-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -114,7 +125,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 | `boms/obom.cdx.json` | 서비스·프로세스·소켓·패키지 사이에서 관측된 관계 |
 | `boms/aibom.cdx.json` | 로컬 모델 파일·가중치와 제공된 모델 메타데이터 |
 | `boms/saasbom.cdx.json` | OpenAPI 문서나 서비스 명세에 정의된 서비스와 프록시 설정에 선언된 백엔드 |
-| `boms/mbom.cdx.json` | 입력한 증적으로 확인되는 제조·빌드 공정 |
+| `boms/mbom.cdx.json` | 은 검사 범위의 지원 제조 JSON과 in-toto 빌드 증빙을 자동 발견합니다. 빌드 증빙에는 일치하는 로컬 산출물이 필요하며 서명 진위는 검증되지 않습니다. |
 
 해당 호스트에서 증거를 찾지 못한 BOM은 항목이 비어 있을 수 있습니다. 개별 BOM의 증거 상태와 `collection.json`에서 사유를 확인하세요. Tracker에는 최상위의 `sbom.cdx.json`(권장) 또는 `sbom.spdx.json` 하나를 제출합니다. 크기·구성요소 한도는 [Tracker 등록 한도](collector-guide.ko.md#tracker-등록-한도)를 확인하세요. 기본 출력 형식은 CycloneDX 1.6과 SPDX 2.3입니다. `--cyclonedx-17`을 추가하면 CycloneDX 1.7도 함께 생성합니다.
 
@@ -122,7 +133,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.6-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

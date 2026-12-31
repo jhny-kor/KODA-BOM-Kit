@@ -33,6 +33,10 @@ func loadProvenance(ctx context.Context, input ProvenanceInput, d *document) err
 	if err != nil {
 		return err
 	}
+	return loadProvenanceRaw(ctx, input, raw, sum, d, "")
+}
+
+func loadProvenanceRaw(ctx context.Context, input ProvenanceInput, raw []byte, sum string, d *document, actual string) error {
 	d.source(sum)
 	var header struct{ Schema string }
 	if json.Unmarshal(raw, &header) != nil {
@@ -48,11 +52,14 @@ func loadProvenance(ctx context.Context, input ProvenanceInput, d *document) err
 	if !safeURI(s.Predicate.BuildDefinition.BuildType) || !safeURI(s.Predicate.RunDetails.Builder.ID) || len(s.Subject) == 0 || len(s.Subject) > maxItems || len(s.Predicate.BuildDefinition.ResolvedDependencies) > maxItems {
 		return fmt.Errorf("invalid SLSA builder, build type or resource count")
 	}
-	f, actual, _, err := openArtifact(ctx, input.Artifact, "")
-	if err != nil {
-		return err
+	if actual == "" {
+		f, hash, _, err := openArtifact(ctx, input.Artifact, "")
+		if err != nil {
+			return err
+		}
+		f.Close()
+		actual = hash
 	}
-	f.Close()
 	matches := []slsaResource{}
 	for _, subject := range s.Subject {
 		if subject.Digest["sha256"] == actual {

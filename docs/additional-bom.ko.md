@@ -15,10 +15,21 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 수집 품질과 범위 · 0.2.6
+
+기본 분리 BOM 수집과 `ai-bom` / `domain-bom` 실행은 `collection-quality.json`과 `collection-quality.html`을 생성합니다. 단독 병합과 SPDX 전용 출력에는 생성하지 않습니다. HTML은 서버 없이 로컬에서 열 수 있습니다. 수치는 발견한 후보와 기록된 실패를 나타냅니다. 독립된 기준 목록이 없으면 전체 자산의 수집률은 측정 불가입니다.
+
+Linux는 wheel 메타데이터와 버전이 선언된 복사형 Python 모듈도 식별합니다. 이것만으로 설치 여부를 입증하지 않습니다. SaaSBOM은 허용된 nginx·Apache include, OpenAPI JSON과 앱 URL 선언을 읽으며 실제 사용 여부는 입증하지 않습니다. MBOM은 검사 범위의 지원 제조 JSON과 in-toto 빌드 증빙을 자동 발견합니다. 빌드 증빙에는 일치하는 로컬 산출물이 필요하며 서명 진위는 검증되지 않습니다.
+
+AI 탐색은 충분한 모델 근거가 있는 `settings.json`도 인식합니다. 모델 메타데이터 한도는 기본 32,768회이며 `--model-metadata-read-limit`로 최대 262,144회까지 지정할 수 있습니다. 하나의 로컬 `--model-dir`에서 단독 모델 파일 탐색을 이어가려면 상대 경로 `nextCursor`를 `ai-bom --model-start-after`에 전달합니다. 두 결과 폴더를 보존하고 진단을 확인하세요. 공유 탐색의 별도 시간·항목 제한은 유지됩니다.
+
+HBOM은 제공 가능한 macOS·Windows 물리·논리 CPU 수를 기록합니다. Linux CBOM은 20개 초과 묶음과 허용된 신뢰 저장소의 공개 인증서를 읽고 파싱·권한·크기 제한을 진단합니다. Windows My 저장소의 공개 인증서도 읽습니다. 개인키는 내보내지 않으며 PFX/P12는 공개 인증서 내보내기가 필요합니다. Linux OBOM은 파일 제외를 유지하면서 `/run` 프로세스·소켓 메타데이터를 관측하고 소유자 미확인 소켓을 보고합니다.
+
 
 
 `domain-bom`은 지정한 로컬 증적과 산출물을 읽어 `saasbom.cdx.json`, `aibom.cdx.json`, `mbom.cdx.json`을 생성합니다. `--cyclonedx-17`을 지정하면 각 문서의 1.7 파일도 만듭니다. 증적과 산출물의 SHA-256, 관측 범위, 선언 또는 보고된 정보라는 구분을 함께 기록합니다. `scan`에도 같은 증적 옵션을 전달할 수 있습니다.
@@ -77,7 +88,7 @@ Linux에서는 `koda-bom`과 `koda-bom ai-bom`이 현재 보이는 마운트된 
 
 자동 공유 탐색은 기본 Linux 호스트 수집과 경로 없는 AI-BOM 수집에 적용됩니다. 명시한 로컬 대상, 제외 경로, 이미지 검사 및 입력 파일만 사용하는 실행은 기존 범위를 유지합니다. Docker 볼륨과 Kubernetes PVC도 수집기의 마운트 네임스페이스에서 지원하는 파일시스템으로 보일 때만 대상이 됩니다. 마운트되지 않았거나 접근할 수 없는 저장소는 수집할 수 없습니다.
 
-Linux에서는 가중치·인덱스가 있는 경로를 먼저 검사합니다. 일반 설정 파일 16,384회와 모델 메타데이터 2,048회의 읽기 한도를 검사 범위별로 따로 적용합니다. `diagnostics.configsSkipped`, `configsUnreadable`, `metadataFailures`와 `issues`를 함께 확인하세요. `artifacts.candidatePaths`와 `metadataObservedPaths`가 다르면 일부 가중치를 확인하지 못한 것입니다.
+Linux에서는 가중치·인덱스가 있는 경로를 먼저 검사합니다. 일반 설정 파일 16,384회와 모델 메타데이터 32,768회의 읽기 한도를 검사 범위별로 따로 적용합니다. `diagnostics.configsSkipped`, `configsUnreadable`, `metadataFailures`와 `issues`를 함께 확인하세요. `artifacts.candidatePaths`와 `metadataObservedPaths`가 다르면 일부 가중치를 확인하지 못한 것입니다.
 
 실행 시 지정한 저장소만 확인된 경우 `verification=unverified`가 표시됩니다. 컨테이너 경로는 로컬 마운트와 파일 식별 정보로 유일하게 확인될 때만 연결합니다. 공유 디렉터리는 이미 마운트된 NFS·CIFS·Ceph 등의 절대 경로를 사용하세요. Linux의 `openat2` 지원이 필요하며 중첩 마운트 및 검사 범위 밖으로 연결된 링크는 제외합니다. 자동 공유 탐색은 로컬 가중치 해시 옵션을 켜도 메타데이터만 검사합니다. 명시적 `--shared-model-dir`은 `--hash-model-weights`와 함께 사용할 수 없습니다.
 

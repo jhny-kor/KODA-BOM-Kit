@@ -15,10 +15,21 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Toplama kalitesi ve kapsam · 0.2.6
+
+Ayrı BOM üreten varsayılan taramalar ile `ai-bom` / `domain-bom`, `collection-quality.json` ve `collection-quality.html` üretir. Bağımsız birleştirme ve yalnızca SPDX çıktısı bunları üretmez. HTML yerel olarak açılabilir. Sayılar gözlenen adayları ve kaydedilen hataları gösterir. Bağımsız envanter olmadan genel kapsama oranı bilinmez.
+
+Linux wheel üst verilerini ve sürüm bildiren kopyalanmış Python modüllerini tanır. Bu, kurulum kanıtı değildir. SaaSBOM izin verilen nginx/Apache include dosyalarını, OpenAPI JSON ve uygulama URL beyanlarını okur, kullanımı kanıtlamaz. MBOM tarama kapsamındaki desteklenen üretim JSON ve in-toto kanıtlarını bulur. Derleme kanıtı eşleşen yerel ürün gerektirir ve imzalar doğrulanmamıştır.
+
+AI yeterli model kanıtı içeren `settings.json` dosyalarını kabul eder. Varsayılan üst veri bütçesi 32.768 okuma olup `--model-metadata-read-limit` ile en fazla 262.144 olabilir. Tek bir yerel `--model-dir` içinde bağımsız model dosyalarına devam etmek için göreli `nextCursor` değerini `ai-bom --model-start-after` seçeneğine verin. Her iki sonucu saklayıp tanılamayı inceleyin. Paylaşımların ayrı süre ve girdi sınırları korunur.
+
+HBOM mevcut macOS ve Windows fiziksel/mantıksal CPU çekirdek sayılarını kaydeder. Linux CBOM 20’den fazla sertifikalı paketleri ve izin verilen güven depolarını okur, ayrıştırma, izin ve boyut sorunlarını bildirir. Windows My depolarındaki açık sertifikaları da okur. Özel anahtarlar dışa aktarılmaz, PFX/P12 için açık sertifika dışa aktarımı gerekir. Linux OBOM dosya dışlamalarını koruyarak `/run` süreç ve soket üst verilerini gözler, sahibi bilinmeyen soketleri bildirir.
+
 
 [Kurulum ve ilk çalıştırma](README.tr.md)
 
@@ -73,7 +84,7 @@ PowerShell'de `.\koda-bom.exe platform-inventory --output-dir .\reports` kullan�
 | Kaynak | apt Packages düz/gz/lz4 ad eşleştirmesi, dnf geçmişi, yum `from_repo`. `repository`, `local-file`, `not-recorded`. Geçmiş yokluğu, dnf5/apk sınıflandırılmaz. URL/yollar atlanır. dnf DB geçici kopyada salt okunur açılır |
 | Açılış | systemd wants/requires, unit/drop-in, ilk `ExecStart`, soket etkinleştirme, PURL. Maskeli unit dışlanır. `system.slice` süreçleri durum belirler, özel slice durmuş görünebilir. Etkin zamanlayıcılar `On*` takvimini ve başlattıkları hizmeti kaydeder |
 | CPE | Intel Xeon/Core, AMD EPYC/Ryzen, Dell PowerEdge aygıt/BIOS, Lenovo ThinkSystem aygıt. Bilinmeyen modeller, HPE/BMC için CPE tahmin edilmez |
-| Sertifikalar | Açık X.509 parmak izi, geçerlilik, algoritma, anahtar boyutu/durum. SHA-1/MD5, RSA <2048, DSA göstergeleri. Klasik algoritma `nistQuantumSecurityLevel=0`. Konu/veren adları ve özel anahtarlar dışlanır. Sistem güven depoları ve >20 sertifikalı dosyalar atlanır. SSH host açık anahtarları (`etc/ssh/ssh_host_*_key.pub`) da OpenSSH SHA-256 parmak iziyle kaydedilir |
+| CBOM | 20 üzeri sertifika içeren genel X.509 paketleri ve izin verilen depolar, JKS genel girdileri, SSH açık anahtarları ve bildirilmiş kripto ayarları toplanır. Ayrıştırma, erişim ve boyut sınırları raporlanır. Windows Root, CA ve My depolarını kapsar. Özel anahtar dışa aktarılmaz. PFX/P12 açık sertifika aktarımı gerektirir. |
 | Uygulamalar | Etkin snap/gömülü DEB, etkin flatpak/AppStream, conda kanal adı, `.pyz`/`.pex`, JAR, statik JS, Go/Rust. Docker/OCI hash'leri ve doğrulanan özetler |
 
 ## Konteynerler ve çıktılar
@@ -215,7 +226,7 @@ Raporun `risks` dizisi, toplayıcının BOM'a kaydettiği riskleri `KODA collect
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

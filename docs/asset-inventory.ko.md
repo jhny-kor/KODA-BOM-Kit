@@ -15,10 +15,21 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 수집 품질과 범위 · 0.2.6
+
+기본 분리 BOM 수집과 `ai-bom` / `domain-bom` 실행은 `collection-quality.json`과 `collection-quality.html`을 생성합니다. 단독 병합과 SPDX 전용 출력에는 생성하지 않습니다. HTML은 서버 없이 로컬에서 열 수 있습니다. 수치는 발견한 후보와 기록된 실패를 나타냅니다. 독립된 기준 목록이 없으면 전체 자산의 수집률은 측정 불가입니다.
+
+Linux는 wheel 메타데이터와 버전이 선언된 복사형 Python 모듈도 식별합니다. 이것만으로 설치 여부를 입증하지 않습니다. SaaSBOM은 허용된 nginx·Apache include, OpenAPI JSON과 앱 URL 선언을 읽으며 실제 사용 여부는 입증하지 않습니다. MBOM은 검사 범위의 지원 제조 JSON과 in-toto 빌드 증빙을 자동 발견합니다. 빌드 증빙에는 일치하는 로컬 산출물이 필요하며 서명 진위는 검증되지 않습니다.
+
+AI 탐색은 충분한 모델 근거가 있는 `settings.json`도 인식합니다. 모델 메타데이터 한도는 기본 32,768회이며 `--model-metadata-read-limit`로 최대 262,144회까지 지정할 수 있습니다. 하나의 로컬 `--model-dir`에서 단독 모델 파일 탐색을 이어가려면 상대 경로 `nextCursor`를 `ai-bom --model-start-after`에 전달합니다. 두 결과 폴더를 보존하고 진단을 확인하세요. 공유 탐색의 별도 시간·항목 제한은 유지됩니다.
+
+HBOM은 제공 가능한 macOS·Windows 물리·논리 CPU 수를 기록합니다. Linux CBOM은 20개 초과 묶음과 허용된 신뢰 저장소의 공개 인증서를 읽고 파싱·권한·크기 제한을 진단합니다. Windows My 저장소의 공개 인증서도 읽습니다. 개인키는 내보내지 않으며 PFX/P12는 공개 인증서 내보내기가 필요합니다. Linux OBOM은 파일 제외를 유지하면서 `/run` 프로세스·소켓 메타데이터를 관측하고 소유자 미확인 소켓을 보고합니다.
+
 
 [설치와 첫 실행](README.ko.md)
 
@@ -76,7 +87,7 @@ Windows PowerShell에서 위 마지막 명령은 `.\koda-bom.exe platform-invent
 - **패키지 출처**. 설치된 패키지가 저장소에서 왔는지 기록합니다. dpkg 패키지는 `/var/lib/apt/lists`의 `Packages` 목록(평문·gz·lz4)에 이름이 있으면 `repository`, 목록이 있는데 이름이 없으면 `not-recorded`입니다. 저장소 목록은 현재 내용만 담으므로 버전이 아니라 이름으로 판단합니다. RPM은 dnf 이력(`/var/lib/dnf/history.sqlite`, 완료된 설치·업그레이드·다운그레이드·재설치)이나 yum의 `yumdb`(`from_repo`)에서 설치한 저장소 ID를 읽습니다. `dnf install ./파일.rpm`은 `local-file`, 이력에 없는 패키지(`rpm -i`로 설치, 삭제된 저장소)는 `not-recorded`입니다. `gpg-pubkey`는 제외합니다. dnf 이력 DB는 결과 폴더의 임시 디렉터리에 복사해 읽기 전용으로 엽니다. 저장소 주소(미러 호스트)와 로컬 파일 경로는 기록하지 않고 저장소 ID만 남깁니다. apt 목록이나 dnf·yum 이력이 없으면(예: `apt-get clean` 이후 목록 삭제, dnf5) 분류하지 않습니다. 결과는 `collection.json`의 `packageOrigin`과 SBOM의 `koda:package:origin`·`koda:package:repository`에 있으며 `not-recorded`·`local-file` 패키지는 저장소 업데이트로 패치되지 않을 수 있습니다.
 - **부팅 시 시작되는 서비스**. `/etc/systemd/system`, `/usr/lib/systemd/system`(호스트 수집이면 `/run/systemd/system`도)의 `*.wants`·`*.requires`에 연결된 서비스와 소켓을 `context.json`의 `enabledServices`에 기록합니다. 단위 파일과 drop-in(`*.d/*.conf`)을 적용한 첫 `ExecStart` 실행 파일, 소켓이면 `ListenStream` 등의 값과 활성화하는 서비스, 실행 파일을 소유한 패키지 PURL을 남깁니다. 마스크된 단위는 제외합니다. 활성화된 타이머는 `On*` 일정과 시작하는 서비스를 함께 기록합니다. 호스트 수집이면 서비스 cgroup(`system.slice`)에 프로세스가 있는지로 `running`·`stopped`를 표시합니다. 지금은 멈춰 있지만 재부팅하면 시작되는 서비스(예: 소켓 활성화 `ssh.socket`)를 찾는 데 씁니다. SBOM의 해당 패키지에는 `koda:runtime:enabled-service`가 붙습니다. `Slice=`로 다른 slice에서 실행되는 서비스는 `stopped`로 보일 수 있습니다.
 - **하드웨어 CPE**. NVD CPE 사전의 명명과 대조한 형식만 생성합니다. x86 CPU 모델명에서 `cpe:2.3:h:intel:xeon_gold_6248`, `cpe:2.3:h:amd:epyc_7763` 같은 하드웨어 CPE를 만들고, Dell PowerEdge는 장치와 BIOS 버전 펌웨어 CPE(`cpe:2.3:o:dell:poweredge_r740_firmware:2.9.4`), Lenovo ThinkSystem은 장치 CPE만 만듭니다. 모델 번호가 없는 가상 CPU 이름, HPE(NVD에서 `hp`와 `hpe`가 섞여 있음), 세대를 알 수 없는 BMC에는 CPE를 붙이지 않습니다.
-- **인증서·암호 인벤토리(CBOM)**. `etc/ssh/ssh_host_*_key.pub`의 SSH 호스트 공개키를 OpenSSH SHA-256 지문과 함께 기록합니다. 수집 범위의 `.pem`·`.crt`·`.cer`·`.der`·`.cert` 파일에서 X.509 인증서를 읽어 CycloneDX 1.6·1.7의 `cryptographic-asset`(`assetType: certificate`)으로 기록하고, 서명·공개키 알고리즘을 `assetType: algorithm` 구성요소로 함께 기록합니다. 유효기간, 서명 알고리즘, 키 종류·길이, CA 여부, 자체 서명 여부, 상태(`expired`, `expiring-within-30-days`, `not-yet-valid`, `valid`), 약한 설정(`sha1-signature`, `md5-signature`, `rsa-key-below-2048`, `dsa-key`)을 남기며 지문은 DER의 SHA-256입니다. 나열한 알고리즘은 모두 고전 암호이므로 `nistQuantumSecurityLevel`은 0이고 PQC 전환 대상 파악에 사용할 수 있습니다. 주체·발급자 이름은 내부 호스트명이나 이메일을 포함할 수 있어 기록하지 않고 경로와 지문으로 식별합니다. 개인키 블록은 읽지 않고 건너뜁니다. 배포판 신뢰 저장소(`/etc/ssl/certs`, `/etc/pki/ca-trust` 등)와 인증서가 20개를 넘는 번들 파일은 운영자 인증서가 아니므로 제외합니다. SPDX에는 `OTHER` 패키지와 KODA 주석으로 기록합니다.
+- **인증서·암호 인벤토리(CBOM)**. `etc/ssh/ssh_host_*_key.pub`의 SSH 호스트 공개키를 OpenSSH SHA-256 지문과 함께 기록합니다. 수집 범위의 `.pem`·`.crt`·`.cer`·`.der`·`.cert` 파일에서 X.509 인증서를 읽어 CycloneDX 1.6·1.7의 `cryptographic-asset`(`assetType: certificate`)으로 기록하고, 서명·공개키 알고리즘을 `assetType: algorithm` 구성요소로 함께 기록합니다. 유효기간, 서명 알고리즘, 키 종류·길이, CA 여부, 자체 서명 여부, 상태(`expired`, `expiring-within-30-days`, `not-yet-valid`, `valid`), 약한 설정(`sha1-signature`, `md5-signature`, `rsa-key-below-2048`, `dsa-key`)을 남기며 지문은 DER의 SHA-256입니다. 나열한 알고리즘은 모두 고전 암호이므로 `nistQuantumSecurityLevel`은 0이고 PQC 전환 대상 파악에 사용할 수 있습니다. 주체·발급자 이름은 내부 호스트명이나 이메일을 포함할 수 있어 기록하지 않고 경로와 지문으로 식별합니다. 개인키 블록은 읽지 않고 건너뜁니다. 배포판 신뢰 저장소와 20개 초과 번들도 수집 범위에 포함하며 파싱·권한·크기 제한을 보고합니다. SPDX에는 `OTHER` 패키지와 KODA 주석으로 기록합니다.
 - **snap·flatpak·conda**. snap은 `snap/<이름>/current`가 가리키는 리비전의 `meta/snap.yaml`로 snap 자체의 이름·버전을 기록하고, 롤백용으로 남은 이전 리비전은 제외합니다. snap 안에 포함된 Debian 패키지도 기록합니다. flatpak은 `active` 배포만 기록하며 AppStream의 최신 `release` 버전을 사용합니다. conda는 `conda-meta/*.json`에서 읽고 `pkg:conda` PURL을 부여합니다. 사설 미러 주소가 남지 않도록 채널은 이름만 기록합니다.
 - **실행 중인 컨테이너**. 호스트 `/` 수집이면 실행 중인 컨테이너마다 `containers/<이름>/`에 `sbom.cdx.json`·`sbom.spdx.json`·`collection.json`·`SHA256SUMS`를 별도로 만듭니다. Kubernetes 컨테이너는 `<namespace>_<pod>_<container>` 이름을 사용하고, 같은 이름이 겹치면 컨테이너 ID 앞 12자리를 붙입니다. 이름과 이미지는 Docker·containerd(Kubernetes·nerdctl)·Podman·CRI-O가 디스크에 남긴 상태 파일에서 읽으며 런타임 API나 소켓에는 연결하지 않습니다. 컨테이너 root filesystem은 컨테이너 프로세스의 `mountinfo`와 수집기의 `mountinfo`를 장치 번호로 대조해 찾습니다. 이미지 계층과 쓰기 계층이 대상이며 볼륨·bind mount는 포함하지 않습니다. 각 SBOM의 `koda:container:*` 속성에 이름·ID·런타임·이미지·이미지 digest, `koda:host:*` 속성에 같은 호스트 식별을 기록합니다. Tracker는 이 속성을 SBOM 메타데이터로 보존하지만 호스트와 컨테이너 회차를 자동으로 묶지는 않으므로, 컨테이너별로 등록한 회차는 이 속성으로 호스트를 확인합니다. 컨테이너의 네트워크 네임스페이스에서 수신 대기 중인 소켓은 컨테이너 프로세스의 실행 파일과 대조해 `collection.json`의 `listeningSockets`에 기록하고, 실행 파일을 제공하는 구성요소가 하나로 확인되면 컨테이너 SBOM의 해당 구성요소에 `koda:runtime:listening`과 `koda:runtime:bind-scope`를 붙입니다. 설치 패키지가 소유한 파일이 우선이며, Go 바이너리는 main module을 사용합니다. root filesystem이 보이지 않거나 시간 제한에 걸린 컨테이너는 호스트 `collection.json`의 `containers`에 `not_collected`와 사유를 남깁니다. 끄려면 `--no-containers`를 지정합니다.
 - **중지된 컨테이너와 로컬 이미지**. 호스트 `/` 수집이면 런타임이 디스크에 남긴 메타데이터로 실행 중이 아닌 컨테이너와 로컬 이미지도 찾습니다. Docker overlay2 저장소(`/var/lib/docker/image/overlay2`), containerd 저장소(`/var/lib/containerd`, Docker 29의 containerd 이미지 저장소, Kubernetes·nerdctl, k3s·RKE2), Podman·CRI-O의 containers-storage(`/var/lib/containers/storage`, rootful)를 읽습니다. containerd의 bolt DB는 내장한 읽기 전용 파서로 열며 런타임 API·소켓에는 연결하지 않습니다. 이미지 계층(과 컨테이너의 쓰기 계층)을 결과 폴더의 임시 디렉터리에 합쳐 복사하고 overlay whiteout·opaque 디렉터리를 적용한 뒤 실행 중인 컨테이너와 같은 방식으로 수집하고, 끝나면 복사본을 지웁니다. 장치 파일과 set-ID 비트는 복사하지 않습니다. 중지된 컨테이너는 `containers/<이름>/`에 `state: stopped`로, 어느 컨테이너(실행·중지)도 쓰지 않는 이미지는 `images/<이름>/`에 `state: image`로 만듭니다. 이미 컨테이너가 쓰는 이미지는 그 컨테이너 SBOM에 포함되므로 다시 만들지 않습니다. 여러 플랫폼 이미지는 이 서버 아키텍처의 매니페스트를 먼저, 없으면 내려받아진 다른 Linux 매니페스트를 사용합니다. 하나의 root filesystem이 16 GiB를 넘거나 결과 폴더 디스크 여유 공간이 크기+1 GiB보다 적으면 복사하지 않고 `not_collected`와 사유를 남깁니다. 실행 중이 아니므로 수신 소켓은 기록하지 않습니다. 수집하는 동안 시작되거나 삭제된 컨테이너는 계층이 바뀌어 `not_collected`가 될 수 있습니다. 끄려면 `--no-images`를 지정합니다. Docker의 btrfs·zfs·devicemapper 등 다른 저장 드라이버와 rootless Podman 저장소는 읽지 않습니다.
@@ -220,7 +231,7 @@ Linux 물리 서버와 Windows 운영 장비에서는 장비 권고 및 각 제�
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

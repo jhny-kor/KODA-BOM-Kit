@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"path"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -46,16 +47,19 @@ type ModelArtifactObservations struct {
 // ModelDiagnostics separates opportunistic config inspection from model evidence.
 // Counts contain no configuration values or absolute filesystem paths.
 type ModelDiagnostics struct {
-	ConfigReads            int  `json:"configReads"`
-	ModelReads             int  `json:"modelReads"`
-	CandidateConfigs       int  `json:"candidateConfigs"`
-	ModelsObserved         int  `json:"modelsObserved"`
-	ConfigsWithoutEvidence int  `json:"configsWithoutEvidence"`
-	ConfigsUnreadable      int  `json:"configsUnreadable"`
-	ConfigsSkipped         int  `json:"configsSkipped"`
-	MetadataFailures       int  `json:"metadataFailures"`
-	ConfigReadLimitReached bool `json:"configReadLimitReached"`
-	ModelReadLimitReached  bool `json:"modelReadLimitReached"`
+	ConfigReads            int      `json:"configReads"`
+	ModelReads             int      `json:"modelReads"`
+	CandidateConfigs       int      `json:"candidateConfigs"`
+	ModelsObserved         int      `json:"modelsObserved"`
+	ConfigsWithoutEvidence int      `json:"configsWithoutEvidence"`
+	ConfigsUnreadable      int      `json:"configsUnreadable"`
+	ConfigsSkipped         int      `json:"configsSkipped"`
+	MetadataFailures       int      `json:"metadataFailures"`
+	ConfigReadLimitReached bool     `json:"configReadLimitReached"`
+	ModelReadLimitReached  bool     `json:"modelReadLimitReached"`
+	RemainingArtifacts     int      `json:"remainingArtifacts,omitempty"`
+	RemainingPaths         []string `json:"remainingPaths,omitempty"`
+	NextCursor             string   `json:"nextCursor,omitempty"`
 }
 
 type modelScanner struct {
@@ -67,6 +71,8 @@ type modelScanner struct {
 	claimed      map[string]bool
 	artifacts    map[string]bool // candidate path -> metadata observed
 	result       ModelDiscovery
+	remaining    map[string]bool
+	readLimit    int
 	reads        int
 	configReads  int
 	evidenceDirs map[string]bool
@@ -76,7 +82,7 @@ type modelScanner struct {
 	refs         map[string][]string // Hugging Face cache repository dir -> ref files
 }
 
-const maxModelReads = 2048
+const maxModelReads = 32768
 const maxConfigReads = 16384
 const maxConfigEvidenceBytes = 1 << 20
 
@@ -90,12 +96,29 @@ func DiscoverModels(ctx context.Context, plan localfs.Plan, scope string) (Model
 // DiscoverModelsWithHashes adds full-file digests to the existing admitted
 // model artifacts only when a controlled hashing session is supplied.
 func DiscoverModelsWithHashes(ctx context.Context, plan localfs.Plan, scope string, hasher *filehash.Session) (ModelDiscovery, error) {
+	return DiscoverModelsWithOptions(ctx, plan, scope, hasher, ModelDiscoveryOptions{})
+}
+
+// ModelDiscoveryOptions bounds a page and resumes standalone artifacts in the
+// same admitted root. Configuration-backed models are revalidated on each page.
+type ModelDiscoveryOptions struct {
+	MaxModelReads int
+	StartAfter    string
+}
+
+func DiscoverModelsWithOptions(ctx context.Context, plan localfs.Plan, scope string, hasher *filehash.Session, options ModelDiscoveryOptions) (ModelDiscovery, error) {
+	if options.MaxModelReads < 0 || options.MaxModelReads > 262144 || options.StartAfter != "" && (path.IsAbs(options.StartAfter) || path.Clean(options.StartAfter) != options.StartAfter || strings.HasPrefix(options.StartAfter, "../") || strings.ContainsAny(options.StartAfter, "\\\x00\r\n")) {
+		return ModelDiscovery{}, fmt.Errorf("invalid model discovery page")
+	}
+	if options.MaxModelReads == 0 {
+		options.MaxModelReads = maxModelReads
+	}
 	root, err := plan.OpenRoot()
 	if err != nil {
 		return ModelDiscovery{}, err
 	}
 	defer root.Close()
-	s := modelScanner{ctx: ctx, plan: plan, root: root, scope: scope, admitted: map[string]bool{}, claimed: map[string]bool{}, artifacts: map[string]bool{}, evidenceDirs: map[string]bool{}, modelDirs: map[string]bool{}, result: ModelDiscovery{Scope: scope}, hasher: hasher}
+	s := modelScanner{ctx: ctx, plan: plan, root: root, scope: scope, readLimit: options.MaxModelReads, admitted: map[string]bool{}, claimed: map[string]bool{}, artifacts: map[string]bool{}, evidenceDirs: map[string]bool{}, modelDirs: map[string]bool{}, result: ModelDiscovery{Scope: scope}, hasher: hasher}
 	if hasher != nil {
 		s.weightHashes = map[string]string{}
 	}
@@ -172,6 +195,15 @@ func DiscoverModelsWithHashes(ctx context.Context, plan localfs.Plan, scope stri
 		if !s.admitted[p] || s.claimed[p] || (!strings.HasSuffix(strings.ToLower(p), ".gguf") && !strings.HasSuffix(strings.ToLower(p), ".safetensors") && !pickleModelFile(p)) {
 			continue
 		}
+		if options.StartAfter != "" && p <= options.StartAfter {
+			continue
+		}
+		if s.reads >= s.modelReadLimit() {
+			s.result.Diagnostics.ModelReadLimitReached = true
+			s.recordRemaining(p)
+			continue
+		}
+		s.result.Diagnostics.NextCursor = p
 		c, err := s.weight(p, true)
 		if err != nil {
 			s.issue(p, "model_header_unavailable")
@@ -184,6 +216,9 @@ func DiscoverModelsWithHashes(ctx context.Context, plan localfs.Plan, scope stri
 	}
 	if s.result.Diagnostics.ConfigReadLimitReached {
 		s.issue("", "model_config_scan_limit")
+	}
+	if s.result.Diagnostics.RemainingArtifacts == 0 {
+		s.result.Diagnostics.NextCursor = ""
 	}
 	return s.discovery(), ctx.Err()
 }
@@ -255,6 +290,25 @@ func (s *modelScanner) location(p string) string {
 func (s *modelScanner) properties(p string) []property {
 	return []property{prop("observation", "local-model-metadata"), prop("path", s.location(p)), prop("runtime-state", "not-observed"), prop("weight-digest", "not-collected"), prop("training-data", "not-observed")}
 }
+func (s *modelScanner) recordRemaining(p string) {
+	if s.remaining == nil {
+		s.remaining = map[string]bool{}
+	}
+	if s.remaining[p] {
+		return
+	}
+	s.remaining[p] = true
+	s.result.Diagnostics.RemainingArtifacts++
+	if len(s.result.Diagnostics.RemainingPaths) < 100 {
+		s.result.Diagnostics.RemainingPaths = append(s.result.Diagnostics.RemainingPaths, p)
+	}
+}
+func (s *modelScanner) modelReadLimit() int {
+	if s.readLimit > 0 {
+		return s.readLimit
+	}
+	return maxModelReads
+}
 func (s *modelScanner) open(p string) (*os.File, os.FileInfo, error) {
 	if err := s.ctx.Err(); err != nil {
 		return nil, nil, err
@@ -270,7 +324,8 @@ func (s *modelScanner) open(p string) (*os.File, os.FileInfo, error) {
 		}
 		s.configReads++
 	} else {
-		if s.reads >= maxModelReads {
+		if s.reads >= s.modelReadLimit() {
+			s.recordRemaining(p)
 			s.result.Diagnostics.ModelReadLimitReached = true
 			return nil, nil, fmt.Errorf("model metadata budget exhausted")
 		}
@@ -366,6 +421,12 @@ func (s *modelScanner) huggingFace(p string) {
 		}
 	}
 	dimension := numeric(fields["hidden_size"]) != "" || numeric(fields["d_model"]) != "" || numeric(fields["n_embd"]) != ""
+	// Settings files require both an architecture and a dimension because they
+	// commonly contain non-model application configuration.
+	if path.Base(p) == "settings.json" && !(typ != "" && validArch && dimension) {
+		s.result.Diagnostics.ConfigsWithoutEvidence++
+		return
+	}
 	// A directory label or arbitrary name field is not evidence of a model.
 	if !(typ != "" && (validArch || dimension)) && !(validArch && (dimension || s.evidenceDirs[path.Dir(p)])) {
 		s.result.Diagnostics.ConfigsWithoutEvidence++
@@ -723,7 +784,7 @@ func AddDiscoveredModels(ctx context.Context, documents map[string][]byte, disco
 	coverage := "admitted local model metadata; weight contents and runtime state unverified"
 	weightDigest := "not-collected"
 	for _, d := range discoveries {
-		if d.Diagnostics != (ModelDiagnostics{}) {
+		if !reflect.DeepEqual(d.Diagnostics, ModelDiagnostics{}) {
 			raw, _ := json.Marshal(d.Diagnostics)
 			diagnosticProps = append(diagnosticProps, prop("discovery-diagnostics", string(raw)))
 		}

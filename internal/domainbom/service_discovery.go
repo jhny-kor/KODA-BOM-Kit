@@ -1,7 +1,11 @@
 package domainbom
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net"
@@ -10,6 +14,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/bmatcuk/doublestar/v4"
 
 	"koda.local/security-sbom-linux/internal/localfs"
 	"koda.local/security-sbom-linux/internal/model"
@@ -45,6 +51,7 @@ type proxyScanner struct {
 	// Proxy targets that may name a group: consumer, group name, declaration.
 	references []struct{ consumer, scheme, name, at string }
 	issues     []model.Issue
+	declared   []object
 }
 
 func proxyConsumer(p string) string {
@@ -98,7 +105,160 @@ func discoverServices(ctx context.Context, plan localfs.Plan, scope, provider st
 		}
 		prefix = "etc/" + folder + "/"
 	}
-	files, enablementReported := 0, false
+	files, applications, openAPIs, matchChecks, includes := 0, 0, 0, 0, 0
+	enablementReported := false
+	seen, active := map[string]bool{}, map[string]bool{}
+	admitted := map[string]bool{}
+	for _, p := range candidates {
+		admitted[p] = true
+	}
+	var inspect func(string, string, string, int)
+	inspect = func(p, consumer, includeRoot string, depth int) {
+		if ctx.Err() != nil {
+			return
+		}
+		key := consumer + "\x00" + p
+		if active[key] {
+			s.issue(p, "proxy_include_cycle")
+			return
+		}
+		if seen[key] {
+			return
+		}
+		if depth > 16 {
+			s.issue(p, "proxy_include_depth")
+			return
+		}
+		if !admitted[p] || plan.ExcludesPath(p) {
+			s.issue(p, "proxy_include_unavailable")
+			return
+		}
+		seen[key] = true
+		active[key] = true
+		defer delete(active, key)
+		if consumer == "application" {
+			if isOpenAPI(p) {
+				openAPIs++
+				if openAPIs > 256 {
+					s.issue(p, "openapi_configuration_limit")
+					return
+				}
+			} else {
+				applications++
+				if applications > 1000 {
+					s.issue(p, "application_configuration_limit")
+					return
+				}
+			}
+		} else {
+			files++
+			if files > maxProxyFiles {
+				s.issue(p, "proxy_configuration_limit")
+				return
+			}
+		}
+
+		f, st, err := plan.OpenIndexedRegular(root, p)
+		if err != nil {
+			s.issue(p, "proxy_configuration_unreadable")
+			return
+		}
+		data, err := io.ReadAll(io.LimitReader(&contextReader{ctx, f}, maxProxyBytes+1))
+		f.Close()
+		if err != nil || st.Size() > maxProxyBytes || len(data) > maxProxyBytes {
+			s.issue(p, "proxy_configuration_unreadable")
+			return
+		}
+		if consumer == "apache" {
+			for _, line := range strings.Split(string(data), "\n") {
+				words := strings.Fields(line)
+				if len(words) == 2 && strings.EqualFold(words[0], "ServerRoot") {
+					v := strings.Trim(words[1], "\"'")
+					if path.IsAbs(v) {
+						includeRoot = strings.TrimPrefix(path.Clean(v), "/")
+					} else {
+						includeRoot = path.Join(includeRoot, v)
+					}
+				}
+			}
+		}
+		include := func(pattern string, optional bool) {
+			includes++
+			if includes > 2000 {
+				s.issue(p, "proxy_include_limit")
+				return
+			}
+			if len(pattern) > 1024 || strings.ContainsAny(pattern, "$%{}\x00") {
+				s.issue(p, "proxy_include_unresolved")
+				return
+			}
+			pattern = path.Clean(pattern)
+			if strings.HasPrefix(pattern, "/") {
+				pattern = strings.TrimPrefix(pattern, "/")
+			} else {
+				pattern = path.Join(includeRoot, pattern)
+			}
+			if pattern == ".." || strings.HasPrefix(pattern, "../") {
+				s.issue(p, "proxy_include_unavailable")
+				return
+			}
+			if !strings.ContainsAny(pattern, "*?[") {
+				if admitted[pattern] && !plan.ExcludesPath(pattern) {
+					inspect(pattern, consumer, includeRoot, depth+1)
+				} else if !optional {
+					s.issue(p, "proxy_include_unavailable")
+				}
+				return
+			}
+			matched := false
+			for _, candidate := range candidates {
+				if ctx.Err() != nil {
+					return
+				}
+				matchChecks++
+				if matchChecks > 200000 {
+					s.issue(p, "proxy_include_match_limit")
+					return
+				}
+				ok, err := doublestar.Match(pattern, candidate)
+				if err != nil {
+					s.issue(p, "proxy_include_unresolved")
+					return
+				}
+				if ok && !plan.ExcludesPath(candidate) {
+					matched = true
+					inspect(candidate, consumer, includeRoot, depth+1)
+				}
+			}
+			if !matched && !optional {
+				s.issue(p, "proxy_include_unavailable")
+			}
+		}
+
+		switch consumer {
+		case "nginx":
+			s.nginx(p, string(data))
+			statements(string(data), func(words []string, term byte, line int) {
+				if term == ';' && len(words) == 2 && words[0] == "include" {
+					include(words[1], false)
+				}
+			})
+		case "apache":
+			s.apache(p, string(data))
+			for _, line := range strings.Split(string(data), "\n") {
+				words := strings.Fields(line)
+				if len(words) == 2 && (strings.EqualFold(words[0], "Include") || strings.EqualFold(words[0], "IncludeOptional")) {
+					include(strings.Trim(words[1], "\"'"), strings.EqualFold(words[0], "IncludeOptional"))
+				}
+			}
+		case "haproxy":
+			s.haproxy(p, string(data))
+		case "application":
+			s.application(p, data)
+		}
+	}
+	// Read proxy declarations before unrelated application JSON can consume a budget.
+	sort.SliceStable(candidates, func(i, j int) bool { return proxyMain(candidates[i]) && !proxyMain(candidates[j]) })
 	for _, p := range candidates {
 		if err := ctx.Err(); err != nil {
 			return ServiceDiscovery{}, err
@@ -107,37 +267,44 @@ func discoverServices(ctx context.Context, plan localfs.Plan, scope, provider st
 		if consumer == "" {
 			continue
 		}
-		// Debian *-available files count only through their *-enabled links.
 		read, unresolved := plan.DebianAvailable(p, linked)
 		if !read {
 			continue
 		}
 		if unresolved && !enablementReported {
-			enablementReported = true
 			s.issue(p, "config_enablement_unresolved")
+			enablementReported = true
 		}
-		if files++; files > maxProxyFiles {
-			s.issue(p, "proxy_configuration_limit")
-			break
+		base := proxyRoot(prefix+p, consumer)
+		if provider != "" {
+			base = "."
 		}
-		f, st, err := plan.OpenIndexedRegular(root, p)
-		if err != nil {
-			continue
+		inspect(p, consumer, base, 0)
+	}
+	if provider == "" {
+		// OpenAPI has its own budget. Named application settings precede generic JSON.
+		for pass := 0; pass < 3; pass++ {
+			for _, p := range candidates {
+				if err := ctx.Err(); err != nil {
+					return ServiceDiscovery{}, err
+				}
+				if !applicationConfig(p) {
+					continue
+				}
+				class := 1
+				if isOpenAPI(p) {
+					class = 0
+				} else if path.Base(p) == "config.json" {
+					class = 2
+				}
+				if class == pass {
+					inspect(p, "application", ".", 0)
+				}
+			}
 		}
-		data, err := io.ReadAll(io.LimitReader(f, maxProxyBytes+1))
-		f.Close()
-		if err != nil || st.Size() > maxProxyBytes || len(data) > maxProxyBytes {
-			s.issue(p, "proxy_configuration_unreadable")
-			continue
-		}
-		switch consumer {
-		case "nginx":
-			s.nginx(p, string(data))
-		case "apache":
-			s.apache(p, string(data))
-		case "haproxy":
-			s.haproxy(p, string(data))
-		}
+	}
+	if err := ctx.Err(); err != nil {
+		return ServiceDiscovery{}, err
 	}
 	for _, r := range s.references {
 		if members, ok := s.groups[r.consumer+"\x00"+r.name]; ok {
@@ -154,7 +321,7 @@ func discoverServices(ctx context.Context, plan localfs.Plan, scope, provider st
 			s.add(r.consumer, r.name, endpoint(r.scheme, r.name), r.at)
 		}
 	}
-	return ServiceDiscovery{Services: s.objects(), Issues: s.issues}, nil
+	return ServiceDiscovery{Services: append(s.objects(), s.declared...), Issues: s.issues}, nil
 }
 
 func (s *proxyScanner) issue(p, code string) {
@@ -398,7 +565,7 @@ func (s *proxyScanner) objects() []object {
 	var out []object
 	for _, k := range keys {
 		b := s.backends[k]
-		props := []property{prop("observation", "declared-proxy-backend"), prop("consumer", b.consumer), prop("runtime-state", "not-observed")}
+		props := []property{prop("observation", "declared-service-endpoint"), prop("verification", "unverified"), prop("consumer", b.consumer), prop("runtime-state", "not-observed")}
 		for _, at := range sortedSet(b.declaredAt) {
 			props = append(props, prop("declared-at", at))
 		}
@@ -418,4 +585,135 @@ func sortedSet(m map[string]bool) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+func applicationConfig(p string) bool {
+	b := strings.ToLower(path.Base(p))
+	return strings.HasPrefix(b, "openapi.") || strings.HasPrefix(b, "swagger.") || b == ".env" || strings.HasSuffix(b, ".env") || b == "application.properties" || b == "appsettings.json" || b == "settings.json" || b == "config.json"
+}
+func (s *proxyScanner) application(p string, data []byte) {
+	add := func(value string, line int) {
+		scheme, host, ok := target(value, "https")
+		if !ok || !(scheme == "http" || scheme == "https" || scheme == "grpc" || scheme == "grpcs") {
+			return
+		}
+		s.add("application", host, endpoint(scheme, host), s.location(p, line))
+	}
+	base := strings.ToLower(path.Base(p))
+	if strings.HasPrefix(base, "openapi.") || strings.HasPrefix(base, "swagger.") {
+		raw := data
+		if trimmed := bytes.TrimSpace(raw); len(trimmed) > 0 && trimmed[0] != '{' {
+			var err error
+			raw, err = yamlJSON(raw)
+			if err != nil {
+				s.issue(p, "openapi_unreadable")
+				return
+			}
+		}
+		if uniqueJSON(raw) != nil {
+			s.issue(p, "openapi_unreadable")
+			return
+		}
+		var api struct{ OpenAPI string }
+		if json.Unmarshal(raw, &api) != nil || !strings.HasPrefix(api.OpenAPI, "3.") {
+			return
+		}
+		services, err := openAPI(raw)
+		if err != nil {
+			s.issue(p, "openapi_unreadable")
+			return
+		}
+		sum := sha256.Sum256(data)
+		for _, service := range services {
+			item := object{"bom-ref": ref("service", hex.EncodeToString(sum[:]), service.ID), "name": service.Name, "properties": []property{prop("source-sha256", hex.EncodeToString(sum[:])), prop("observation", "declared-service"), prop("verification", "unverified")}}
+			if service.Version != "" {
+				item["version"] = service.Version
+			}
+			var endpoints []string
+			for _, ep := range service.Endpoints {
+				scheme, host, ok := target(ep, "https")
+				if ok {
+					endpoints = append(endpoints, endpoint(scheme, host))
+				}
+			}
+			if len(endpoints) > 0 {
+				item["endpoints"] = endpoints
+			}
+			if service.Authenticated != nil {
+				item["authenticated"] = *service.Authenticated
+			}
+			s.declared = append(s.declared, item)
+		}
+		return
+	}
+	keyAllowed := func(key string) bool {
+		key = strings.ToLower(key)
+		return !sensitiveServiceKey(key) && (strings.Contains(key, "url") || strings.Contains(key, "endpoint") || strings.HasSuffix(key, "api"))
+	}
+	if strings.HasSuffix(base, ".json") {
+		if uniqueJSON(data) != nil {
+			return
+		}
+		var obj any
+		if json.Unmarshal(data, &obj) != nil {
+			return
+		}
+		var walk func(any, int)
+		walk = func(v any, depth int) {
+			if depth > 8 || s.ctx.Err() != nil {
+				return
+			}
+			if m, ok := v.(map[string]any); ok {
+				for k, val := range m {
+					if sensitiveServiceKey(k) {
+						continue
+					}
+					if text, ok := val.(string); ok && keyAllowed(k) && strings.Contains(text, "://") {
+						add(text, 1)
+					} else {
+						walk(val, depth+1)
+					}
+				}
+			}
+		}
+		walk(obj, 0)
+		return
+	}
+	for i, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "#") {
+			continue
+		}
+		k, v, ok := strings.Cut(strings.TrimPrefix(line, "export "), "=")
+		v = strings.Trim(strings.TrimSpace(v), "\"'")
+		if ok && keyAllowed(strings.TrimSpace(k)) && strings.Contains(v, "://") {
+			add(v, i+1)
+		}
+	}
+}
+
+func isOpenAPI(p string) bool {
+	b := strings.ToLower(path.Base(p))
+	return strings.HasPrefix(b, "openapi.") || strings.HasPrefix(b, "swagger.")
+}
+func proxyMain(p string) bool {
+	b := path.Base(p)
+	return b == "nginx.conf" || b == "httpd.conf" || b == "apache2.conf"
+}
+func proxyRoot(p, consumer string) string {
+	for _, root := range []string{"etc/nginx", "usr/local/nginx/conf", "usr/local/openresty/nginx/conf", "etc/apache2", "etc/httpd"} {
+		if strings.HasPrefix(p, root+"/") {
+			return root
+		}
+	}
+	return path.Dir(p)
+}
+func sensitiveServiceKey(key string) bool {
+	key = strings.ToLower(key)
+	for _, word := range []string{"secret", "password", "passwd", "token", "credential", "authorization", "apikey", "api_key", "private"} {
+		if strings.Contains(key, word) {
+			return true
+		}
+	}
+	return false
 }

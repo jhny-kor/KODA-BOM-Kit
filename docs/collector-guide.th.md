@@ -15,10 +15,21 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## คุณภาพและขอบเขตการเก็บข้อมูล · 0.2.6
+
+การสแกนเริ่มต้นที่สร้าง BOM แยกและ `ai-bom` / `domain-bom` สร้าง `collection-quality.json` และ `collection-quality.html` การรวมแยกและผลลัพธ์เฉพาะ SPDX ไม่สร้างรายงานนี้ เปิด HTML ในเครื่องได้ ตัวเลขแสดงรายการที่พบและข้อผิดพลาดที่บันทึก หากไม่มีบัญชีทรัพย์สินอิสระ จะยังไม่ทราบอัตราครอบคลุมทั้งหมด
+
+Linux ตรวจพบเมทาดาทา wheel และโมดูล Python ที่คัดลอกและประกาศเวอร์ชัน แต่ไม่ได้ยืนยันการติดตั้ง SaaSBOM อ่าน include ของ nginx/Apache ที่อนุญาต รวมถึง OpenAPI JSON และ URL ที่แอปประกาศ โดยไม่ยืนยันการใช้งาน MBOM ตรวจพบ JSON การผลิตที่รองรับและหลักฐาน in-toto ในขอบเขต หลักฐานการสร้างต้องตรงกับไฟล์ผลิตภัณฑ์ในเครื่อง และยังไม่ตรวจสอบลายเซ็น
+
+AI รองรับ `settings.json` ที่มีหลักฐานโมเดลเพียงพอ ขีดจำกัดเริ่มต้นคืออ่านเมทาดาทา 32,768 ครั้ง สูงสุด 262,144 ผ่าน `--model-metadata-read-limit` หากต้องการทำต่อสำหรับไฟล์โมเดลอิสระใน `--model-dir` เดียวในเครื่อง ให้ส่ง `nextCursor` แบบสัมพัทธ์ไปยัง `ai-bom --model-start-after` เก็บผลลัพธ์ทั้งสองชุดและตรวจข้อความวินิจฉัย พื้นที่แชร์ยังมีข้อจำกัดเวลาและจำนวนรายการแยกต่างหาก
+
+HBOM บันทึกจำนวนคอร์จริงและคอร์ตรรกะของ macOS และ Windows เมื่อมีข้อมูล CBOM Linux อ่านชุดใบรับรองมากกว่า 20 รายการและคลังที่เชื่อถือได้ที่อนุญาต พร้อมรายงานปัญหาการอ่าน สิทธิ์ และขนาด Windows อ่านใบรับรองสาธารณะจาก My เพิ่มเติม ไม่ส่งออกกุญแจส่วนตัว และ PFX/P12 ต้องส่งออกใบรับรองสาธารณะ OBOM Linux อ่านเมทาดาทาโปรเซสและซ็อกเก็ตใต้ `/run` โดยคงการยกเว้นไฟล์และรายงานเจ้าของที่ไม่ทราบ
+
 
 ## การเรียกใช้ครั้งแรก
 
@@ -189,7 +200,7 @@ KODA SBOM Tracker รับไฟล์ SBOM หนึ่งไฟล์ต่�
 เครื่องบิลด์ต้องมี Go และ Python 3 รุ่นนี้บิลด์ด้วย Go 1.26.11 หากใช้ไฟล์ปฏิบัติการ Go อื่น ให้ระบุพาธและค่า SHA-256 ที่ตรวจสอบแล้ว การบิลด์แบบออฟไลน์ต้องมีแคชโมดูลพร้อมใช้ ไฟล์เผยแพร่จัดทำสำหรับ Linux amd64 และซอร์สโค้ดยังบิลด์สำหรับ Linux ARM64 ได้ ข้อมูลที่มาของการบิลด์อยู่ใน `release.json`
 
 ```sh
-VERSION=0.2.5 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.6 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

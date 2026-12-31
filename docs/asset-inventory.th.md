@@ -15,10 +15,21 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## คุณภาพและขอบเขตการเก็บข้อมูล · 0.2.6
+
+การสแกนเริ่มต้นที่สร้าง BOM แยกและ `ai-bom` / `domain-bom` สร้าง `collection-quality.json` และ `collection-quality.html` การรวมแยกและผลลัพธ์เฉพาะ SPDX ไม่สร้างรายงานนี้ เปิด HTML ในเครื่องได้ ตัวเลขแสดงรายการที่พบและข้อผิดพลาดที่บันทึก หากไม่มีบัญชีทรัพย์สินอิสระ จะยังไม่ทราบอัตราครอบคลุมทั้งหมด
+
+Linux ตรวจพบเมทาดาทา wheel และโมดูล Python ที่คัดลอกและประกาศเวอร์ชัน แต่ไม่ได้ยืนยันการติดตั้ง SaaSBOM อ่าน include ของ nginx/Apache ที่อนุญาต รวมถึง OpenAPI JSON และ URL ที่แอปประกาศ โดยไม่ยืนยันการใช้งาน MBOM ตรวจพบ JSON การผลิตที่รองรับและหลักฐาน in-toto ในขอบเขต หลักฐานการสร้างต้องตรงกับไฟล์ผลิตภัณฑ์ในเครื่อง และยังไม่ตรวจสอบลายเซ็น
+
+AI รองรับ `settings.json` ที่มีหลักฐานโมเดลเพียงพอ ขีดจำกัดเริ่มต้นคืออ่านเมทาดาทา 32,768 ครั้ง สูงสุด 262,144 ผ่าน `--model-metadata-read-limit` หากต้องการทำต่อสำหรับไฟล์โมเดลอิสระใน `--model-dir` เดียวในเครื่อง ให้ส่ง `nextCursor` แบบสัมพัทธ์ไปยัง `ai-bom --model-start-after` เก็บผลลัพธ์ทั้งสองชุดและตรวจข้อความวินิจฉัย พื้นที่แชร์ยังมีข้อจำกัดเวลาและจำนวนรายการแยกต่างหาก
+
+HBOM บันทึกจำนวนคอร์จริงและคอร์ตรรกะของ macOS และ Windows เมื่อมีข้อมูล CBOM Linux อ่านชุดใบรับรองมากกว่า 20 รายการและคลังที่เชื่อถือได้ที่อนุญาต พร้อมรายงานปัญหาการอ่าน สิทธิ์ และขนาด Windows อ่านใบรับรองสาธารณะจาก My เพิ่มเติม ไม่ส่งออกกุญแจส่วนตัว และ PFX/P12 ต้องส่งออกใบรับรองสาธารณะ OBOM Linux อ่านเมทาดาทาโปรเซสและซ็อกเก็ตใต้ `/run` โดยคงการยกเว้นไฟล์และรายงานเจ้าของที่ไม่ทราบ
+
 
 [การติดตั้งและเรียกใช้ครั้งแรก](README.th.md)
 
@@ -73,7 +84,7 @@
 | แหล่งแพ็กเกจ | apt `Packages` (plain/gz/lz4) จับคู่ชื่อ ส่วน dnf history และ yum `from_repo` ให้ ID repository ค่าเป็น `repository`, `local-file`, `not-recorded` ประวัติที่หาย dnf5 และ apk ไม่รองรับ ละ URL repository/พาธในเครื่อง คัดลอกฐาน dnf ไปไดเรกทอรีชั่วคราวแล้วเปิดอ่านอย่างเดียว |
 | บริการบูต | systemd `*.wants`/`*.requires` ข้อประกาศ unit/drop-in, `ExecStart` แรก socket activation และ PURL แพ็กเกจ ละ unit ที่ถูก mask การมีโปรเซสใน `system.slice` ใช้ตัดสิน running/stopped บนโฮสต์ custom slice อาจปรากฏว่าหยุด ตัวตั้งเวลาที่เปิดใช้บันทึกกำหนดการ `On*` และบริการที่เริ่ม |
 | CPE ฮาร์ดแวร์ | รูปแบบ Intel Xeon/Core, AMD EPYC/Ryzen, อุปกรณ์/BIOS Dell PowerEdge และอุปกรณ์ Lenovo ThinkSystem ที่รองรับ รุ่นที่ไม่รู้จัก HPE และ BMC จะไม่ถูกเดา CPE |
-| ใบรับรอง | ลายนิ้วมือ X.509 สาธารณะ อายุใช้งาน อัลกอริทึม ขนาดกุญแจ และสถานะ ตัวบ่งชี้อ่อนแอรวมลายเซ็น SHA-1/MD5, RSA ต่ำกว่า 2048 บิต และ DSA อัลกอริทึมดั้งเดิมมี `nistQuantumSecurityLevel=0` ละชื่อ subject/issuer และข้อมูลกุญแจส่วนตัว ข้าม trust store ของดิสทริบิวชันและ bundle ที่เกิน 20 ใบ บันทึกกุญแจสาธารณะของโฮสต์ SSH (`etc/ssh/ssh_host_*_key.pub`) พร้อมลายนิ้วมือ SHA-256 แบบ OpenSSH ด้วย |
+| CBOM | รวบรวมใบรับรอง X.509 สาธารณะรวมชุดที่เกิน 20 ใบและคลังที่อนุญาต รายการสาธารณะ JKS คีย์สาธารณะ SSH และการตั้งค่าการเข้ารหัสที่ประกาศ รายงานข้อจำกัดการอ่าน การเข้าถึงและขนาด Windows รวม Root, CA และ My ไม่ส่งออกคีย์ส่วนตัว PFX/P12 ต้องส่งออกใบรับรองสาธารณะ |
 | แอปพลิเคชัน | snap revision ที่ใช้งานและแพ็กเกจ Debian ภายใน flatpak/AppStream release ที่ใช้งาน เมทาดาทา conda พร้อมชื่อ channel เมทาดาทา `.pyz`/`.pex`, JAR, static JS และหลักฐานบิลด์ Go/Rust เก็บแฮชอาร์ติแฟกต์ OCI/Docker และ digest ที่ตรวจสอบได้ |
 
 ## คอนเทนเนอร์และเอาต์พุต
@@ -215,7 +226,7 @@
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

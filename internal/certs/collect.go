@@ -30,30 +30,19 @@ const (
 	maxFileBytes   = 1 << 20
 	maxFiles       = 10000
 	maxCerts       = 20000
-	bundleSize     = 20 // more certificates than this in one file is a trust bundle
 	expiringWithin = 30 * 24 * time.Hour
 )
 
 var extensions = map[string]bool{".pem": true, ".crt": true, ".cer": true, ".der": true, ".cert": true, ".jks": true, ".keystore": true}
 
-// System trust stores hold hundreds of public CA certificates managed by the
-// distribution; they are not the operator's certificates.
-var trustStores = []string{
-	"usr/share/ca-certificates/", "etc/ssl/certs/", "etc/pki/ca-trust/", "usr/share/pki/",
-	"etc/ca-certificates/", "etc/pki/tls/certs/ca-bundle", "etc/pki/java/cacerts",
+func candidate(p string) bool {
+	return extensions[strings.ToLower(path.Ext(p))] || strings.HasSuffix(p, "/cacerts")
 }
 
-func candidate(p string) bool {
-	if !extensions[strings.ToLower(path.Ext(p))] {
-		return false
+func (c *collection) incomplete(p, code, message string) {
+	if len(c.issues) < 100 {
+		c.issues = append(c.issues, model.Issue{Collector: "certificates", Status: "incomplete", Path: p, Code: code, Message: message})
 	}
-	for _, prefix := range trustStores {
-		if strings.HasPrefix(p, prefix) {
-			return false
-		}
-	}
-	// Bundled trust stores and test fixtures of language packages.
-	return !strings.Contains(p, "/certifi/") && !strings.Contains(p, "/node_modules/") && !strings.Contains(p, "/site-packages/pip/")
 }
 
 // Collect parses certificate files admitted by the filesystem plan.
@@ -68,7 +57,12 @@ func Collect(ctx context.Context, plan localfs.Plan) ([]model.Asset, []model.Iss
 	files := 0
 	for _, p := range plan.Paths {
 		if ctx.Err() != nil || len(c.assets) >= maxCerts {
+			c.incomplete("", "certificate_collection_limit", "certificate collection interrupted or asset limit reached")
 			break
+		}
+		if ext := strings.ToLower(path.Ext(p)); ext == ".p12" || ext == ".pfx" {
+			c.incomplete(p, "certificate_store_unsupported", "PKCS#12 requires an explicit public certificate export; passwords and private keys were not accessed")
+			continue
 		}
 		hostKey := sshHostKeyPath(p)
 		if !hostKey && !candidate(p) {
@@ -80,9 +74,10 @@ func Collect(ctx context.Context, plan localfs.Plan) ([]model.Asset, []model.Iss
 		}
 		f, st, err := plan.OpenIndexedRegular(r, p)
 		if err != nil {
+			c.incomplete(p, "certificate_unreadable", "certificate file could not be read")
 			continue
 		}
-		if ext := strings.ToLower(path.Ext(p)); ext == ".jks" || ext == ".keystore" {
+		if ext := strings.ToLower(path.Ext(p)); ext == ".jks" || ext == ".keystore" || strings.HasSuffix(p, "/cacerts") {
 			if st.Size() <= maxKeystoreBytes {
 				c.keystore(p, f)
 			} else {
@@ -94,6 +89,7 @@ func Collect(ctx context.Context, plan localfs.Plan) ([]model.Asset, []model.Iss
 		data, err := io.ReadAll(io.LimitReader(f, maxFileBytes+1))
 		f.Close()
 		if err != nil || st.Size() > maxFileBytes || len(data) > maxFileBytes {
+			c.incomplete(p, "certificate_read_limit", "certificate read failed or exceeded the 1 MiB file limit")
 			continue
 		}
 		if hostKey {
@@ -137,12 +133,17 @@ func certificatesIn(data []byte) [][]byte {
 
 func (c *collection) file(p string, data []byte) {
 	ders := certificatesIn(data)
-	if len(ders) > bundleSize {
-		return
+	if len(ders) == 0 && bytes.Contains(data, []byte("CERTIFICATE")) {
+		c.incomplete(p, "certificate_parse_failed", "certificate PEM could not be parsed")
 	}
 	for i, der := range ders {
+		if len(c.assets) >= maxCerts {
+			c.incomplete(p, "certificate_collection_limit", "certificate asset limit reached")
+			break
+		}
 		cert, err := x509.ParseCertificate(der)
 		if err != nil {
+			c.incomplete(p, "certificate_parse_failed", "certificate DER could not be parsed")
 			continue
 		}
 		c.add(p, i, der, cert)

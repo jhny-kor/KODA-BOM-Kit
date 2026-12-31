@@ -10,7 +10,7 @@ import (
 // Alternate names are explicit: arbitrary JSON documents are never inspected.
 func modelConfigPath(p string) bool {
 	switch strings.ToLower(path.Base(p)) {
-	case "config.json", "model_config.json", "model-config.json", "params.json":
+	case "config.json", "model_config.json", "model-config.json", "params.json", "settings.json":
 		return true
 	}
 	return false

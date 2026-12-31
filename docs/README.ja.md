@@ -15,21 +15,32 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.ja.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
+## 収集品質と範囲 · 0.2.6
+
+個別BOMを出力する既定の収集と `ai-bom` / `domain-bom` は `collection-quality.json` と `collection-quality.html` を生成します。単独マージとSPDX専用出力では生成しません。HTMLはサーバーなしで開けます。件数は観測候補と記録された失敗を示します。独立した基準台帳がなければ、全資産の収集率は不明です。
+
+Linuxではwheelメタデータとバージョン宣言のあるコピー済みPythonモジュールも識別します。インストール済みとは断定できません。SaaSBOMは許可範囲のnginx・Apache include、OpenAPI JSON、アプリのURL宣言を読みます。実際の使用は確認しません。MBOMは範囲内の対応製造JSONとin-totoビルド証拠を検出します。ビルド証拠には一致するローカル成果物が必要で、署名の真正性は未検証です。
+
+AI検出は十分なモデル根拠を持つ `settings.json` に対応します。メタデータ読み取りは既定32,768回、`--model-metadata-read-limit` で最大262,144回です。単一のローカル `--model-dir` で単独モデルファイル検出を続けるには、相対パス `nextCursor` を `ai-bom --model-start-after` に渡してください。両方の結果を保存して診断を確認します。共有検出の時間・件数制限は別です。
+
+HBOMは取得できるmacOS・Windowsの物理・論理CPU数を記録します。Linux CBOMは20件超の証明書束と許可された信頼ストアを読み、解析・権限・サイズ制限を報告します。WindowsのMyストアも公開証明書のみ対象です。秘密鍵は出力せず、PFX/P12には公開証明書のエクスポートが必要です。Linux OBOMはファイル除外を保ち、`/run` のプロセス・ソケットを観測して所有者不明を報告します。
+
+
 <p align="center"><strong>Linux · macOS · Windows — 3 つの OS すべてで 7 種類の BOM と統合版を生成します。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>v0.2.5 をダウンロード</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><b>v0.2.6 をダウンロード</b></a> ·
   原作者 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">公式リポジトリ</a>
 </p>
 
-> **[KODA BOM Kit 0.2.5](collector-guide.ja.md)** — 収集結果の比較、NVIDIA の観測、オフライン署名、モデル重みのハッシュ計算の再開方法を紹介します。
+> **[KODA BOM Kit 0.2.6](collector-guide.ja.md)** — 収集結果の比較、NVIDIA の観測、オフライン署名、モデル重みのハッシュ計算の再開方法を紹介します。
 
 ## GitHub からインストール
 
@@ -69,8 +80,8 @@ koda-bom
 
 | OS | `bom-output/<run>/` |
 |---|---|
-| Linux ホストの収集 | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
+| Linux ホストの収集 | `bom.cdx.json` · `boms/` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
 
 状態と不足の理由を確認するファイル `collection.json` (`status`, `issues`). **0** — 完了 · **3** — 部分収集 · **2** — 失敗.
 
@@ -91,7 +102,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.6-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -114,7 +125,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 | `boms/obom.cdx.json` | サービス、プロセス、ソケット、パッケージ間で観測した関係 |
 | `boms/aibom.cdx.json` | ローカルのモデルファイル、重み、提供されたメタデータ |
 | `boms/saasbom.cdx.json` | OpenAPI 文書またはサービス定義に記載されたサービスと、プロキシ設定で宣言されたバックエンド |
-| `boms/mbom.cdx.json` | 提供された証跡に基づく製造・ビルド工程 |
+| `boms/mbom.cdx.json` | は範囲内の対応製造JSONとin-totoビルド証拠を検出します。ビルド証拠には一致するローカル成果物が必要で、署名の真正性は未検証です。 |
 
 ホストで証跡が見つからなかった BOM の項目は空になる場合があります。各 BOM の証跡ステータスと `collection.json` で理由を確認してください。Tracker には最上位の `sbom.cdx.json`（推奨）または `sbom.spdx.json` を 1 つ登録します。[Tracker の登録上限](collector-guide.ja.md#tracker-に登録する)を参照してください。 既定の形式は CycloneDX 1.6 と SPDX 2.3 です。`--cyclonedx-17` を追加すると CycloneDX 1.7 も同時に出力します。
 
@@ -122,7 +133,7 @@ Linux amd64 用のアーカイブと対応する SHA-256 ファイルをダウ�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.6-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

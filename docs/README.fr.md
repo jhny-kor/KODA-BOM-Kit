@@ -15,21 +15,32 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.fr.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
+## Qualité et périmètre de collecte · 0.2.6
+
+Les analyses par défaut avec BOM séparés et `ai-bom` / `domain-bom` génèrent `collection-quality.json` et `collection-quality.html`. La fusion seule et la sortie SPDX seule ne les génèrent pas. Ouvrez le HTML localement. Les nombres décrivent les candidats observés et les échecs consignés. La couverture globale reste inconnue sans inventaire indépendant.
+
+Linux identifie les métadonnées wheel et les modules Python copiés déclarant une version. Cela ne prouve pas leur installation. SaaSBOM lit les includes nginx/Apache autorisés, OpenAPI JSON et les URL déclarées dans les applications, sans prouver leur usage. MBOM découvre les JSON de fabrication pris en charge et les preuves in-toto dans le périmètre. Une preuve de compilation exige un produit local correspondant et les signatures restent non vérifiées.
+
+AI accepte `settings.json` avec des preuves de modèle suffisantes. Le budget est de 32 768 lectures par défaut, jusqu’à 262 144 avec `--model-metadata-read-limit`. Pour poursuivre les fichiers de modèles autonomes dans un seul `--model-dir` local, transmettez le `nextCursor` relatif à `ai-bom --model-start-after`. Conservez les deux résultats et vérifiez les diagnostics. Les partages gardent leurs limites de durée et de nombre d’entrées.
+
+HBOM relève les nombres de cœurs physiques et logiques macOS et Windows disponibles. CBOM Linux lit les lots de plus de 20 certificats et les magasins de confiance autorisés, avec diagnostics de lecture, droits et taille. Windows lit aussi les certificats publics My. Les clés privées ne sont jamais exportées et PFX/P12 exige un export public. OBOM Linux observe processus et sockets sous `/run` en conservant les exclusions de fichiers et signale les propriétaires inconnus.
+
+
 <p align="center"><strong>Linux · macOS · Windows — Les trois systèmes produisent sept BOM et une version fusionnée.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>Télécharger la v0.2.5</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><b>Télécharger la v0.2.6</b></a> ·
   Auteur d’origine <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Dépôt officiel</a>
 </p>
 
-> **[KODA BOM Kit 0.2.5](collector-guide.fr.md)** — Comparez les collectes, relevez les données NVIDIA, signez les résultats hors ligne et reprenez le hachage des poids du modèle.
+> **[KODA BOM Kit 0.2.6](collector-guide.fr.md)** — Comparez les collectes, relevez les données NVIDIA, signez les résultats hors ligne et reprenez le hachage des poids du modèle.
 
 ## Installation depuis GitHub
 
@@ -69,8 +80,8 @@ koda-bom
 
 | OS | `bom-output/<run>/` |
 |---|---|
-| Analyse de l’hôte Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
+| Analyse de l’hôte Linux | `bom.cdx.json` · `boms/` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
 
 Consultez l’état et les anomalies dans `collection.json` (`status`, `issues`). **0** — terminé · **3** — partiel · **2** — échec.
 
@@ -91,7 +102,7 @@ Téléchargez l’archive Linux amd64 et son fichier SHA-256. Transférez les de
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.6-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -114,7 +125,7 @@ La dernière ligne indique le répertoire créé dans `bom-output/`. Ouvrez `bom
 | `boms/obom.cdx.json` | Relations observées entre services, processus, sockets et paquets |
 | `boms/aibom.cdx.json` | Fichiers de modèles locaux, poids et métadonnées fournis |
 | `boms/saasbom.cdx.json` | Services décrits par un document OpenAPI ou un manifeste de service, et backends déclarés dans la configuration des proxys |
-| `boms/mbom.cdx.json` | Processus de fabrication et de compilation décrits par les éléments fournis |
+| `boms/mbom.cdx.json` | découvre les JSON de fabrication pris en charge et les preuves in-toto dans le périmètre. Une preuve de compilation exige un produit local correspondant et les signatures restent non vérifiées. |
 
 Une nomenclature peut rester vide en l’absence d’éléments observables. Consultez son état et `collection.json` pour en connaître la raison. Envoyez à Tracker un seul `sbom.cdx.json` (recommandé) ou `sbom.spdx.json` à la racine du résultat ; voir les [limites d’enregistrement dans Tracker](collector-guide.fr.md#enregistrer-dans-tracker). Les formats par défaut sont CycloneDX 1.6 et SPDX 2.3. Ajoutez `--cyclonedx-17` pour produire également CycloneDX 1.7.
 
@@ -122,7 +133,7 @@ Pour relancer la fusion, copiez le répertoire `boms/` entier avec son manifeste
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.6-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

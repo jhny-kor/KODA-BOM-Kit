@@ -15,10 +15,21 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Calidad y alcance de la recopilación · 0.2.6
+
+Los escaneos predeterminados con BOM separados y `ai-bom` / `domain-bom` generan `collection-quality.json` y `collection-quality.html`. La fusión independiente y la salida solo SPDX no los generan. Abra el HTML localmente. Los recuentos describen candidatos observados y fallos registrados. La cobertura total sigue siendo desconocida sin un inventario independiente.
+
+Linux identifica metadatos wheel y módulos Python copiados con una versión declarada. Esto no demuestra instalación. SaaSBOM lee includes nginx/Apache admitidos, OpenAPI JSON y declaraciones URL de aplicaciones, sin demostrar uso. MBOM descubre JSON de fabricación compatible y evidencia in-toto dentro del alcance. La evidencia de compilación requiere un producto local coincidente y las firmas siguen sin verificar.
+
+AI admite `settings.json` con evidencia suficiente del modelo. El límite predeterminado es de 32.768 lecturas de metadatos, hasta 262.144 con `--model-metadata-read-limit`. Para continuar archivos de modelo independientes en un único `--model-dir` local, pase el `nextCursor` relativo a `ai-bom --model-start-after`. Conserve ambos resultados y revise los diagnósticos. Los recursos compartidos mantienen límites propios de tiempo y entradas.
+
+HBOM registra núcleos físicos y lógicos de macOS y Windows cuando están disponibles. CBOM Linux lee paquetes de más de 20 certificados y almacenes de confianza admitidos, e informa errores de análisis, permisos y tamaño. Windows también lee certificados públicos de My. Nunca exporta claves privadas y PFX/P12 requiere una exportación pública. OBOM Linux observa procesos y sockets de `/run` conservando las exclusiones de archivos e informa propietarios desconocidos.
+
 
 [Instalación y primera ejecución](README.es.md)
 
@@ -73,7 +84,7 @@ En PowerShell, use `.\koda-bom.exe platform-inventory --output-dir .\reports`. L
 | Origen | apt Packages plano/gz/lz4 por nombre, historial dnf y yum `from_repo`. Estados `repository`, `local-file`, `not-recorded`. Sin historial, dnf5 y apk no se clasifican. Se omiten URL/rutas. DB dnf copiada temporalmente y abierta en lectura |
 | Arranque | systemd wants/requires, unidades/drop-ins, primer `ExecStart`, activación por socket y PURL. Excluye unidades enmascaradas. Procesos de `system.slice` determinan el estado. Slices propios pueden aparecer detenidos. Los temporizadores habilitados registran su calendario `On*` y el servicio que inician |
 | CPE | Patrones Intel Xeon/Core, AMD EPYC/Ryzen, Dell PowerEdge dispositivo/BIOS y Lenovo ThinkSystem dispositivo. Modelos desconocidos, HPE y BMC quedan sin CPE inferido |
-| Certificados | Huella X.509, validez, algoritmos, tamaño y estado. Señales SHA-1/MD5, RSA menor de 2048, DSA. Criptografía clásica `nistQuantumSecurityLevel=0`. Excluye nombres de sujeto/emisor y claves privadas, almacenes de confianza y paquetes de más de 20 certificados. También se registran las claves públicas de host SSH (`etc/ssh/ssh_host_*_key.pub`) con su huella SHA-256 de OpenSSH |
+| CBOM | Certificados X.509 públicos, lotes de más de 20 y almacenes permitidos, entradas públicas JKS, claves públicas SSH y configuración criptográfica declarada. Se informan límites de análisis, acceso y tamaño. Windows incluye Root, CA y My. No se exportan claves privadas. PFX/P12 requiere exportar certificados públicos. |
 | Aplicaciones | snap activo/DEB incluido, flatpak activo/AppStream, conda con nombre de canal, `.pyz`/`.pex`, JAR, JS estático, Go/Rust. Hashes Docker/OCI y digests verificados |
 
 ## Contenedores y resultados
@@ -215,7 +226,7 @@ El arreglo `risks` del informe lista los riesgos que el recolector registró en 
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

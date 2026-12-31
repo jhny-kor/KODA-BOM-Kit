@@ -252,7 +252,7 @@ func publishAssetInventory(ctx context.Context, options assetInventoryOptions, s
 		return "", "", err
 	}
 	if options.separateBOMs {
-		if err := splitScanBOMs(ctx, dir, options.cyclonedx17); err != nil {
+		if err := splitScanBOMs(ctx, dir, options.cyclonedx17, report); err != nil {
 			return "", "", err
 		}
 	}

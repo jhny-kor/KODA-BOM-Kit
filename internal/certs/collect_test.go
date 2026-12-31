@@ -53,9 +53,9 @@ func TestCertificateInventory(t *testing.T) {
 	keyDER, _ := x509.MarshalECPrivateKey(ec)
 	put("etc/nginx/tls/legacy.crt", expired)
 	put("opt/app/tls/server.pem", append(pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER}), valid...))
-	put("etc/ssl/certs/ca.pem", valid)                                             // system trust store
-	put("opt/app/bundle.crt", []byte(strings.Repeat(string(valid), bundleSize+1))) // trust bundle
-	put("opt/app/notes.txt", valid)                                                // not a certificate extension
+	put("etc/ssl/certs/ca.pem", valid)                                   // system trust store
+	put("opt/app/bundle.crt", []byte(strings.Repeat(string(valid), 21))) // trust bundle
+	put("opt/app/notes.txt", valid)                                      // not a certificate extension
 	plan, err := localfs.Build(context.Background(), root, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -87,13 +87,53 @@ func TestCertificateInventory(t *testing.T) {
 			t.Fatalf("subject name or key material leaked: %s", raw)
 		}
 	}
-	if len(certs) != 2 || algorithms != 4 {
-		t.Fatalf("want 2 certificates and 4 algorithms, got %v and %d", certs, algorithms)
+	if len(certs) != 4 || algorithms != 4 {
+		t.Fatalf("want 4 certificate locations and 4 algorithms, got %v and %d", certs, algorithms)
 	}
 	if p := certs["etc/nginx/tls/legacy.crt"]; p["validity"] != "expired" || p["weakness"] != "rsa-key-below-2048" || p["publicKey"] != "RSA-1024" || p["selfSigned"] != "true" {
 		t.Errorf("legacy certificate %v", p)
 	}
-	if p := certs["opt/app/tls/server.pem"]; p["validity"] != "valid" || p["publicKey"] != "ECDSA-P-256" || p["weakness"] != "" {
+	if p := certs["etc/ssl/certs/ca.pem"]; p["validity"] != "valid" || p["publicKey"] != "ECDSA-P-256" || p["weakness"] != "" {
 		t.Errorf("server certificate %v", p)
+	}
+}
+
+func TestLargeCertificateBundleAndDiagnostics(t *testing.T) {
+	root := t.TempDir()
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	var data []byte
+	for i := 0; i < 21; i++ {
+		template := &x509.Certificate{SerialNumber: big.NewInt(int64(i + 1)), NotBefore: time.Now(), NotAfter: time.Now().Add(time.Hour)}
+		der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data = append(data, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})...)
+	}
+	os.WriteFile(filepath.Join(root, "bundle.pem"), data, 0600)
+	os.WriteFile(filepath.Join(root, "invalid.crt"), []byte("invalid"), 0600)
+	os.WriteFile(filepath.Join(root, "private.p12"), []byte("not read"), 0600)
+	plan, err := localfs.Build(context.Background(), root, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assets, issues := Collect(context.Background(), plan)
+	count := 0
+	for _, a := range assets {
+		var v struct{ AssetType string }
+		json.Unmarshal(a.Crypto, &v)
+		if v.AssetType == "certificate" {
+			count++
+		}
+	}
+	if count != 21 {
+		t.Fatalf("certificates %d", count)
+	}
+	codes := map[string]bool{}
+	for _, v := range issues {
+		codes[v.Code] = true
+	}
+	if !codes["certificate_parse_failed"] || !codes["certificate_store_unsupported"] {
+		t.Fatalf("%+v", issues)
 	}
 }

@@ -5,6 +5,8 @@ package platforminventory
 import (
 	"context"
 	"os"
+	"os/exec"
+	"strings"
 	"testing"
 )
 
@@ -48,4 +50,23 @@ func TestNativeMacRuntime(t *testing.T) {
 		t.Fatalf("missing certificate or process evidence: %d certificates, %d processes, issues=%v", len(certificates), len(operations.Processes), issues)
 	}
 	t.Logf("native runtime evidence: %d certificates, %d processes, %d visible launchd jobs", len(certificates), len(operations.Processes), len(operations.Services))
+}
+
+func TestMacCPUCoreEvidence(t *testing.T) {
+	assets, err := parseMac([]byte(`{"SPHardwareDataType":[{"machine_name":"Mac","chip_type":"Apple Silicon"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assets = macCPUDetails(context.Background(), assets)
+	for _, metric := range []struct{ key, property string }{{"hw.physicalcpu", "physicalCores"}, {"hw.logicalcpu", "logicalCores"}} {
+		raw, err := exec.Command("/usr/sbin/sysctl", "-n", metric.key).Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, a := range assets {
+			if a.ID == asset("device", "", "", "system-profiler", "cpu").ID && a.Properties[metric.property] != strings.TrimSpace(string(raw)) {
+				t.Fatalf("%s mismatch", metric.property)
+			}
+		}
+	}
 }

@@ -48,3 +48,21 @@ func TestListeningSocketIsAttributedToOwningProcess(t *testing.T) {
 		t.Fatalf("NamespaceSockets %v lacks %+v for %s", byExecutable, want, exe)
 	}
 }
+
+func TestRuntimeExcludedContentStillAllowsProcessMetadata(t *testing.T) {
+	for _, test := range []struct {
+		exe    string
+		denied []string
+		want   bool
+	}{
+		{"run/busybox", []string{"run"}, true},
+		{"run/rosetta/rosetta", []string{"run"}, true},
+		{"run/private/tool", []string{"run", "run/private"}, false},
+		{"var/lib/docker/tool", []string{"var/lib/docker"}, false},
+		{"opt/tool", []string{"opt"}, false},
+	} {
+		if got := runtimeMetadataOnly(test.exe, test.denied); got != test.want {
+			t.Fatalf("%+v got %v", test, got)
+		}
+	}
+}

@@ -15,10 +15,21 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 수집 품질과 범위 · 0.2.6
+
+기본 분리 BOM 수집과 `ai-bom` / `domain-bom` 실행은 `collection-quality.json`과 `collection-quality.html`을 생성합니다. 단독 병합과 SPDX 전용 출력에는 생성하지 않습니다. HTML은 서버 없이 로컬에서 열 수 있습니다. 수치는 발견한 후보와 기록된 실패를 나타냅니다. 독립된 기준 목록이 없으면 전체 자산의 수집률은 측정 불가입니다.
+
+Linux는 wheel 메타데이터와 버전이 선언된 복사형 Python 모듈도 식별합니다. 이것만으로 설치 여부를 입증하지 않습니다. SaaSBOM은 허용된 nginx·Apache include, OpenAPI JSON과 앱 URL 선언을 읽으며 실제 사용 여부는 입증하지 않습니다. MBOM은 검사 범위의 지원 제조 JSON과 in-toto 빌드 증빙을 자동 발견합니다. 빌드 증빙에는 일치하는 로컬 산출물이 필요하며 서명 진위는 검증되지 않습니다.
+
+AI 탐색은 충분한 모델 근거가 있는 `settings.json`도 인식합니다. 모델 메타데이터 한도는 기본 32,768회이며 `--model-metadata-read-limit`로 최대 262,144회까지 지정할 수 있습니다. 하나의 로컬 `--model-dir`에서 단독 모델 파일 탐색을 이어가려면 상대 경로 `nextCursor`를 `ai-bom --model-start-after`에 전달합니다. 두 결과 폴더를 보존하고 진단을 확인하세요. 공유 탐색의 별도 시간·항목 제한은 유지됩니다.
+
+HBOM은 제공 가능한 macOS·Windows 물리·논리 CPU 수를 기록합니다. Linux CBOM은 20개 초과 묶음과 허용된 신뢰 저장소의 공개 인증서를 읽고 파싱·권한·크기 제한을 진단합니다. Windows My 저장소의 공개 인증서도 읽습니다. 개인키는 내보내지 않으며 PFX/P12는 공개 인증서 내보내기가 필요합니다. Linux OBOM은 파일 제외를 유지하면서 `/run` 프로세스·소켓 메타데이터를 관측하고 소유자 미확인 소켓을 보고합니다.
+
 
 [설치와 첫 실행](README.ko.md)
 
@@ -51,11 +62,11 @@ Linux에서는 `koda-bom`과 `koda-bom ai-bom`이 현재 보이는 마운트된 
 |---|---|---|---|
 | SBOM | 패키지·라이브러리 | 설치 앱 · system_profiler · Homebrew · pkg · package.json | 레지스트리 등록 앱·핫픽스 · Appx · EXE · package.json |
 | HBOM | DMI · PCI · USB · NVMe | 시스템·펌웨어 · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | 시스템·펌웨어 · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
-| CBOM | X.509 · SSH · TLS · JKS | 인증서 · System / System Roots | 인증서 · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| CBOM | X.509 · SSH · TLS · JKS | 인증서 · System / System Roots | 인증서 · LocalMachine (Root, CA, My) · CurrentUser (Root, CA, My) |
 | OBOM | /proc · systemd · TCP/UDP | 프로세스·서비스 · launchctl · PID · TCP/UDP | 프로세스·서비스 · Windows Services · PID · TCP/UDP |
 | AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
 | SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
-| MBOM | 입력 파일 필요 | 입력 파일 필요 | 입력 파일 필요 |
+| MBOM | Linux · JSON / in-toto | 입력 파일 필요 | 입력 파일 필요 |
 
 - **Linux**에서 호스트 루트(`/`)를 검사할 때도 컨테이너 네임스페이스, 장치 드라이버, 파일 읽기 권한에 따라 관측 범위가 달라집니다. 디렉터리·이미지 검사에는 실행 중인 호스트의 장치나 프로세스를 임의로 연결하지 않습니다.
 - **macOS**는 현재 세션의 launchd 작업과 접근 가능한 소켓을 연결합니다. 시스템 키체인의 공개 인증서만 조회합니다. **Windows**는 서비스 PID와 로컬 포트를 연결하고 컴퓨터 및 현재 사용자의 Root·CA 저장소를 확인합니다. 인증서 신뢰·폐기 상태를 검증하지 않으며 개인 키, 프로세스 인자, 소켓의 원본 IP 주소를 저장하지 않습니다.
@@ -110,7 +121,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | 부팅 시작 서비스 | systemd `*.wants`·`*.requires` 링크(서비스·소켓·타이머), 단위 파일·drop-in, cgroup v2·v1 실행 여부 | 첫 `ExecStart`만 사용. 상대 경로 실행 파일은 패키지와 연결하지 않음. 다른 slice의 서비스는 `stopped`로 보일 수 있음. SysV init 스크립트 미지원 |
 | 하드웨어 CPE | Intel Xeon·Core, AMD EPYC·Ryzen, Dell PowerEdge(장치·BIOS), Lenovo ThinkSystem(장치) | NVD 사전 명명을 따른 형식. 사전에 없는 모델은 일치하지 않을 수 있음. HPE·BMC는 미생성 |
 | 패키지 파일 무결성 | RPM·dpkg·apk DB에 해시가 있는 실행 파일·공유 라이브러리와 실제 파일의 비교 | 설정·ghost 파일 제외. 해시 예산(호스트 8 GiB, 컨테이너 1 GiB) 초과 시 부분 확인. prelink 바이너리는 오탐 가능. 불일치 원인은 별도 판단 |
-| 인증서·CBOM | 수집 범위의 PEM·DER X.509 인증서, SSH 호스트 공개키, 서명·공개키 알고리즘. `crypto-policies`와 `openssl.cnf`의 MinProtocol·CipherString·Ciphersuites·Groups 선언 | 주체·발급자 이름 미기록. JKS v1/v2의 공개 인증서와 엔트리 메타데이터를 읽고 별칭은 SHA-256으로 기록합니다. 암호화된 키 내용은 건너뛰며 저장소 무결성은 미검증으로 표시합니다. 개인키·PKCS#12 내용은 수집하지 않음. 배포판 신뢰 저장소와 20개 초과 번들 제외 |
+| CBOM | 20개 초과 번들과 허용된 신뢰 저장소의 공개 X.509 인증서, JKS 공개 엔트리, SSH 공개키와 암호 설정 선언을 수집합니다. 파싱·접근·크기 제한을 보고합니다. Windows는 Root·CA·My 공개 인증서 저장소를 포함합니다. 개인키는 내보내지 않으며 PFX/P12는 공개 인증서 내보내기가 필요합니다. | — |
 | 커널 | 현재 uname, 설치 커널 이미지·모듈, vermagic, RPM 버전 | 설치된 옛 커널과 실제 부팅 커널 구분. 모듈 미관측은 내장 기능 부재를 뜻하지 않음 |
 | 라이브패치 | Linux livepatch sysfs, Oracle raw Ksplice stage, 선택 실행 helper의 Ksplice·Uptrack·Canonical 상태 보고 | 관측과 클라이언트 보고 구분. 부팅·커널·시간이 다른 증거는 적용 상태로 사용하지 않음. CVE 취약성 자동판정 없음 |
 | Java | JDK/JRE release, JAR/WAR/EAR manifest·Maven 메타데이터 | 식별정보 제거·수정된 shaded archive는 부분 식별 가능 |

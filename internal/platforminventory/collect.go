@@ -150,7 +150,7 @@ func parseWindows(raw []byte) ([]model.Asset, error) {
 		a := asset(kind, name, value(r, "version"), "windows-cim-registry", value(r, "identity")+"\x00"+name+"\x00"+value(r, "version"))
 		a.Vendor = value(r, "vendor")
 		a.Model = value(r, "model")
-		for _, key := range []string{"build", "architecture", "hotfixId", "installedOn", "category", "capacity", "speed", "memoryType", "interfaceType", "driverVersion", "driverDate"} {
+		for _, key := range []string{"build", "architecture", "hotfixId", "installedOn", "category", "capacity", "speed", "memoryType", "interfaceType", "driverVersion", "driverDate", "physicalCores", "logicalCores"} {
 			if v := value(r, key); v != "" {
 				a.Properties[key] = v
 			}

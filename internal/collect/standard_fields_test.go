@@ -154,3 +154,27 @@ func TestCompanionFilesShareOneSerialNumber(t *testing.T) {
 		t.Fatalf("%s %s", a.SerialNumber, b.SerialNumber)
 	}
 }
+
+func TestPythonObservationStatesSurviveEncoding(t *testing.T) {
+	for _, collector := range []string{pythonWheelCollector, pythonSourceCollector} {
+		raw := []byte(`{"bom-ref":"p","type":"library","name":"example","version":"1","properties":[{"name":"syft:package:foundBy","value":"` + collector + `"}]}`)
+		got, _, err := standardizeComponent(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var obj map[string]any
+		if err := json.Unmarshal(got, &obj); err != nil {
+			t.Fatal(err)
+		}
+		seen := false
+		for _, p := range obj["properties"].([]any) {
+			v := p.(map[string]any)
+			if v["name"] == "koda:component:installation" && v["value"] == "not-established" {
+				seen = true
+			}
+		}
+		if !seen {
+			t.Fatalf("missing installation observation %s", got)
+		}
+	}
+}

@@ -15,10 +15,21 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 采集质量与范围 · 0.2.6
+
+默认的分离BOM采集及 `ai-bom` / `domain-bom` 会生成 `collection-quality.json` 和 `collection-quality.html`。单独合并和仅SPDX输出不生成这些报告。HTML可直接在本地打开。计数表示已发现候选项和记录的失败。没有独立基准清单时，全部资产的采集率未知。
+
+Linux还识别wheel元数据和声明版本的复制式Python模块，但这些证据不能证明已安装。SaaSBOM读取允许范围内的nginx/Apache include、OpenAPI JSON及应用URL声明，不能证明实际使用。MBOM自动发现扫描范围内支持的制造JSON和in-toto构建证据。构建证据必须匹配本地产物，签名真实性仍未验证。
+
+AI采集支持具有充分模型证据的 `settings.json`。元数据读取默认限制32,768次，可用 `--model-metadata-read-limit` 设置至262,144次。要继续单个本地 `--model-dir` 中的独立模型文件采集，将相对路径 `nextCursor` 传给 `ai-bom --model-start-after`。请保留两次结果并检查诊断。共享存储仍有独立的时间和条目限制。
+
+HBOM记录可获得的macOS和Windows物理、逻辑CPU数。Linux CBOM读取超过20张证书的包及允许的信任库，并报告解析、权限和大小限制。Windows也读取My库中的公开证书。不导出私钥，PFX/P12需要导出公开证书。Linux OBOM保留文件排除规则，同时观测 `/run` 进程和套接字元数据并报告未知所有者。
+
 
 
 `domain-bom` 读取本地证据和产物，生成 `saasbom.cdx.json`、`aibom.cdx.json` 和 `mbom.cdx.json`。`--cyclonedx-17` 增加1.7版本。`scan` 接受相同的证据选项。默认主机采集将7种独立BOM保存到 `boms/`，合并结果为 `bom.cdx.json`。

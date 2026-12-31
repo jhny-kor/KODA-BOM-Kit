@@ -15,10 +15,21 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Chất lượng và phạm vi thu thập · 0.2.6
+
+Quét mặc định với BOM riêng và `ai-bom` / `domain-bom` tạo `collection-quality.json` và `collection-quality.html`. Hợp nhất riêng và đầu ra chỉ SPDX không tạo báo cáo này. Mở HTML trực tiếp trên máy. Số liệu mô tả ứng viên đã thấy và lỗi đã ghi nhận. Chưa thể xác định độ bao phủ toàn bộ khi không có danh mục độc lập.
+
+Linux nhận diện siêu dữ liệu wheel và mô-đun Python được sao chép có khai báo phiên bản. Điều này không chứng minh đã cài đặt. SaaSBOM đọc include nginx/Apache trong phạm vi cho phép, OpenAPI JSON và URL ứng dụng khai báo, không chứng minh đang sử dụng. MBOM phát hiện JSON sản xuất được hỗ trợ và bằng chứng in-toto trong phạm vi quét. Bằng chứng xây dựng cần sản phẩm cục bộ khớp, chữ ký vẫn chưa được xác minh.
+
+AI hỗ trợ `settings.json` có đủ bằng chứng mô hình. Giới hạn mặc định là 32.768 lần đọc, tối đa 262.144 qua `--model-metadata-read-limit`. Để tiếp tục tệp mô hình độc lập trong một `--model-dir` cục bộ, truyền `nextCursor` tương đối vào `ai-bom --model-start-after`. Giữ cả hai kết quả và xem chẩn đoán. Vùng chia sẻ vẫn có giới hạn thời gian và số mục riêng.
+
+HBOM ghi số lõi CPU vật lý và logic trên macOS, Windows khi có dữ liệu. CBOM Linux đọc bó hơn 20 chứng chỉ và kho tin cậy được phép, báo lỗi phân tích, quyền và kích thước. Windows cũng đọc chứng chỉ công khai trong My. Không xuất khóa riêng, PFX/P12 cần bản xuất chứng chỉ công khai. OBOM Linux quan sát tiến trình và socket trong `/run`, giữ loại trừ tệp và báo socket chưa rõ chủ sở hữu.
+
 
 [Cài đặt và chạy lần đầu](README.vi.md)
 
@@ -51,11 +62,11 @@ BOM trống cho biết chưa thu được bằng chứng. Tài sản vẫn có t
 |---|---|---|---|
 | SBOM | Gói và thư viện | Ứng dụng · system_profiler · Homebrew · pkg · package.json | Ứng dụng trong Registry và bản vá · Appx · EXE · package.json |
 | HBOM | DMI · PCI · USB · NVMe | Hệ thống và phần sụn · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | Hệ thống và phần sụn · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
-| CBOM | X.509 · SSH · TLS · JKS | Chứng chỉ · System / System Roots | Chứng chỉ · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| CBOM | X.509 · SSH · TLS · JKS | Chứng chỉ · System / System Roots | Chứng chỉ · LocalMachine (Root, CA, My) · CurrentUser (Root, CA, My) |
 | OBOM | /proc · systemd · TCP/UDP | Tiến trình và dịch vụ · launchctl · PID · TCP/UDP | Tiến trình và dịch vụ · Windows Services · PID · TCP/UDP |
 | AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
 | SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
-| MBOM | Cần tệp đầu vào | Cần tệp đầu vào | Cần tệp đầu vào |
+| MBOM | Linux · JSON / in-toto | Cần tệp đầu vào | Cần tệp đầu vào |
 
 **macOS · Windows**
 
@@ -81,7 +92,7 @@ Quét `/` với thiết lập mặc định tạo các tài liệu riêng trong 
 | OBOM | Quan hệ giữa máy chủ, container, tiến trình, tệp thực thi, gói và socket, trạng thái kích hoạt của systemd, đích kết nối TCP ra ngoài theo tiến trình, timer systemd, tác vụ cron và quy tắc tường lửa được khai báo | JSON Kubernetes cùng cụm cho Pod/workload/Service/Ingress, nhãn triển khai và `--network-evidence` khớp máy chủ |
 | SaaSBOM | Đặc tả dịch vụ/OpenAPI tạo `saasbom.cdx.json`. Đồng thời đọc OpenAPI YAML và backend khai báo trong cấu hình nginx, Apache, HAProxy | Bằng chứng từ nhà cung cấp, danh mục hoặc API, quan hệ bên ngoài, xác thực, ranh giới tin cậy và phân loại luồng dữ liệu |
 | AI-BOM | Cấu hình cục bộ, lượng tử hóa và ngữ cảnh, chỉ mục trọng số, phần đầu/kích thước GGUF và safetensors, lớp Ollama. Tệp chỉ định tường minh được tính SHA-256 toàn tệp. Kết quả là `aibom.cdx.json`. Ngoài ra còn phần đầu ONNX, mức an toàn import pickle của PyTorch, thẻ mô hình và ref bộ đệm Hugging Face, mô hình mà máy chủ mô hình chỉ định khi khởi động | Định danh, phiên bản, trọng số, phả hệ mô hình, thẻ mô hình, giấy phép, nguồn dữ liệu huấn luyện và đánh giá |
-| MBOM | Nguồn gốc SLSA khớp sản phẩm hoặc lắp ráp/kiểm thử vật lý theo khai báo hay báo cáo, ghi vào `formulation` trong `mbom.cdx.json` | Các bước, công cụ, đầu vào, đầu ra và hồ sơ thực thi của CI hoặc lịch sử lắp ráp, sản xuất và kiểm tra của nhà sản xuất |
+| MBOM | Linux · JSON / in-toto | Các bước, công cụ, đầu vào, đầu ra và hồ sơ thực thi của CI hoặc lịch sử lắp ráp, sản xuất và kiểm tra của nhà sản xuất |
 
 ## Các lớp thu thập
 
@@ -104,7 +115,7 @@ Quét `/` với thiết lập mặc định tạo các tài liệu riêng trong 
 | Dịch vụ khởi động | Quan hệ wants/requires của systemd, unit/drop-in và cgroup v1/v2. Chỉ xét ExecStart đầu tiên. Đường dẫn tệp thực thi tương đối không được gắn với gói. Slice tùy chỉnh có thể hiển thị là dừng. Chưa hỗ trợ SysV. Timer đã bật ghi lịch `On*` và dịch vụ mà nó khởi động. |
 | CPE phần cứng | Intel Xeon/Core, AMD EPYC/Ryzen, thiết bị và BIOS Dell PowerEdge, thiết bị Lenovo ThinkSystem nằm trong mẫu hỗ trợ. Thiếu mục từ điển hoặc mẫu có thể khiến việc đối chiếu thất bại. Bỏ trống CPE HPE/BMC. |
 | Toàn vẹn gói | Giá trị băm của tệp thực thi và thư viện trong cơ sở dữ liệu RPM/dpkg/apk. Bỏ qua tệp cấu hình và tệp ghost. Hạn mức 8 GiB mỗi máy và 1 GiB mỗi container. prelink có thể gây sai lệch giả. |
-| CBOM/chứng thư | X.509 dạng PEM/DER, khóa công khai, thuật toán, chuỗi công khai JKS v1/v2 và băm bí danh. Bỏ qua nội dung khóa được mã hóa, chưa xác minh toàn vẹn JKS. Không thu tên chủ thể/tổ chức phát hành, khóa riêng, nội dung PKCS#12, kho tin cậy của bản phân phối và gói hơn 20 chứng thư. Có ghi khóa công khai máy chủ SSH. `crypto-policies` và MinProtocol/CipherString/Ciphersuites/Groups trong `openssl.cnf` được ghi dưới dạng khai báo, không phân giải `.include` và việc kích hoạt section. |
+| CBOM | Thu thập chứng chỉ X.509 công khai, gói trên 20 chứng chỉ và kho được phép, mục công khai JKS, khóa công khai SSH và cấu hình mật mã khai báo. Báo giới hạn phân tích, truy cập và kích thước. Windows gồm Root, CA và My. Không xuất khóa riêng. PFX/P12 cần xuất chứng chỉ công khai. |
 | Nhân | uname, ảnh và mô-đun đã cài, vermagic, phiên bản RPM. Phân biệt nhân đang chạy với nhân đã cài. Tính năng tích hợp trong nhân có thể không để lại bằng chứng mô-đun riêng. |
 | Vá nóng | Linux livepatch sysfs, stage của Oracle raw Ksplice và báo cáo tùy chọn từ Ksplice/Uptrack/Canonical. Bằng chứng áp dụng mất hiệu lực khi sai lần khởi động, nhân hoặc thời gian. Việc xác định CVE có áp dụng hay không cần phân tích riêng. |
 | Java | Tệp release của JDK/JRE, manifest JAR/WAR/EAR và siêu dữ liệu Maven. Siêu dữ liệu của thư viện được đóng gói lại có thể đã bị sửa hoặc loại bỏ, làm hạn chế nhận diện. |

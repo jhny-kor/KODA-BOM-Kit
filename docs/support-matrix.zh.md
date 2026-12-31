@@ -15,10 +15,21 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 采集质量与范围 · 0.2.6
+
+默认的分离BOM采集及 `ai-bom` / `domain-bom` 会生成 `collection-quality.json` 和 `collection-quality.html`。单独合并和仅SPDX输出不生成这些报告。HTML可直接在本地打开。计数表示已发现候选项和记录的失败。没有独立基准清单时，全部资产的采集率未知。
+
+Linux还识别wheel元数据和声明版本的复制式Python模块，但这些证据不能证明已安装。SaaSBOM读取允许范围内的nginx/Apache include、OpenAPI JSON及应用URL声明，不能证明实际使用。MBOM自动发现扫描范围内支持的制造JSON和in-toto构建证据。构建证据必须匹配本地产物，签名真实性仍未验证。
+
+AI采集支持具有充分模型证据的 `settings.json`。元数据读取默认限制32,768次，可用 `--model-metadata-read-limit` 设置至262,144次。要继续单个本地 `--model-dir` 中的独立模型文件采集，将相对路径 `nextCursor` 传给 `ai-bom --model-start-after`。请保留两次结果并检查诊断。共享存储仍有独立的时间和条目限制。
+
+HBOM记录可获得的macOS和Windows物理、逻辑CPU数。Linux CBOM读取超过20张证书的包及允许的信任库，并报告解析、权限和大小限制。Windows也读取My库中的公开证书。不导出私钥，PFX/P12需要导出公开证书。Linux OBOM保留文件排除规则，同时观测 `/run` 进程和套接字元数据并报告未知所有者。
+
 
 [安装与首次运行](README.zh.md)
 
@@ -51,11 +62,11 @@ macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platfo
 |---|---|---|---|
 | SBOM | 软件包与库 | 应用 · system_profiler · Homebrew · pkg · package.json | 注册表应用与补丁 · Appx · EXE · package.json |
 | HBOM | DMI · PCI · USB · NVMe | 系统与固件 · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | 系统与固件 · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
-| CBOM | X.509 · SSH · TLS · JKS | 证书 · System / System Roots | 证书 · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| CBOM | X.509 · SSH · TLS · JKS | 证书 · System / System Roots | 证书 · LocalMachine (Root, CA, My) · CurrentUser (Root, CA, My) |
 | OBOM | /proc · systemd · TCP/UDP | 进程与服务 · launchctl · PID · TCP/UDP | 进程与服务 · Windows Services · PID · TCP/UDP |
 | AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
 | SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
-| MBOM | 需要输入文件 | 需要输入文件 | 需要输入文件 |
+| MBOM | Linux · JSON / in-toto | 需要输入文件 | 需要输入文件 |
 
 **macOS · Windows**
 
@@ -81,7 +92,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | OBOM | 主机/容器/进程/文件/包/套接字关系及systemd、每个进程的外部TCP连接目标、systemd定时器、cron任务、防火墙配置声明 | 同集群Pod/workload/Service/Ingress JSON、部署标签、主机身份匹配的 `--network-evidence` |
 | SaaSBOM | 服务规范/OpenAPI生成 `saasbom.cdx.json`。也读取OpenAPI YAML及nginx/Apache/HAProxy配置中声明的后端 | 提供者/目录/API、外部依赖、认证、信任边界、分类数据流 |
 | AI-BOM | 本地配置、量化/上下文、权重索引、GGUF/safetensors头/大小、Ollama层。明确产物的完整SHA-256。`aibom.cdx.json`。另观测ONNX头、PyTorch pickle导入安全性、Hugging Face模型卡/缓存ref、模型服务器启动时指定的模型 | 模型身份/修订/权重、谱系、模型卡/许可证、训练/评估来源 |
-| MBOM | 匹配SLSA或物理组装/测试声明生成 `mbom.cdx.json` 的 `formulation` | CI步骤/工具/输入输出/执行记录，制造工艺/检验历史 |
+| MBOM | Linux · JSON / in-toto | CI步骤/工具/输入输出/执行记录，制造工艺/检验历史 |
 
 ## 各层采集
 
@@ -104,7 +115,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | 启动服务 | systemd wants/requires、unit/drop-in、cgroup v1/v2。只取首个ExecStart，相对路径不关联包，自定义slice可能显示停止。SysV不支持。已启用的定时器记录 `On*` 计划和其启动的服务 |
 | 硬件CPE | Intel Xeon/Core、AMD EPYC/Ryzen、Dell PowerEdge设备/BIOS、Lenovo ThinkSystem设备。字典/型号缺失可导致不匹配。省略HPE/BMC |
 | 包完整性 | RPM/dpkg/apk可执行文件/库哈希，排除配置/ghost。主机8 GiB、容器1 GiB。prelink可能产生误报 |
-| CBOM/证书 | PEM/DER、公钥/算法、JKS v1/v2公开链/别名哈希。跳过加密密钥，JKS完整性未验证。排除主体/签发者名、私钥、PKCS#12内容、发行版信任库及超过20证书的文件。另记录SSH主机公钥。`crypto-policies` 和 `openssl.cnf` 的MinProtocol/CipherString/Ciphersuites/Groups作为声明记录，不解析 `.include` 和节的启用 |
+| CBOM | 收集超过20张的公开X.509证书包、允许的信任库、JKS公开条目、SSH公钥及加密设置声明。报告解析、访问和大小限制。Windows包含Root、CA和My公开证书库。不导出私钥，PFX/P12需要导出公开证书。 |
 | 内核 | uname、安装镜像/模块、vermagic、RPM版。区分运行与已安装内核，未见模块可能因为功能内置 |
 | 热补丁 | livepatch sysfs、Oracle raw Ksplice、可选Ksplice/Uptrack/Canonical helper。启动/内核/时间不匹配的证据不能证明生效。CVE需单独分析 |
 | Java | JDK/JRE release、JAR/WAR/EAR manifest和Maven。shaded元数据被删改时只能部分识别 |

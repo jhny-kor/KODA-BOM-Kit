@@ -60,6 +60,19 @@ def main(binary):
                         "--model-artifact", f["weights"], "--provenance", f["provenance"],
                         "--provenance-artifact", f["artifact"]], "extra")
         for root in (bare, enriched):
+            quality = read_document(root / 'collection-quality.json')
+            require(len(quality['profiles']) == 7, 'quality profiles')
+            for item in quality['profiles']:
+                profile = root / 'boms' / (item['kind'] + '.cdx.json')
+                require(item['coveragePercent'] is None, 'unknown population')
+                require((item['state'] == 'not_generated') == (not profile.exists()), 'profile status')
+                if profile.exists():
+                    doc = read_document(profile)
+                    for key in ('components', 'services', 'formulation'):
+                        require(item['formulations' if key == 'formulation' else key] == len(doc.get(key, [])), key)
+            for ext in ('json', 'html'):
+                filename = 'collection-quality.' + ext
+                require((root / filename).stat().st_size and filename in (root / 'SHA256SUMS').read_text(), filename)
             dual = root == enriched
             out = "dual" if dual else "single"
             args = ["bom-merge", "--set", root / "boms", "--output-dir", out]

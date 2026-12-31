@@ -15,21 +15,32 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.vi.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
 <!-- /koda-doc-nav -->
 
+## Chất lượng và phạm vi thu thập · 0.2.6
+
+Quét mặc định với BOM riêng và `ai-bom` / `domain-bom` tạo `collection-quality.json` và `collection-quality.html`. Hợp nhất riêng và đầu ra chỉ SPDX không tạo báo cáo này. Mở HTML trực tiếp trên máy. Số liệu mô tả ứng viên đã thấy và lỗi đã ghi nhận. Chưa thể xác định độ bao phủ toàn bộ khi không có danh mục độc lập.
+
+Linux nhận diện siêu dữ liệu wheel và mô-đun Python được sao chép có khai báo phiên bản. Điều này không chứng minh đã cài đặt. SaaSBOM đọc include nginx/Apache trong phạm vi cho phép, OpenAPI JSON và URL ứng dụng khai báo, không chứng minh đang sử dụng. MBOM phát hiện JSON sản xuất được hỗ trợ và bằng chứng in-toto trong phạm vi quét. Bằng chứng xây dựng cần sản phẩm cục bộ khớp, chữ ký vẫn chưa được xác minh.
+
+AI hỗ trợ `settings.json` có đủ bằng chứng mô hình. Giới hạn mặc định là 32.768 lần đọc, tối đa 262.144 qua `--model-metadata-read-limit`. Để tiếp tục tệp mô hình độc lập trong một `--model-dir` cục bộ, truyền `nextCursor` tương đối vào `ai-bom --model-start-after`. Giữ cả hai kết quả và xem chẩn đoán. Vùng chia sẻ vẫn có giới hạn thời gian và số mục riêng.
+
+HBOM ghi số lõi CPU vật lý và logic trên macOS, Windows khi có dữ liệu. CBOM Linux đọc bó hơn 20 chứng chỉ và kho tin cậy được phép, báo lỗi phân tích, quyền và kích thước. Windows cũng đọc chứng chỉ công khai trong My. Không xuất khóa riêng, PFX/P12 cần bản xuất chứng chỉ công khai. OBOM Linux quan sát tiến trình và socket trong `/run`, giữ loại trừ tệp và báo socket chưa rõ chủ sở hữu.
+
+
 <p align="center"><strong>Linux · macOS · Windows — Cả ba hệ điều hành đều tạo bảy BOM và một bản hợp nhất.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><b>Tải v0.2.5</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><b>Tải v0.2.6</b></a> ·
   Tác giả gốc <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Kho mã chính thức</a>
 </p>
 
-> **[KODA BOM Kit 0.2.5](collector-guide.vi.md)** — So sánh kết quả, ghi nhận dữ liệu NVIDIA, ký ngoại tuyến và tiếp tục tính hàm băm trọng số mô hình.
+> **[KODA BOM Kit 0.2.6](collector-guide.vi.md)** — So sánh kết quả, ghi nhận dữ liệu NVIDIA, ký ngoại tuyến và tiếp tục tính hàm băm trọng số mô hình.
 
 ## Cài đặt từ GitHub
 
@@ -69,8 +80,8 @@ koda-bom
 
 | OS | `bom-output/<run>/` |
 |---|---|
-| Quét máy Linux | `bom.cdx.json` · `boms/` · `collection.json` |
-| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` |
+| Quét máy Linux | `bom.cdx.json` · `boms/` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
+| macOS / Windows | `bom.cdx.json` · `boms/` · `assets.json` · `collection.json` · `collection-quality.json` · `collection-quality.html` |
 
 Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
 
@@ -91,7 +102,7 @@ Tải gói nén Linux amd64 cùng tệp SHA-256 tương ứng. Chép cả hai v�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.5-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.6-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -114,7 +125,7 @@ Dòng cuối hiển thị đường dẫn đến thư mục vừa tạo trong `b
 | `boms/obom.cdx.json` | Quan hệ quan sát được giữa dịch vụ, tiến trình, socket và gói phần mềm |
 | `boms/aibom.cdx.json` | Tệp mô hình cục bộ, trọng số và siêu dữ liệu được cung cấp |
 | `boms/saasbom.cdx.json` | Dịch vụ được mô tả trong tài liệu OpenAPI hoặc bản kê dịch vụ, và backend khai báo trong cấu hình proxy |
-| `boms/mbom.cdx.json` | Quy trình sản xuất và biên dịch có bằng chứng đi kèm |
+| `boms/mbom.cdx.json` | phát hiện JSON sản xuất được hỗ trợ và bằng chứng in-toto trong phạm vi quét. Bằng chứng xây dựng cần sản phẩm cục bộ khớp, chữ ký vẫn chưa được xác minh. |
 
 Một bảng kê có thể trống nếu máy chủ không có bằng chứng tương ứng. Xem trạng thái bằng chứng và `collection.json` để biết lý do. Gửi một tệp `sbom.cdx.json` (khuyến nghị) hoặc `sbom.spdx.json` ở cấp cao nhất tới Tracker; xem [giới hạn đăng ký vào Tracker](collector-guide.vi.md#đăng-ký-vào-tracker). Định dạng mặc định là CycloneDX 1.6 và SPDX 2.3. Thêm `--cyclonedx-17` để tạo cả CycloneDX 1.7.
 
@@ -122,7 +133,7 @@ Một bảng kê có thể trống nếu máy chủ không có bằng chứng t�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.5-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.6-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

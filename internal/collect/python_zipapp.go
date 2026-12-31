@@ -31,7 +31,7 @@ func collectPythonZipapps(ctx context.Context, inventory *sbom.SBOM, plan localf
 	defer root.Close()
 	for _, name := range plan.Paths {
 		extension := strings.ToLower(path.Ext(name))
-		if extension != ".pyz" && extension != ".pex" {
+		if extension != ".pyz" && extension != ".pex" && extension != ".whl" {
 			continue
 		}
 		if err := ctx.Err(); err != nil {
@@ -57,6 +57,10 @@ func collectPythonZipapps(ctx context.Context, inventory *sbom.SBOM, plan localf
 			continue
 		}
 		for _, entry := range entries {
+			if extension == ".whl" {
+				entry.FoundBy = pythonWheelCollector
+				entry.SetID()
+			}
 			inventory.Artifacts.Packages.Add(entry)
 		}
 	}

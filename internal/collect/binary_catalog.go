@@ -304,9 +304,12 @@ func DeployedCollectionIssues(inventory *sbom.SBOM, root string) []model.Issue {
 				seen[task] = true
 				continue
 			}
-			if (isDeployedCollector(task) || task == javaDeploymentSource || task == pythonZipappCollector || task == appBundleCollector) && !seen[task] {
+			if (isDeployedCollector(task) || task == javaDeploymentSource || task == pythonZipappCollector || task == pythonSourceCollector || task == appBundleCollector) && !seen[task] {
 				seen[task] = true
 				code, detail := "deployment_metadata_unreadable", "installed software metadata could not be read within collection limits"
+				if task == pythonSourceCollector {
+					code, detail = "source_metadata_unreadable", "Python source identity could not be inspected within collection limits"
+				}
 				if isBinaryCollector(task) {
 					code, detail = "binary_metadata_unreadable", "embedded binary dependency metadata could not be read within collection limits"
 				}

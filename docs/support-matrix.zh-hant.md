@@ -15,10 +15,21 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 收集品質與範圍 · 0.2.6
+
+預設的個別BOM收集及 `ai-bom` / `domain-bom` 會產生 `collection-quality.json` 和 `collection-quality.html`。單獨合併與僅SPDX輸出不產生這些報告。HTML可直接在本機開啟。計數表示已發現候選項與記錄的失敗。沒有獨立基準清單時，全部資產的收集率未知。
+
+Linux也識別wheel中繼資料與宣告版本的複製式Python模組，但這些證據不能證明已安裝。SaaSBOM讀取允許範圍內的nginx/Apache include、OpenAPI JSON及應用程式URL宣告，不能證明實際使用。MBOM自動發現掃描範圍內支援的製造JSON與in-toto建置證據。建置證據必須匹配本機產物，簽章真實性仍未驗證。
+
+AI收集支援具有充分模型證據的 `settings.json`。中繼資料讀取預設限制32,768次，可用 `--model-metadata-read-limit` 設定至262,144次。要繼續單一本機 `--model-dir` 中的獨立模型檔案收集，將相對路徑 `nextCursor` 傳給 `ai-bom --model-start-after`。請保留兩次結果並檢查診斷。共用儲存仍有獨立的時間與項目限制。
+
+HBOM記錄可取得的macOS和Windows實體、邏輯CPU數。Linux CBOM讀取超過20張憑證的包與允許的信任庫，並報告解析、權限和大小限制。Windows也讀取My庫中的公開憑證。不匯出私密金鑰，PFX/P12需要匯出公開憑證。Linux OBOM保留檔案排除規則，同時觀測 `/run` 程序與通訊端中繼資料並報告未知擁有者。
+
 
 [安裝與首次執行](README.zh-hant.md)
 
@@ -51,11 +62,11 @@ macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `pla
 |---|---|---|---|
 | SBOM | 套件與程式庫 | 應用程式 · system_profiler · Homebrew · pkg · package.json | 登錄檔中的應用程式與修補程式 · Appx · EXE · package.json |
 | HBOM | DMI · PCI · USB · NVMe | 系統與韌體 · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | 系統與韌體 · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
-| CBOM | X.509 · SSH · TLS · JKS | 憑證 · System / System Roots | 憑證 · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| CBOM | X.509 · SSH · TLS · JKS | 憑證 · System / System Roots | 憑證 · LocalMachine (Root, CA, My) · CurrentUser (Root, CA, My) |
 | OBOM | /proc · systemd · TCP/UDP | 處理程序與服務 · launchctl · PID · TCP/UDP | 處理程序與服務 · Windows Services · PID · TCP/UDP |
 | AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
 | SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
-| MBOM | 需要輸入檔案 | 需要輸入檔案 | 需要輸入檔案 |
+| MBOM | Linux · JSON / in-toto | 需要輸入檔案 | 需要輸入檔案 |
 
 **macOS · Windows**
 
@@ -81,7 +92,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | OBOM | 主機/容器/進程/文件/包/套接字關係及systemd、每個進程的外部TCP連接目標、systemd定時器、cron任務、防火牆配置聲明 | 同集群Pod/workload/Service/Ingress JSON、部署標籤、主機身份匹配的 `--network-evidence` |
 | SaaSBOM | 服務規範/OpenAPI生成 `saasbom.cdx.json`。也讀取OpenAPI YAML及nginx/Apache/HAProxy配置中聲明的後端 | 提供者/目錄/API、外部依賴、認證、信任邊界、分類數據流 |
 | AI-BOM | 本地配置、量化/上下文、權重索引、GGUF/safetensors頭/大小、Ollama層。明確產物的完整SHA-256。`aibom.cdx.json`。另觀測ONNX頭、PyTorch pickle導入安全性、Hugging Face模型卡/緩存ref、模型服務器啓動時指定的模型 | 模型身份/修訂/權重、譜系、模型卡/許可證、訓練/評估來源 |
-| MBOM | 匹配SLSA或物理組裝/測試聲明生成 `mbom.cdx.json` 的 `formulation` | CI步驟/工具/輸入輸出/執行記錄，製造工藝/檢驗歷史 |
+| MBOM | Linux · JSON / in-toto | CI步驟/工具/輸入輸出/執行記錄，製造工藝/檢驗歷史 |
 
 ## 各層採集
 
@@ -104,7 +115,7 @@ koda-bom platform-inventory --output-dir ./bom-output --model-evidence model.jso
 | 啓動服務 | systemd wants/requires、unit/drop-in、cgroup v1/v2。只取首個ExecStart，相對路徑不關聯包，自定義slice可能顯示停止。SysV不支持。已啓用的定時器記錄 `On*` 計劃和其啓動的服務 |
 | 硬件CPE | Intel Xeon/Core、AMD EPYC/Ryzen、Dell PowerEdge設備/BIOS、Lenovo ThinkSystem設備。字典/型號缺失可導致不匹配。省略HPE/BMC |
 | 包完整性 | RPM/dpkg/apk可執行文件/庫哈希，排除配置/ghost。主機8 GiB、容器1 GiB。prelink可能產生誤報 |
-| CBOM/證書 | PEM/DER、公鑰/算法、JKS v1/v2公開鏈/別名哈希。跳過加密密鑰，JKS完整性未驗證。排除主體/簽發者名、私鑰、PKCS#12內容、發行版信任庫及超過20證書的文件。另記錄SSH主機公鑰。`crypto-policies` 和 `openssl.cnf` 的MinProtocol/CipherString/Ciphersuites/Groups作為聲明記錄，不解析 `.include` 和節的啓用 |
+| CBOM | 收集超過20張的公開X.509憑證包、允許的信任庫、JKS公開項目、SSH公開金鑰與加密設定宣告。報告解析、存取和大小限制。Windows包含Root、CA和My公開憑證庫。不匯出私密金鑰，PFX/P12需要匯出公開憑證。 |
 | 內核 | uname、安裝鏡像/模塊、vermagic、RPM版。區分運行與已安裝內核，未見模塊可能因為功能內置 |
 | 熱補丁 | livepatch sysfs、Oracle raw Ksplice、可選Ksplice/Uptrack/Canonical helper。啓動/內核/時間不匹配的證據不能證明生效。CVE需單獨分析 |
 | Java | JDK/JRE release、JAR/WAR/EAR manifest和Maven。shaded元數據被刪改時只能部分識別 |

@@ -108,7 +108,15 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
 	connections := map[uint64]model.Connection{}
 	owners := socketOwner{ctx: ctx, root: root, out: out, sockets: listeningSockets(root, out, os.Getpid(), connections), connections: connections, owned: map[uint64]bool{}, budget: maxSocketFDs}
-	defer func() { out.UnattributedSockets = owners.unattributed() }()
+	defer func() {
+		out.UnattributedSockets = owners.unattributed()
+		if len(out.UnattributedSockets) > 0 {
+			if out.Status != "failed" {
+				out.Status = "partial"
+			}
+			out.Issues = append(out.Issues, model.Issue{Collector: "host-context", Status: "incomplete", Code: "socket_owner_unobserved", Observed: int64(len(out.UnattributedSockets)), Message: "listening sockets have no observed process owner"})
+		}
+	}()
 	cgroups := newCgroupReader(root)
 	initName, _ := readBounded(root, "proc/1/comm")
 	systemdHost := strings.TrimSpace(string(initName)) == "systemd"
@@ -139,28 +147,32 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 		initialExecutable := exe
 		executableDeleted := strings.HasSuffix(exe, " (deleted)")
 		exe = safeRuntimePath(exe)
-		if exe == "" || blocked(exe, denied) {
+		metadataOnly := blocked(exe, denied)
+		if exe == "" || (metadataOnly && !runtimeMetadataOnly(exe, denied)) {
 			continue
 		}
+
 		link := model.ProcessLink{PID: pid, Executable: exe, ExecutableDeleted: executableDeleted}
 		link.ListeningSockets, link.OutboundConnections = owners.process(prefix)
-		if data, err := readBounded(root, prefix+"/maps"); err == nil {
-			link.Libraries = parseMaps(string(data), denied)
-			link.FilesystemComparable = sameProcessFilesystem(root, prefix)
-			link.RuntimeFiles = runtimeFiles(root, string(data), denied, link.FilesystemComparable)
-			if len(link.Libraries) >= maxLibraries || len(link.RuntimeFiles) >= maxLibraries {
-				issue(out, "incomplete", prefix+"/maps", "process shared-library count limit reached")
-			}
-		} else if !os.IsNotExist(err) {
-			issue(out, statusFor(err), prefix+"/maps", "process library links unavailable")
-		}
 		var tlsConfig *model.TLSConfiguration
-		if data, err := readBounded(root, prefix+"/cmdline"); err == nil {
-			link.InstallHints = parseInstallHints(string(data), denied)
-			link.ModelReferences, link.ModelPathReferences = modelReferenceEvidence(string(data), denied)
-			link.ModelRuntime = parseModelRuntime(string(data))
-			if link.FilesystemComparable && !link.ExecutableDeleted {
-				tlsConfig = runtimeTLSConfig(string(data), link.Executable)
+		if !metadataOnly {
+			if data, err := readBounded(root, prefix+"/maps"); err == nil {
+				link.Libraries = parseMaps(string(data), denied)
+				link.FilesystemComparable = sameProcessFilesystem(root, prefix)
+				link.RuntimeFiles = runtimeFiles(root, string(data), denied, link.FilesystemComparable)
+				if len(link.Libraries) >= maxLibraries || len(link.RuntimeFiles) >= maxLibraries {
+					issue(out, "incomplete", prefix+"/maps", "process shared-library count limit reached")
+				}
+			} else if err != nil && !os.IsNotExist(err) {
+				issue(out, statusFor(err), prefix+"/maps", "process library links unavailable")
+			}
+			if data, err := readBounded(root, prefix+"/cmdline"); err == nil {
+				link.InstallHints = parseInstallHints(string(data), denied)
+				link.ModelReferences, link.ModelPathReferences = modelReferenceEvidence(string(data), denied)
+				link.ModelRuntime = parseModelRuntime(string(data))
+				if link.FilesystemComparable && !link.ExecutableDeleted {
+					tlsConfig = runtimeTLSConfig(string(data), link.Executable)
+				}
 			}
 		}
 		credentials := processCredentials(root, prefix)
@@ -253,4 +265,19 @@ func parseInstallHints(data string, denied []string) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// Runtime links under /run remain observable through procfs. Their files,
+// mappings and arguments remain outside filesystem collection. Additional
+// operator or mount exclusions continue to apply.
+func runtimeMetadataOnly(executable string, denied []string) bool {
+	if !strings.HasPrefix(executable, "run/") {
+		return false
+	}
+	for _, p := range denied {
+		if strings.Trim(p, "/") != "run" && blocked(executable, []string{p}) {
+			return false
+		}
+	}
+	return true
 }

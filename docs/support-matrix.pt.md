@@ -15,10 +15,21 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Qualidade e escopo da coleta · 0.2.6
+
+As varreduras padrão com BOMs separados e `ai-bom` / `domain-bom` geram `collection-quality.json` e `collection-quality.html`. A mesclagem isolada e a saída somente SPDX não geram esses relatórios. Abra o HTML localmente. Os números descrevem candidatos observados e falhas registradas. A cobertura total permanece desconhecida sem inventário independente.
+
+Linux identifica metadados wheel e módulos Python copiados com versão declarada. Isso não comprova instalação. SaaSBOM lê includes nginx/Apache permitidos, OpenAPI JSON e URLs declaradas por aplicações, sem comprovar uso. MBOM descobre JSON de fabricação compatível e evidências in-toto dentro do escopo. Evidências de compilação exigem um produto local correspondente e as assinaturas permanecem não verificadas.
+
+AI aceita `settings.json` com evidências suficientes do modelo. O limite padrão é 32.768 leituras de metadados, até 262.144 com `--model-metadata-read-limit`. Para continuar arquivos de modelo independentes em um único `--model-dir` local, passe o `nextCursor` relativo a `ai-bom --model-start-after`. Preserve os dois resultados e revise os diagnósticos. Compartilhamentos mantêm limites próprios de tempo e entradas.
+
+HBOM registra núcleos físicos e lógicos de macOS e Windows quando disponíveis. CBOM Linux lê conjuntos com mais de 20 certificados e repositórios de confiança permitidos, com diagnósticos de análise, permissão e tamanho. Windows também lê certificados públicos de My. Chaves privadas nunca são exportadas e PFX/P12 exige exportação pública. OBOM Linux observa processos e sockets em `/run`, mantém exclusões de arquivos e informa proprietários desconhecidos.
+
 
 [Instalação e primeira execução](README.pt.md)
 
@@ -51,11 +62,11 @@ Uma BOM vazia indica falta de evidências. O ativo pode existir. No macOS e no W
 |---|---|---|---|
 | SBOM | Pacotes e bibliotecas | Aplicativos · system_profiler · Homebrew · pkg · package.json | Aplicativos do registro e correções · Appx · EXE · package.json |
 | HBOM | DMI · PCI · USB · NVMe | Sistema e firmware · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | Sistema e firmware · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
-| CBOM | X.509 · SSH · TLS · JKS | Certificados · System / System Roots | Certificados · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| CBOM | X.509 · SSH · TLS · JKS | Certificados · System / System Roots | Certificados · LocalMachine (Root, CA, My) · CurrentUser (Root, CA, My) |
 | OBOM | /proc · systemd · TCP/UDP | Processos e serviços · launchctl · PID · TCP/UDP | Processos e serviços · Windows Services · PID · TCP/UDP |
 | AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
 | SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
-| MBOM | Requer arquivos | Requer arquivos | Requer arquivos |
+| MBOM | Linux · JSON / in-toto | Requer arquivos | Requer arquivos |
 
 **macOS · Windows**
 
@@ -81,7 +92,7 @@ O host `/` gera documentos em `boms/` e a combinação `bom.cdx.json`. `--cyclon
 | OBOM | Host/contêiner/processo/arquivo/pacote/socket e systemd, destinos TCP de saída por processo, timers do systemd, tarefas cron e regras de firewall declaradas | Kubernetes do mesmo cluster, Pod/workload/Service/Ingress, labels, `--network-evidence` do host |
 | SaaSBOM | Especificações/OpenAPI para `saasbom.cdx.json`. Também OpenAPI YAML e backends declarados na configuração do nginx, Apache e HAProxy | Provedor/catálogo/API, dependências externas, autenticação, confiança, fluxos classificados |
 | AI-BOM | Configuração, quantização/contexto, índices, cabeçalhos/tamanhos GGUF/safetensors, Ollama. SHA-256 completo de artefatos explícitos. `aibom.cdx.json`. Também cabeçalhos ONNX, segurança de importações pickle do PyTorch, cartões de modelo e refs de cache do Hugging Face, e o modelo indicado ao iniciar um servidor de modelos | Identidade/revisão/pesos, linhagem, cartões/licenças, fontes de treinamento/avaliação |
-| MBOM | SLSA correspondente ou montagem/testes declarados em `mbom.cdx.json` `formulation` | Etapas/ferramentas/entradas/saídas/execuções CI, histórico de fabricação/inspeção |
+| MBOM | Linux · JSON / in-toto | Etapas/ferramentas/entradas/saídas/execuções CI, histórico de fabricação/inspeção |
 
 ## Camadas
 
@@ -104,7 +115,7 @@ O host `/` gera documentos em `boms/` e a combinação `bom.cdx.json`. `--cyclon
 | Serviços | systemd wants/requires, units/drop-ins, cgroup v1/v2. Primeiro ExecStart. Caminhos relativos sem pacote. Slice próprio pode parecer parado. Sem SysV. Timers habilitados registram o agendamento `On*` e o serviço que iniciam |
 | CPE | Intel Xeon/Core, AMD EPYC/Ryzen, Dell PowerEdge dispositivo/BIOS, Lenovo ThinkSystem. Lacunas de dicionário/modelo podem impedir associação. Sem HPE/BMC |
 | Integridade | Hashes de executáveis/bibliotecas RPM/dpkg/apk. Exclui config/ghost. 8 GiB host, 1 GiB contêiner. prelink pode causar falso desvio |
-| CBOM | PEM/DER, chaves/algoritmos públicos, cadeias JKS v1/v2 e hashes de alias. Ignora chaves cifradas, integridade JKS não verificada. Exclui nomes, chaves privadas, PKCS#12, lojas OS e arquivos >20 certificados. Inclui chaves públicas de host SSH. `crypto-policies` e MinProtocol/CipherString/Ciphersuites/Groups do `openssl.cnf` são declarações; `.include` e a ativação de seções não são resolvidos |
+| CBOM | Certificados X.509 públicos, conjuntos com mais de 20 e repositórios permitidos, entradas públicas JKS, chaves públicas SSH e configurações criptográficas declaradas. Limites de análise, acesso e tamanho são informados. Windows inclui Root, CA e My. Não exporta chaves privadas. PFX/P12 exige exportação pública. |
 | Kernel | uname, imagens/módulos instalados, vermagic, RPM. Distingue ativo/instalado. Módulo ausente pode ser recurso embutido |
 | Livepatch | sysfs, Oracle raw Ksplice, helper Ksplice/Uptrack/Canonical opcional. Divergências boot/kernel/hora invalidam aplicação. CVE exige análise |
 | Java | JDK/JRE release, manifestos JAR/WAR/EAR, Maven. Shaded alterado/removido limita |

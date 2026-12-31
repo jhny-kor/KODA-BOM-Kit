@@ -15,10 +15,21 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## Toplama kalitesi ve kapsam · 0.2.6
+
+Ayrı BOM üreten varsayılan taramalar ile `ai-bom` / `domain-bom`, `collection-quality.json` ve `collection-quality.html` üretir. Bağımsız birleştirme ve yalnızca SPDX çıktısı bunları üretmez. HTML yerel olarak açılabilir. Sayılar gözlenen adayları ve kaydedilen hataları gösterir. Bağımsız envanter olmadan genel kapsama oranı bilinmez.
+
+Linux wheel üst verilerini ve sürüm bildiren kopyalanmış Python modüllerini tanır. Bu, kurulum kanıtı değildir. SaaSBOM izin verilen nginx/Apache include dosyalarını, OpenAPI JSON ve uygulama URL beyanlarını okur, kullanımı kanıtlamaz. MBOM tarama kapsamındaki desteklenen üretim JSON ve in-toto kanıtlarını bulur. Derleme kanıtı eşleşen yerel ürün gerektirir ve imzalar doğrulanmamıştır.
+
+AI yeterli model kanıtı içeren `settings.json` dosyalarını kabul eder. Varsayılan üst veri bütçesi 32.768 okuma olup `--model-metadata-read-limit` ile en fazla 262.144 olabilir. Tek bir yerel `--model-dir` içinde bağımsız model dosyalarına devam etmek için göreli `nextCursor` değerini `ai-bom --model-start-after` seçeneğine verin. Her iki sonucu saklayıp tanılamayı inceleyin. Paylaşımların ayrı süre ve girdi sınırları korunur.
+
+HBOM mevcut macOS ve Windows fiziksel/mantıksal CPU çekirdek sayılarını kaydeder. Linux CBOM 20’den fazla sertifikalı paketleri ve izin verilen güven depolarını okur, ayrıştırma, izin ve boyut sorunlarını bildirir. Windows My depolarındaki açık sertifikaları da okur. Özel anahtarlar dışa aktarılmaz, PFX/P12 için açık sertifika dışa aktarımı gerekir. Linux OBOM dosya dışlamalarını koruyarak `/run` süreç ve soket üst verilerini gözler, sahibi bilinmeyen soketleri bildirir.
+
 
 [Kurulum ve ilk çalıştırma](README.tr.md)
 
@@ -51,11 +62,11 @@ Boş BOM kanıt toplanamadığını gösterir. Varlık mevcut olabilir. macOS ve
 |---|---|---|---|
 | SBOM | Paketler ve kitaplıklar | Uygulamalar · system_profiler · Homebrew · pkg · package.json | Kayıtlı uygulamalar ve düzeltmeler · Appx · EXE · package.json |
 | HBOM | DMI · PCI · USB · NVMe | Sistem ve donanım yazılımı · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | Sistem ve donanım yazılımı · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
-| CBOM | X.509 · SSH · TLS · JKS | Sertifikalar · System / System Roots | Sertifikalar · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| CBOM | X.509 · SSH · TLS · JKS | Sertifikalar · System / System Roots | Sertifikalar · LocalMachine (Root, CA, My) · CurrentUser (Root, CA, My) |
 | OBOM | /proc · systemd · TCP/UDP | Süreçler ve hizmetler · launchctl · PID · TCP/UDP | Süreçler ve hizmetler · Windows Services · PID · TCP/UDP |
 | AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
 | SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
-| MBOM | Dosya gerekli | Dosya gerekli | Dosya gerekli |
+| MBOM | Linux · JSON / in-toto | Dosya gerekli | Dosya gerekli |
 
 **macOS · Windows**
 
@@ -81,7 +92,7 @@ Host `/` ayrı belgeleri `boms/`, birleşik belgeyi `bom.cdx.json` içine yazar.
 | OBOM | Host/konteyner/süreç/dosya/paket/soket ve systemd, süreç başına giden TCP hedefleri, systemd zamanlayıcıları, cron işleri ve beyan edilmiş güvenlik duvarı kuralları | Aynı küme Kubernetes Pod/workload/Service/Ingress, etiketler, host eşleşen `--network-evidence` |
 | SaaSBOM | Hizmet/OpenAPI tanımlarından `saasbom.cdx.json`. Ayrıca OpenAPI YAML ile nginx, Apache ve HAProxy yapılandırmasında beyan edilen arka uçlar | Sağlayıcı/katalog/API, dış bağımlılık, kimlik doğrulama, güven, sınıflandırılmış akış |
 | AI-BOM | Yapılandırma, nicemleme/bağlam, indeks, GGUF/safetensors başlık/boyut, Ollama. Açık çıktının tam SHA-256 değeri. `aibom.cdx.json`. Ayrıca ONNX başlıkları, PyTorch pickle içe aktarma güvenliği, Hugging Face model kartları ve önbellek ref'leri, model sunucusunun başlatılırken belirttiği model | Kimlik/revizyon/ağırlık, soy, kart/lisans, eğitim/değerlendirme kaynağı |
-| MBOM | Eşleşen SLSA veya beyan edilmiş montaj/test, `mbom.cdx.json` `formulation` | CI aşama/araç/girdi/çıktı/çalıştırma veya üretim/denetim geçmişi |
+| MBOM | Linux · JSON / in-toto | CI aşama/araç/girdi/çıktı/çalıştırma veya üretim/denetim geçmişi |
 
 ## Katmanlar
 
@@ -104,7 +115,7 @@ Host `/` ayrı belgeleri `boms/`, birleşik belgeyi `bom.cdx.json` içine yazar.
 | Hizmet | systemd wants/requires, unit/drop-in, cgroup v1/v2. İlk ExecStart, göreli dosya pakete bağlanmaz. Özel slice durmuş görünebilir. SysV yok. Etkin zamanlayıcılar `On*` takvimini ve başlattıkları hizmeti kaydeder |
 | CPE | Intel Xeon/Core, AMD EPYC/Ryzen, Dell PowerEdge aygıt/BIOS, Lenovo ThinkSystem. Sözlük/model eksikleri eşleşmeyi engeller. HPE/BMC yok |
 | Bütünlük | RPM/dpkg/apk çalıştırılabilir/kütüphane hash'leri. Config/ghost hariç. 8 GiB host, 1 GiB konteyner. prelink yanlış fark verebilir |
-| CBOM | PEM/DER, açık anahtar/algoritma, JKS v1/v2 açık zincir/takma ad hash'i. Şifreli anahtar atlanır, JKS bütünlüğü doğrulanmaz. Adlar, özel anahtar, PKCS#12, OS depoları, >20 sertifika hariç. SSH host açık anahtarları da dahil. `crypto-policies` ve `openssl.cnf` içindeki MinProtocol/CipherString/Ciphersuites/Groups beyan olarak kaydedilir; `.include` ve bölüm etkinleştirme çözümlenmez |
+| CBOM | 20 üzeri sertifika içeren genel X.509 paketleri ve izin verilen depolar, JKS genel girdileri, SSH açık anahtarları ve bildirilmiş kripto ayarları toplanır. Ayrıştırma, erişim ve boyut sınırları raporlanır. Windows Root, CA ve My depolarını kapsar. Özel anahtar dışa aktarılmaz. PFX/P12 açık sertifika aktarımı gerektirir. |
 | Çekirdek | uname, kurulu imaj/modül, vermagic, RPM. Çalışan/kurulu ayrılır. Modül yokluğu gömülü işlev olabilir |
 | Livepatch | sysfs, Oracle raw Ksplice, isteğe bağlı Ksplice/Uptrack/Canonical helper. Boot/çekirdek/zaman farkı uygulama kanıtını geçersiz kılar. CVE ayrı analiz ister |
 | Java | JDK/JRE release, JAR/WAR/EAR manifest, Maven. Değiştirilmiş/silinmiş shaded metaveri sınırlıdır |

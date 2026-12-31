@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>KODA BOM Kit · Collection quality</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182841;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:32px 4%}header{background:#133150;color:white;border-radius:14px;padding:24px 30px;border-left:6px solid #35d5ac}
+small{font-weight:700;letter-spacing:1.5px;color:#a1ead6}h1{font-size:clamp(22px,4vw,36px);margin:8px 0}h2{font-size:19px;margin:26px 0 8px}
+section{overflow:auto;background:white;border:1px solid #dbe1eb;border-radius:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;text-align:right;border-bottom:1px solid #e6eaf1;white-space:nowrap}th{font-size:13px;background:#e9eef6}
+td:first-child,th:first-child{text-align:left;font-weight:600}tr:last-child td{border:0}
+b{font-size:12px;padding:4px 8px;border-radius:6px;color:#475569;background:#eef2f7}.observed{background:#d5f7ea;color:#095641}.partial{color:#874100;background:#fff0cd}
+p{color:#465871;margin:8px 0 14px}progress{accent-color:#11786b;width:90px;margin-right:10px}
+@media print{main{padding:0}header{background:white;color:black}section{overflow:visible}td,th{white-space:normal;overflow-wrap:anywhere;font-size:10px;padding:5px}tr{break-inside:avoid}}
+</style></head><body><main>
+<header><small>KODA BOM KIT · {{.Version}}</small><h1>Collection quality · 수집 품질</h1>Run status <b class="{{.Status}}">{{.Status}}</b>　 Exclusion entries {{.ExcludedPaths}}</header>
+<h2>Inventory by profile</h2>
+<p>Counts cover top-level entries in each CycloneDX 1.6 profile. Overall recall is unknown without an independent inventory. 전체 자산 수를 알 수 없어 전체 수집률은 측정할 수 없습니다. 빈 결과는 자산이 없다는 뜻이 아닙니다.</p>
+<section><table><thead><tr><th>BOM</th><th>Evidence</th><th>Components</th><th>Services</th><th>Formulations</th><th>Issues</th><th>Recall</th></tr></thead><tbody>
+{{range .Profiles}}<tr><td>{{.Kind}}</td><td><b class="{{.State}}">{{.State}}</b></td><td>{{.Components}}</td><td>{{.Services}}</td><td>{{.Formulations}}</td><td>{{.IssueCount}}</td><td>Unknown</td></tr>{{end}}
+</tbody></table></section>
+<h2>Evidence completeness</h2><p>Each percentage applies only to the observed candidates in that row. 아래 비율은 관측한 후보 중 해당 근거가 있는 비율입니다.</p>
+{{if .Measures}}<section><table><tr><th>Measure</th><th>Observed / candidates</th><th>Missing</th><th>Rate</th></tr>{{range .Measures}}<tr><td>{{.Label}}</td><td>{{.Observed}} / {{.Candidates}}</td><td>{{.Missing}}</td><td><progress max="100" value="{{.Percent}}"></progress>{{printf "%.1f" .Percent}}%</td></tr>{{end}}</table></section>{{else}}<p>No measurable candidate sets.</p>{{end}}
+<h2>Diagnostics</h2><p>Shared issues appear under collection. Counts refer to reported events, not missing assets. 전체 수집에 영향을 주는 항목은 collection으로 표시합니다.</p>
+{{if .Issues}}<section><table><tr><th>Scope</th><th>Category</th><th>Code</th><th>Events</th></tr>{{range .Issues}}<tr><td>{{.Kind}}</td><td>{{.Category}}</td><td>{{.Code}}</td><td>{{.Count}}</td></tr>{{end}}</table></section>{{else}}<p>No issues reported.</p>{{end}}
+</main></body></html>

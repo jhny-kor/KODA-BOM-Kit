@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.2.5"
+var version = "0.2.6"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -531,7 +531,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			return 2
 		}
 		if code != 2 && *separateBOMs {
-			if err := splitScanBOMs(ctx, dir, cyclonedx17); err != nil {
+			if err := splitScanBOMs(ctx, dir, cyclonedx17, report); err != nil {
 				if err := markOutputFailure("bom-split", err); err != nil {
 					return 2
 				}
@@ -637,6 +637,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	var observed []reconcile.Component
 	var discoveries []domainbom.ModelDiscovery
 	var serviceDiscoveries []domainbom.ServiceDiscovery
+	var manufacturingDiscoveries []domainbom.ManufacturingDiscovery
 	var combined collect.DirectoryInventory
 	var catalogIssues, javascriptIssues, tempExcluded bool
 	var integrity collect.IntegrityResult
@@ -699,6 +700,14 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			issues = append(issues, services.Issues...)
 			serviceDiscoveries = append(serviceDiscoveries, services)
 			finishPhase("serviceDiscovery")
+			manufacturing, manufacturingErr := domainbom.DiscoverManufacturing(ctx, plan, scope.id)
+			if manufacturingErr != nil {
+				record("failed")
+				return fail("manufacturing-discovery", manufacturingErr)
+			}
+			manufacturingDiscoveries = append(manufacturingDiscoveries, manufacturing)
+			issues = append(issues, manufacturing.Issues...)
+			finishPhase("manufacturingDiscovery")
 		}
 		if image == "" {
 			buildEvidence.admit(plan)
@@ -950,6 +959,9 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		}
 		if err := domainbom.AddDiscoveredServices(ctx, domainDocs, serviceDiscoveries, cyclonedx17); err != nil {
 			return fail("service-discovery", err)
+		}
+		if err := domainbom.AddDiscoveredManufacturing(ctx, domainDocs, manufacturingDiscoveries, cyclonedx17); err != nil {
+			return fail("manufacturing-discovery", err)
 		}
 		if err := completeDomainProfiles(domainDocs, cyclonedx17); err != nil {
 			return fail("domain-bom", err)

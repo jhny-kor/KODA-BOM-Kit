@@ -186,3 +186,53 @@ func TestUnreadableModelConfigDiagnostic(t *testing.T) {
 		t.Fatalf("%+v %+v", d.Diagnostics, d.Issues)
 	}
 }
+
+func TestModelPagingAndStrongSettings(t *testing.T) {
+	root := t.TempDir()
+	modelFixture(t, root, "model/settings.json", `{"model_type":"qwen3","architectures":["Qwen3ForCausalLM"],"hidden_size":4096}`)
+	modelFixture(t, root, "ordinary/settings.json", `{"model_type":"theme","name":"not a model"}`)
+	b, err := os.ReadFile(fixture("model.safetensors"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"a.safetensors", "b.safetensors", "c.safetensors"} {
+		if err := os.WriteFile(filepath.Join(root, name), b, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	plan := testPlan(t, root, nil)
+	first, err := DiscoverModelsWithOptions(context.Background(), plan, "", nil, ModelDiscoveryOptions{MaxModelReads: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Diagnostics.ModelsObserved != 3 || first.Diagnostics.RemainingArtifacts != 1 || first.Diagnostics.NextCursor != "b.safetensors" {
+		t.Fatalf("bad page %+v", first.Diagnostics)
+	}
+	second, err := DiscoverModelsWithOptions(context.Background(), plan, "", nil, ModelDiscoveryOptions{MaxModelReads: 2, StartAfter: first.Diagnostics.NextCursor})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second.Diagnostics.ModelsObserved != 2 || second.Diagnostics.NextCursor != "" || second.Diagnostics.RemainingArtifacts != 0 {
+		t.Fatalf("bad resumed page %+v", second.Diagnostics)
+	}
+}
+
+func TestDefaultModelBudgetFinds2050Artifacts(t *testing.T) {
+	root := t.TempDir()
+	b, err := os.ReadFile(fixture("model.safetensors"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2050; i++ {
+		if err := os.WriteFile(filepath.Join(root, fmt.Sprintf("m%04d.safetensors", i)), b, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	result, err := DiscoverModels(context.Background(), testPlan(t, root, nil), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Diagnostics.ModelsObserved != 2050 || result.Diagnostics.ModelReadLimitReached {
+		t.Fatalf("%+v", result.Diagnostics)
+	}
+}

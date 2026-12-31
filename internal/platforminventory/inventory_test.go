@@ -107,3 +107,10 @@ func TestUnifiedMacMemory(t *testing.T) {
 		t.Fatalf("%+v %v", got, err)
 	}
 }
+
+func TestWindowsProcessorTopology(t *testing.T) {
+	got, err := parseWindows([]byte(`[{"kind":"device","name":"CPU","identity":"cpu","physicalCores":"8","logicalCores":"16","speed":"3200"}]`))
+	if err != nil || len(got) != 1 || got[0].Properties["physicalCores"] != "8" || got[0].Properties["logicalCores"] != "16" {
+		t.Fatalf("%+v %v", got, err)
+	}
+}

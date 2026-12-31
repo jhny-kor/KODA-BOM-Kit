@@ -15,10 +15,21 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 采集质量与范围 · 0.2.6
+
+默认的分离BOM采集及 `ai-bom` / `domain-bom` 会生成 `collection-quality.json` 和 `collection-quality.html`。单独合并和仅SPDX输出不生成这些报告。HTML可直接在本地打开。计数表示已发现候选项和记录的失败。没有独立基准清单时，全部资产的采集率未知。
+
+Linux还识别wheel元数据和声明版本的复制式Python模块，但这些证据不能证明已安装。SaaSBOM读取允许范围内的nginx/Apache include、OpenAPI JSON及应用URL声明，不能证明实际使用。MBOM自动发现扫描范围内支持的制造JSON和in-toto构建证据。构建证据必须匹配本地产物，签名真实性仍未验证。
+
+AI采集支持具有充分模型证据的 `settings.json`。元数据读取默认限制32,768次，可用 `--model-metadata-read-limit` 设置至262,144次。要继续单个本地 `--model-dir` 中的独立模型文件采集，将相对路径 `nextCursor` 传给 `ai-bom --model-start-after`。请保留两次结果并检查诊断。共享存储仍有独立的时间和条目限制。
+
+HBOM记录可获得的macOS和Windows物理、逻辑CPU数。Linux CBOM读取超过20张证书的包及允许的信任库，并报告解析、权限和大小限制。Windows也读取My库中的公开证书。不导出私钥，PFX/P12需要导出公开证书。Linux OBOM保留文件排除规则，同时观测 `/run` 进程和套接字元数据并报告未知所有者。
+
 
 [安装与首次运行](README.zh.md)
 
@@ -73,7 +84,7 @@ Windows PowerShell使用 `.\koda-bom.exe platform-inventory --output-dir .\repor
 | 包来源 | apt Packages平文/gz/lz4按名称匹配，dnf历史和yum `from_repo` 提供仓库ID。分类为 `repository`、`local-file`、`not-recorded`。缺少历史、dnf5、apk不支持。省略仓库URL/本地路径，dnf DB复制到临时目录只读打开 |
 | 启动服务 | systemd wants/requires、unit/drop-in、首个 `ExecStart`、socket激活、包PURL。排除被屏蔽unit，主机以 `system.slice` 进程判断运行。自定义slice可能显示停止。已启用的定时器记录 `On*` 计划和其启动的服务 |
 | 硬件CPE | 支持Intel Xeon/Core、AMD EPYC/Ryzen、Dell PowerEdge设备/BIOS、Lenovo ThinkSystem设备模式。未知型号、HPE、BMC不猜测CPE |
-| 证书 | 公共X.509指纹、有效期、算法、密钥长度、状态。弱项包括SHA-1/MD5、低于2048位RSA、DSA。经典算法 `nistQuantumSecurityLevel=0`。排除主体/签发者名称与私钥，跳过发行版信任库及超过20证书的文件。另记录SSH主机公钥（`etc/ssh/ssh_host_*_key.pub`）及其OpenSSH SHA-256指纹 |
+| CBOM | 收集超过20张的公开X.509证书包、允许的信任库、JKS公开条目、SSH公钥及加密设置声明。报告解析、访问和大小限制。Windows包含Root、CA和My公开证书库。不导出私钥，PFX/P12需要导出公开证书。 |
 | 应用 | 当前snap及内置DEB、active flatpak/AppStream、conda渠道名、`.pyz`/`.pex`、JAR、静态JS、Go/Rust。保留Docker/OCI产物哈希和可验证摘要 |
 
 ## 容器与输出
@@ -215,7 +226,7 @@ X.509、公开密钥、算法生成 `cryptographic-asset`。候选签发者关�
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

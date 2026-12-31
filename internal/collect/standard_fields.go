@@ -122,6 +122,16 @@ func standardizeComponent(raw json.RawMessage) (json.RawMessage, string, error) 
 	_ = json.Unmarshal(c["publisher"], &publisher)
 	var properties []assetProperty
 	_ = json.Unmarshal(c["properties"], &properties)
+	for _, p := range properties {
+		if p.Name == "syft:package:foundBy" {
+			switch p.Value {
+			case pythonWheelCollector:
+				properties = append(properties, assetProperty{Name: "koda:component:observation", Value: "distribution-archive"}, assetProperty{Name: "koda:component:installation", Value: "not-established"})
+			case pythonSourceCollector:
+				properties = append(properties, assetProperty{Name: "koda:component:observation", Value: "static-source-version-declaration"}, assetProperty{Name: "koda:component:installation", Value: "not-established"}, assetProperty{Name: "koda:component:identity", Value: "unverified"})
+			}
+		}
+	}
 	// What survives the privacy filter as publisher is an organization, such as an RPM vendor.
 	if len(c["supplier"]) == 0 && publisher != "" {
 		c["supplier"], _ = json.Marshal(map[string]string{"name": publisher})

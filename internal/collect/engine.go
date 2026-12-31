@@ -30,7 +30,7 @@ var syftCatalogers = []string{
 	"elf-binary-package-cataloger", GoBinaryCollector, "snap-cataloger", "conda-meta-cataloger",
 }
 
-var Catalogers = append(append([]string{}, syftCatalogers...), kernelCollector, RustBinaryCollector, DotnetCollector, RubyCollector, pythonZipappCollector, appBundleCollector)
+var Catalogers = append(append([]string{}, syftCatalogers...), kernelCollector, RustBinaryCollector, DotnetCollector, RubyCollector, pythonZipappCollector, pythonWheelCollector, pythonSourceCollector, appBundleCollector)
 
 type deniedTransport struct{}
 
@@ -120,6 +120,9 @@ func Scan(ctx context.Context, plan localfs.Plan, version string) (*sbom.SBOM, e
 		return nil, err
 	}
 	if err := collectAppBundles(ctx, s, plan); err != nil {
+		return nil, err
+	}
+	if err := collectPythonSources(ctx, s, plan); err != nil {
 		return nil, err
 	}
 	addCondaPURLs(s)

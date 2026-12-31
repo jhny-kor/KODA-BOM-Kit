@@ -15,10 +15,21 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.5"><img src="badges/release.svg" alt="v0.2.5"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.6"><img src="badges/release.svg" alt="v0.2.6"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
+
+## 収集品質と範囲 · 0.2.6
+
+個別BOMを出力する既定の収集と `ai-bom` / `domain-bom` は `collection-quality.json` と `collection-quality.html` を生成します。単独マージとSPDX専用出力では生成しません。HTMLはサーバーなしで開けます。件数は観測候補と記録された失敗を示します。独立した基準台帳がなければ、全資産の収集率は不明です。
+
+Linuxではwheelメタデータとバージョン宣言のあるコピー済みPythonモジュールも識別します。インストール済みとは断定できません。SaaSBOMは許可範囲のnginx・Apache include、OpenAPI JSON、アプリのURL宣言を読みます。実際の使用は確認しません。MBOMは範囲内の対応製造JSONとin-totoビルド証拠を検出します。ビルド証拠には一致するローカル成果物が必要で、署名の真正性は未検証です。
+
+AI検出は十分なモデル根拠を持つ `settings.json` に対応します。メタデータ読み取りは既定32,768回、`--model-metadata-read-limit` で最大262,144回です。単一のローカル `--model-dir` で単独モデルファイル検出を続けるには、相対パス `nextCursor` を `ai-bom --model-start-after` に渡してください。両方の結果を保存して診断を確認します。共有検出の時間・件数制限は別です。
+
+HBOMは取得できるmacOS・Windowsの物理・論理CPU数を記録します。Linux CBOMは20件超の証明書束と許可された信頼ストアを読み、解析・権限・サイズ制限を報告します。WindowsのMyストアも公開証明書のみ対象です。秘密鍵は出力せず、PFX/P12には公開証明書のエクスポートが必要です。Linux OBOMはファイル除外を保ち、`/run` のプロセス・ソケットを観測して所有者不明を報告します。
+
 
 [インストールと初回実行](README.ja.md)
 
@@ -73,7 +84,7 @@ Windows PowerShellでは `.\koda-bom.exe platform-inventory --output-dir .\repor
 | パッケージ出所 | apt Packagesの平文/gz/lz4は名前で照合。dnf履歴とyum `from_repo` はリポジトリID。`repository`、`local-file`、`not-recorded`。履歴欠落・dnf5・apkは対象外。URLとローカルパスは除外し、dnf DBは一時コピーを読取専用で開きます |
 | 起動サービス | systemd wants/requires、unit/drop-in、最初の `ExecStart`、ソケット有効化、PURL。マスク済みを除外。`system.slice` のプロセスで稼働判定し、独自sliceは停止表示の場合があります。有効なタイマーは `On*` スケジュールと起動するサービスを記録します |
 | ハードウェアCPE | Intel Xeon/Core、AMD EPYC/Ryzen、Dell PowerEdge機器/BIOS、Lenovo ThinkSystem機器の対応パターン。不明機種・HPE・BMCには推測したCPEを付けません |
-| 証明書 | 公開X.509指紋、有効期間、アルゴリズム、鍵長、状態。SHA-1/MD5、2048ビット未満RSA、DSAを記録。古典暗号の `nistQuantumSecurityLevel=0`。主体/発行者名と秘密鍵は除外。OS信頼ストアと20証明書超の束は省略します。SSHホスト公開鍵（`etc/ssh/ssh_host_*_key.pub`）もOpenSSHのSHA-256指紋とともに記録します |
+| CBOM | 20件を超える公開X.509バンドルと許可された信頼ストア、JKS公開エントリ、SSH公開鍵、暗号設定宣言を収集します。解析・アクセス・サイズ制限を報告します。WindowsはRoot・CA・Myを含みます。秘密鍵は出力せず、PFX/P12は公開証明書のエクスポートが必要です。 |
 | アプリ | 有効snapと内包DEB、有効flatpak/AppStream、condaのチャネル名、`.pyz`/`.pex`、JAR、静的JS、Go/Rust。Docker/OCIのハッシュと検証できたダイジェストを保持します |
 
 ## コンテナーと出力
@@ -215,7 +226,7 @@ PKCS#12/HSM/KMSの公開メタデータは `--asset-evidence` で取り込みま
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.50",
+    "targetAddress": "192.0.2.60",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",
