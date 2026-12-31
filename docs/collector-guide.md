@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -41,6 +41,10 @@ Check status and issues in `collection.json` (`status`, `issues`). **0** — com
 On macOS and Windows, code 3 with `platform_scope` means the inventory covers only part of the system. Review other issues separately.
 
 On macOS and Windows, `koda-bom` automatically checks LM Studio, Ollama and Hugging Face model stores. Use `--model-dir` to select a different directory or `--skip-model-discovery` to disable automatic discovery. Model files alone cannot confirm active inference.
+
+Run `koda-bom ai-bom` without a path to collect only AI evidence. Linux checks eligible local files and named volumes. macOS and Windows check known model stores. Use `--model-dir` for a narrower local scan.
+
+Check `collection.json` → `modelDiscovery` or the standalone `model-discovery.json` for skipped configurations, unreadable metadata and limits. A process declaration does not confirm inference. Linux checks mounted shares only with explicit `--shared-model-dir` and does not hash shared weights.
 
 ## 0.1.17 · Model weight hashes
 
@@ -113,6 +117,7 @@ The host OBOM relates listening sockets, processes and installed packages. A loc
 Point the AI collector at the directory containing the installed model. For SaaS or manufacturing records, supply a service or process manifest. Use `--asset-evidence` for Redfish devices, firmware or exported cryptographic observations. A build SBOM is linked to the scanned artifact only when its SHA-256 matches. Inputs and evidence schemas are listed in the guides below.
 
 ```sh
+./koda-bom ai-bom
 ./koda-bom ai-bom --model-dir /srv/models/Qwen --output-dir ./models
 ./koda-bom scan --build-sbom ./supplier.json --build-artifact /opt/app/product.bin --output-dir ./reports
 ```
@@ -182,7 +187,7 @@ The collector does not sign its output. For an author signature, sign `SHA256SUM
 The release build uses Go and Python 3 on the build host. Go 1.26.11 was used for this release. Use a verified Go binary and SHA-256 for an alternate toolchain. Offline builds require a populated module cache. The release archive targets Linux amd64, and the source also builds for Linux ARM64. Build provenance is written to `release.json`.
 
 ```sh
-VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -70,6 +70,20 @@
 `id`와 `name`은 필수입니다. `version`, `provider`, `endpoints`, `authenticated`, `trustBoundary`, `trustZone`, `data`, `dependsOn`은 선택 항목입니다. `dependsOn`의 ID는 같은 파일의 서비스여야 합니다. 데이터의 `flow`는 `inbound`, `outbound`, `bi-directional`, `unknown` 중 하나이며 서비스 기준의 방향입니다. 인증·신뢰 경계·실제 호출 관계는 공급한 선언에 근거합니다.
 
 ## AI-BOM
+
+AI-BOM만 생성하려면 경로 없이 `koda-bom ai-bom`을 실행하세요. Linux는 검사 가능한 로컬 파일과 이름 있는 볼륨을, macOS와 Windows는 알려진 모델 저장소를 확인합니다. 로컬 검사 범위를 좁히려면 `--model-dir`을 사용하세요.
+
+전체 수집에서는 `collection.json`의 `modelDiscovery`, 단독 수집에서는 `model-discovery.json`에서 건너뛴 설정, 읽기 실패, 한도 도달 여부를 확인하세요. 프로세스의 실행 옵션만으로 실제 추론 여부를 판단할 수 없습니다. Linux 공유 스토리지는 `--shared-model-dir`로 명시한 경우에만 검사하고 공유 가중치 전체 해시는 계산하지 않습니다.
+
+Linux에서는 가중치·인덱스가 있는 경로를 먼저 검사합니다. 일반 설정 파일 16,384회와 모델 메타데이터 2,048회의 읽기 한도를 검사 범위별로 따로 적용합니다. `diagnostics.configsSkipped`, `configsUnreadable`, `metadataFailures`와 `issues`를 함께 확인하세요. `artifacts.candidatePaths`와 `metadataObservedPaths`가 다르면 일부 가중치를 확인하지 못한 것입니다.
+
+실행 시 지정한 저장소만 확인된 경우 `verification=unverified`가 표시됩니다. 컨테이너 경로는 로컬 마운트와 파일 식별 정보로 유일하게 확인될 때만 연결합니다. 공유 디렉터리는 이미 마운트된 NFS·CIFS·Ceph 등의 절대 경로를 사용하세요. Linux의 `openat2` 지원이 필요하며 중첩 마운트 및 검사 범위 밖으로 연결된 링크는 제외합니다. `--hash-model-weights`와 함께 사용할 수 없습니다.
+
+```sh
+koda-bom ai-bom
+# Linux
+koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
+```
 
 설치된 모델 하나를 확인하려면 모델 파일이 있는 로컬 디렉터리를 지정합니다. 전체 호스트 수집에서도 허용된 파일에 같은 검사를 적용합니다.
 

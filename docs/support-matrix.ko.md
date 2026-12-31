@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -34,6 +34,10 @@
 macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
 
 macOS와 Windows에서도 `koda-bom`만 실행하면 LM Studio·Ollama·Hugging Face 모델 저장소를 자동 탐색합니다. `--model-dir`을 지정하면 해당 경로만 검사합니다. 자동 탐색을 끄려면 `--skip-model-discovery`를 사용하세요. 모델 파일만으로는 실제 추론 중인지 알 수 없습니다.
+
+AI-BOM만 생성하려면 경로 없이 `koda-bom ai-bom`을 실행하세요. Linux는 검사 가능한 로컬 파일과 이름 있는 볼륨을, macOS와 Windows는 알려진 모델 저장소를 확인합니다. 로컬 검사 범위를 좁히려면 `--model-dir`을 사용하세요.
+
+전체 수집에서는 `collection.json`의 `modelDiscovery`, 단독 수집에서는 `model-discovery.json`에서 건너뛴 설정, 읽기 실패, 한도 도달 여부를 확인하세요. 프로세스의 실행 옵션만으로 실제 추론 여부를 판단할 수 없습니다. Linux 공유 스토리지는 `--shared-model-dir`로 명시한 경우에만 검사하고 공유 가중치 전체 해시는 계산하지 않습니다.
 
 이 목록은 식별 가능한 자료 종류를 설명합니다. 모든 버전의 모든 제품에 대한 완전 수집이나 취약점 판정을 보장하는 목록이 아닙니다. 실행 결과 `collection.json`의 상태와 근거를 함께 확인하세요.
 

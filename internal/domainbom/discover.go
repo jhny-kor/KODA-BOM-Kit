@@ -1,10 +1,12 @@
 package domainbom
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -28,6 +30,7 @@ type ModelDiscovery struct {
 	Components   []map[string]any
 	Dependencies []map[string]any
 	Issues       []model.Issue
+	Diagnostics  ModelDiagnostics
 	Artifacts    ModelArtifactObservations
 }
 
@@ -39,6 +42,22 @@ type ModelArtifactObservations struct {
 	FullHashPaths           int `json:"fullHashPaths,omitempty"`
 	AuthenticatedCachePaths int `json:"authenticatedCachePaths,omitempty"`
 }
+
+// ModelDiagnostics separates opportunistic config inspection from model evidence.
+// Counts contain no configuration values or absolute filesystem paths.
+type ModelDiagnostics struct {
+	ConfigReads            int  `json:"configReads"`
+	ModelReads             int  `json:"modelReads"`
+	CandidateConfigs       int  `json:"candidateConfigs"`
+	ModelsObserved         int  `json:"modelsObserved"`
+	ConfigsWithoutEvidence int  `json:"configsWithoutEvidence"`
+	ConfigsUnreadable      int  `json:"configsUnreadable"`
+	ConfigsSkipped         int  `json:"configsSkipped"`
+	MetadataFailures       int  `json:"metadataFailures"`
+	ConfigReadLimitReached bool `json:"configReadLimitReached"`
+	ModelReadLimitReached  bool `json:"modelReadLimitReached"`
+}
+
 type modelScanner struct {
 	ctx          context.Context
 	plan         localfs.Plan
@@ -49,12 +68,19 @@ type modelScanner struct {
 	artifacts    map[string]bool // candidate path -> metadata observed
 	result       ModelDiscovery
 	reads        int
+	configReads  int
+	evidenceDirs map[string]bool
+	modelDirs    map[string]bool
 	hasher       *filehash.Session
 	weightHashes map[string]string
 	refs         map[string][]string // Hugging Face cache repository dir -> ref files
 }
 
 const maxModelReads = 2048
+const maxConfigReads = 16384
+const maxConfigEvidenceBytes = 1 << 20
+
+var errModelConfigInvalid = errors.New("model-looking configuration is invalid")
 
 // DiscoverModels reads configuration and bounded weight headers.
 func DiscoverModels(ctx context.Context, plan localfs.Plan, scope string) (ModelDiscovery, error) {
@@ -69,7 +95,7 @@ func DiscoverModelsWithHashes(ctx context.Context, plan localfs.Plan, scope stri
 		return ModelDiscovery{}, err
 	}
 	defer root.Close()
-	s := modelScanner{ctx: ctx, plan: plan, root: root, scope: scope, admitted: map[string]bool{}, claimed: map[string]bool{}, artifacts: map[string]bool{}, result: ModelDiscovery{Scope: scope}, hasher: hasher}
+	s := modelScanner{ctx: ctx, plan: plan, root: root, scope: scope, admitted: map[string]bool{}, claimed: map[string]bool{}, artifacts: map[string]bool{}, evidenceDirs: map[string]bool{}, modelDirs: map[string]bool{}, result: ModelDiscovery{Scope: scope}, hasher: hasher}
 	if hasher != nil {
 		s.weightHashes = map[string]string{}
 	}
@@ -86,16 +112,58 @@ func DiscoverModelsWithHashes(ctx context.Context, plan localfs.Plan, scope stri
 			s.admitted[p] = true
 		}
 	}
+	for p := range s.admitted {
+		if modelEvidencePath(p) {
+			s.evidenceDirs[path.Dir(p)] = true
+		}
+	}
+	for _, issue := range plan.Issues {
+		if issue.Status != "permission_denied" {
+			continue
+		}
+		p := issue.Path
+		if modelConfigPath(p) && (s.evidenceDirs[path.Dir(p)] || modelStorePath(p)) {
+			s.result.Diagnostics.ConfigsUnreadable++
+			s.issue(p, "model_permission_denied")
+		} else if modelEvidencePath(p) {
+			s.issue(p, "model_permission_denied")
+		}
+	}
+	// Build bounded-purpose queues in linear time rather than sorting all paths
+	// again. Proven model directories take precedence over model-store hints.
+	var priority, hinted, ordinary, manifests []string
 	for _, p := range candidates {
+		if !s.admitted[p] {
+			continue
+		}
+		if modelConfigPath(p) {
+			s.result.Diagnostics.CandidateConfigs++
+			switch {
+			case s.evidenceDirs[path.Dir(p)]:
+				priority = append(priority, p)
+			case modelStorePath(p):
+				hinted = append(hinted, p)
+			default:
+				ordinary = append(ordinary, p)
+			}
+		}
+		if strings.Contains("/"+p, "/models/manifests/") || strings.HasPrefix(p, "manifests/") {
+			manifests = append(manifests, p)
+		}
+	}
+	for _, group := range [][]string{priority, hinted, ordinary} {
+		for _, p := range group {
+			if err := ctx.Err(); err != nil {
+				return s.discovery(), err
+			}
+			s.huggingFace(p)
+		}
+	}
+	for _, p := range manifests {
 		if err := ctx.Err(); err != nil {
 			return s.discovery(), err
 		}
-		if path.Base(p) == "config.json" && s.admitted[p] {
-			s.huggingFace(p)
-		}
-		if (strings.Contains(p, "/models/manifests/") || strings.HasPrefix(p, "models/manifests/") || strings.HasPrefix(p, "manifests/")) && s.admitted[p] {
-			s.ollama(p)
-		}
+		s.ollama(p)
 	}
 	for _, p := range candidates {
 		if err := ctx.Err(); err != nil {
@@ -111,12 +179,29 @@ func DiscoverModelsWithHashes(ctx context.Context, plan localfs.Plan, scope stri
 		}
 		s.result.Components = append(s.result.Components, c)
 	}
-	if s.reads >= maxModelReads {
+	if s.result.Diagnostics.ModelReadLimitReached {
 		s.issue("", "model_metadata_limit")
+	}
+	if s.result.Diagnostics.ConfigReadLimitReached {
+		s.issue("", "model_config_scan_limit")
 	}
 	return s.discovery(), ctx.Err()
 }
 func (s *modelScanner) discovery() ModelDiscovery {
+	s.result.Artifacts = ModelArtifactObservations{}
+	s.result.Diagnostics.ConfigReads = s.configReads
+	s.result.Diagnostics.ModelReads = s.reads
+	s.result.Diagnostics.ModelsObserved = 0
+	for _, c := range s.result.Components {
+		if c["type"] == "machine-learning-model" {
+			for _, p := range c["properties"].([]property) {
+				if p.Name == "koda:domain:observation" && p.Value == "local-model-metadata" {
+					s.result.Diagnostics.ModelsObserved++
+					break
+				}
+			}
+		}
+	}
 	s.result.Artifacts.CandidatePaths = len(s.artifacts)
 	s.result.Artifacts.FullHashPaths = len(s.weightHashes)
 	for _, origin := range s.weightHashes {
@@ -133,10 +218,29 @@ func (s *modelScanner) discovery() ModelDiscovery {
 }
 
 func (s *modelScanner) issue(p, code string) {
+	if code != "model_config_scan_limit" && code != "model_metadata_limit" {
+		s.result.Diagnostics.MetadataFailures++
+	}
+	if s.result.Diagnostics.ModelReadLimitReached && (code == "model_header_unavailable" || code == "model_weight_header_unavailable" || code == "model_artifact_unavailable" || code == "model_card_unavailable" || code == "model_index_unavailable") {
+		code = "model_metadata_budget_exhausted"
+	}
 	if len(s.result.Issues) >= 100 {
 		return
 	}
 	message := "model metadata could not be inspected completely"
+	switch code {
+	case "model_config_unavailable":
+		message = "model configuration could not be read or parsed"
+	case "model_config_insufficient_evidence":
+		message = "configuration lacks supported model identity fields; sibling model evidence was observed"
+	case "model_config_scan_limit":
+		message = "ordinary configuration scan budget exhausted; model-specific budget is separate"
+	case "model_metadata_limit", "model_metadata_budget_exhausted":
+		message = "model-specific metadata read budget exhausted"
+	case "model_weight_outside_admitted_files":
+		message = "referenced model weight is absent or excluded from the scan plan"
+	}
+
 	if code == "model_weight_hash_unavailable" {
 		message = "model artifact SHA-256 could not be verified"
 	}
@@ -155,10 +259,23 @@ func (s *modelScanner) open(p string) (*os.File, os.FileInfo, error) {
 	if err := s.ctx.Err(); err != nil {
 		return nil, nil, err
 	}
-	if !s.admitted[p] || s.reads >= maxModelReads {
-		return nil, nil, fmt.Errorf("model path unavailable within scan budget")
+	if !s.admitted[p] {
+		return nil, nil, fmt.Errorf("model path outside admitted files")
 	}
-	s.reads++
+	if modelConfigPath(p) && !s.evidenceDirs[path.Dir(p)] {
+		if s.configReads >= maxConfigReads {
+			s.result.Diagnostics.ConfigReadLimitReached = true
+			s.result.Diagnostics.ConfigsSkipped++
+			return nil, nil, fmt.Errorf("ordinary config budget exhausted")
+		}
+		s.configReads++
+	} else {
+		if s.reads >= maxModelReads {
+			s.result.Diagnostics.ModelReadLimitReached = true
+			return nil, nil, fmt.Errorf("model metadata budget exhausted")
+		}
+		s.reads++
+	}
 	return s.plan.OpenModelHeader(s.root, p)
 }
 func (s *modelScanner) json(p string) (map[string]json.RawMessage, string, error) {
@@ -167,11 +284,15 @@ func (s *modelScanner) json(p string) (map[string]json.RawMessage, string, error
 		return nil, "", err
 	}
 	defer f.Close()
-	if st.Size() > maxEvidenceBytes {
+	limit := int64(maxEvidenceBytes)
+	if modelConfigPath(p) {
+		limit = maxConfigEvidenceBytes
+	}
+	if st.Size() > limit {
 		return nil, "", fmt.Errorf("model metadata exceeds limit")
 	}
-	b, err := io.ReadAll(io.LimitReader(&contextReader{s.ctx, f}, maxEvidenceBytes+1))
-	if err != nil || len(b) > maxEvidenceBytes {
+	b, err := io.ReadAll(io.LimitReader(&contextReader{s.ctx, f}, limit+1))
+	if err != nil || int64(len(b)) > limit {
 		return nil, "", fmt.Errorf("model metadata unreadable")
 	}
 	after, err := f.Stat()
@@ -179,6 +300,9 @@ func (s *modelScanner) json(p string) (map[string]json.RawMessage, string, error
 		return nil, "", fmt.Errorf("model metadata changed")
 	}
 	if err := uniqueJSON(b); err != nil {
+		if modelConfigPath(p) && bytes.Contains(b, []byte(`"model_type"`)) && (bytes.Contains(b, []byte(`"architectures"`)) || bytes.Contains(b, []byte(`"hidden_size"`))) {
+			return nil, "", errModelConfigInvalid
+		}
 		return nil, "", err
 	}
 	var doc map[string]json.RawMessage
@@ -207,31 +331,56 @@ func numeric(raw json.RawMessage) string {
 	return n.String()
 }
 func (s *modelScanner) huggingFace(p string) {
+	if s.modelDirs[path.Dir(p)] {
+		return
+	}
 	doc, digest, err := s.json(p)
 	if err != nil {
+		if !s.evidenceDirs[path.Dir(p)] && s.result.Diagnostics.ConfigReadLimitReached {
+			return
+		}
+		s.result.Diagnostics.ConfigsUnreadable++
+		if s.evidenceDirs[path.Dir(p)] || errors.Is(err, errModelConfigInvalid) {
+			code := "model_config_unavailable"
+			if s.result.Diagnostics.ModelReadLimitReached {
+				code = "model_metadata_budget_exhausted"
+			}
+			s.issue(p, code)
+		}
 		return
 	}
+	fields := modelConfigFields(doc, 0)
 	typ := rawText(doc["model_type"])
+	if typ == "" {
+		typ = rawText(fields["model_type"])
+	}
 	var arch []string
 	_ = json.Unmarshal(doc["architectures"], &arch)
-	if typ == "" || (len(arch) == 0 && doc["hidden_size"] == nil && doc["text_config"] == nil) {
-		return
+	if len(arch) == 0 {
+		_ = json.Unmarshal(fields["architectures"], &arch)
 	}
-	props := s.properties(p)
-	props = append(props, prop("format", "huggingface"), prop("metadata-sha256", digest), prop("config:model_type", typ))
-	fields := map[string]json.RawMessage{}
-	for k, v := range doc {
-		fields[k] = v
-	}
-	if nested := doc["text_config"]; len(nested) > 0 {
-		var text map[string]json.RawMessage
-		if json.Unmarshal(nested, &text) == nil {
-			for k, v := range text {
-				fields[k] = v
-			}
+	validArch := false
+	for _, a := range arch {
+		if textOK(a, true) {
+			validArch = true
 		}
 	}
-	for _, k := range []string{"hidden_size", "intermediate_size", "num_hidden_layers", "num_attention_heads", "num_key_value_heads", "head_dim", "max_position_embeddings", "vocab_size", "rope_theta", "num_experts", "num_experts_per_tok"} {
+	dimension := numeric(fields["hidden_size"]) != "" || numeric(fields["d_model"]) != "" || numeric(fields["n_embd"]) != ""
+	// A directory label or arbitrary name field is not evidence of a model.
+	if !(typ != "" && (validArch || dimension)) && !(validArch && (dimension || s.evidenceDirs[path.Dir(p)])) {
+		s.result.Diagnostics.ConfigsWithoutEvidence++
+		if s.evidenceDirs[path.Dir(p)] {
+			s.issue(p, "model_config_insufficient_evidence")
+		}
+		return
+	}
+	s.modelDirs[path.Dir(p)] = true
+	props := s.properties(p)
+	props = append(props, prop("format", "huggingface"), prop("metadata-sha256", digest))
+	if typ != "" {
+		props = append(props, prop("config:model_type", typ))
+	}
+	for _, k := range []string{"hidden_size", "d_model", "n_embd", "intermediate_size", "num_hidden_layers", "num_attention_heads", "num_key_value_heads", "head_dim", "max_position_embeddings", "vocab_size", "rope_theta", "num_experts", "num_experts_per_tok"} {
 		if value := numeric(fields[k]); value != "" {
 			props = append(props, prop("config:"+k, value))
 		}
@@ -271,6 +420,15 @@ func (s *modelScanner) huggingFace(p string) {
 			name = typ
 		}
 	}
+	// Explicit portable model identifiers may name otherwise generic version
+	// directories. Absolute paths and URLs are never copied from configuration.
+	for _, key := range []string{"_name_or_path", "model_name"} {
+		if value := rawText(fields[key]); huggingFaceRepo.MatchString(value) || safeModelName.MatchString(value) {
+			name = value
+			props = append(props, prop("config:identity-source", key))
+			break
+		}
+	}
 	// Repository names are recorded only when explicitly encoded in the cache path.
 	parts, offset := strings.Split(p, "/"), 0
 	// The documented layout passes the models--owner--name directory itself as the root.
@@ -308,13 +466,20 @@ func (s *modelScanner) huggingFace(p string) {
 		}
 	}
 	var cardTargets []string
-	if readme := path.Join(path.Dir(p), "README.md"); s.admitted[readme] {
+	for _, cardName := range []string{"README.md", "model_card.md", "MODEL_CARD.md"} {
+		readme := path.Join(path.Dir(p), cardName)
+		if !s.admitted[readme] {
+			continue
+		}
 		card, err := s.readModelCard(readme)
 		switch {
 		case err != nil:
 			s.issue(readme, "model_card_unavailable")
 		case card != nil:
 			props, cardTargets = card.apply(s, c, id, readme, props)
+		}
+		if card != nil {
+			break
 		}
 	}
 	shards := map[string]bool{}
@@ -358,6 +523,7 @@ func (s *modelScanner) huggingFace(p string) {
 		if !s.admitted[file] {
 			s.artifacts[file] = false
 			unavailable++
+			s.issue(file, "model_weight_outside_admitted_files")
 			continue
 		}
 		weight, err := s.weight(file, false)
@@ -553,9 +719,14 @@ func (s *modelScanner) ollama(p string) {
 func AddDiscoveredModels(ctx context.Context, documents map[string][]byte, discoveries []ModelDiscovery, include17 bool) error {
 	var components, dependencies []object
 	var issues []model.Issue
+	var diagnosticProps []property
 	coverage := "admitted local model metadata; weight contents and runtime state unverified"
 	weightDigest := "not-collected"
 	for _, d := range discoveries {
+		if d.Diagnostics != (ModelDiagnostics{}) {
+			raw, _ := json.Marshal(d.Diagnostics)
+			diagnosticProps = append(diagnosticProps, prop("discovery-diagnostics", string(raw)))
+		}
 		if d.Artifacts.FullHashPaths > 0 {
 			coverage = "admitted local model metadata and reported full-file hashes; runtime state unverified"
 			weightDigest = "reported-per-artifact"
@@ -565,7 +736,7 @@ func AddDiscoveredModels(ctx context.Context, documents map[string][]byte, disco
 		dependencies = append(dependencies, d.Dependencies...)
 	}
 	return mergeDiscovered(ctx, documents, "aibom", coverage,
-		[]property{prop("discovery", "admitted-local-files"), prop("discovery-weight-digest", weightDigest), prop("discovery-runtime-state", "not-observed")},
+		append([]property{prop("discovery", "admitted-local-files"), prop("discovery-weight-digest", weightDigest), prop("discovery-runtime-state", "not-observed")}, diagnosticProps...),
 		map[string][]object{"components": components, "dependencies": dependencies}, issues, include17)
 }
 
@@ -590,7 +761,15 @@ func mergeDiscovered(ctx context.Context, documents map[string][]byte, kind, cov
 		count += len(list)
 	}
 	if count == 0 && len(issues) == 0 {
-		return ctx.Err()
+		hasDiagnostics := false
+		for _, p := range discoveryProps {
+			if p.Name == "koda:domain:discovery-diagnostics" {
+				hasDiagnostics = true
+			}
+		}
+		if !hasDiagnostics {
+			return ctx.Err()
+		}
 	}
 	if documents == nil {
 		return fmt.Errorf("%s document destination is nil", kind)
@@ -615,8 +794,15 @@ func mergeDiscovered(ctx context.Context, documents map[string][]byte, kind, cov
 	issueCounts := map[string]int{}
 	for _, issue := range issues {
 		issueCounts[issue.Code]++
+		if kind == "aibom" {
+			detail, _ := json.Marshal(issue)
+			properties = append(properties, prop("discovery-issue-detail", string(detail)))
+		}
 	}
 	status := "metadata-observed"
+	if count == 0 && kind == "aibom" {
+		status = "no-model-evidence"
+	}
 	if len(issues) > 0 {
 		status = "incomplete"
 	}

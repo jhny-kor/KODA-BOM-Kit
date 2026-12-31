@@ -45,9 +45,11 @@ func (e *FileLimitError) Error() string {
 type Plan struct {
 	Root  string
 	Paths []string
-	// ModelHeaderPaths records large weights admitted only for bounded metadata reads.
+	// ModelHeaderPaths records weights and shared-store files admitted only
+	// for bounded model metadata reads.
 	ModelHeaderPaths []string
 	modelHeaders     map[string]string
+	sharedModels     bool
 	Excluded         []string
 	ExcludedDirs     []string
 	Issues           []model.Issue
@@ -109,6 +111,10 @@ func Build(ctx context.Context, root string, excludes []string) (Plan, error) {
 const directoryReadBatch = 256
 
 func walkDirectory(ctx context.Context, root, dir *os.Root, relative string, excluded func(string) bool, visit func(*os.Root, string, fs.FileInfo, error) error) error {
+	return walkDirectoryWithOpener(ctx, root, dir, relative, excluded, visit, openRelativeDirectory)
+}
+
+func walkDirectoryWithOpener(ctx context.Context, root, dir *os.Root, relative string, excluded func(string) bool, visit func(*os.Root, string, fs.FileInfo, error) error, opener func(*os.Root, string) (*os.Root, error)) error {
 	if dir != root {
 		defer dir.Close()
 	}
@@ -147,11 +153,11 @@ func walkDirectory(ctx context.Context, root, dir *os.Root, relative string, exc
 			dir.Close()
 		}
 		for _, name := range children {
-			child, err := openRelativeDirectory(root, name)
+			child, err := opener(root, name)
 			if err != nil {
 				err = visit(root, name, nil, err)
 			} else {
-				err = walkDirectory(ctx, root, child, name, excluded, visit)
+				err = walkDirectoryWithOpener(ctx, root, child, name, excluded, visit, opener)
 			}
 			if err != nil {
 				return err

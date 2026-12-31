@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -34,6 +34,10 @@
 macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platform_scope`。请同时检查其他问题。
 
 在 macOS 和 Windows 上，`koda-bom` 自动检查 LM Studio、Ollama 和 Hugging Face 模型目录。使用 `--model-dir` 指定其他目录，或使用 `--skip-model-discovery` 关闭自动查找。仅凭文件无法判断模型是否正在推理。
+
+直接运行 `koda-bom ai-bom` 即可单独生成 AI-BOM。Linux 检查允许访问的本地文件和命名卷，macOS 和 Windows 检查已知模型目录。使用 `--model-dir` 缩小范围。
+
+请在 `collection.json` 的 `modelDiscovery` 或单独运行时的 `model-discovery.json` 中查看跳过项、读取失败和限额。启动参数不能证明模型正在推理。Linux 仅检查 `--shared-model-dir` 指定的共享目录，不计算共享权重的完整哈希。
 
 本表描述可识别的证据。每次运行请查看 `collection.json` 的状态与原因。完整性取决于可读元数据、安装形式及权限。漏洞判断需要匹配公告证据。
 

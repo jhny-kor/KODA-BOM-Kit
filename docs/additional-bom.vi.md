@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -72,6 +72,16 @@ Dùng lược đồ sau để ghi nhà cung cấp, ranh giới tin cậy, phân 
 `id` và `name` là bắt buộc. Các trường minh họa khác và `version` là tùy chọn. `dependsOn` tham chiếu đến ID dịch vụ trong cùng tệp. Hướng luồng dữ liệu `flow` được tính từ phía dịch vụ và nhận `inbound`, `outbound`, `bi-directional` hoặc `unknown`. Trạng thái xác thực, mức độ tin cậy và quan hệ gọi dịch vụ dựa trên khai báo được cung cấp.
 
 ## AI-BOM
+
+Chạy `koda-bom ai-bom` không cần đường dẫn để chỉ tạo AI-BOM. Linux kiểm tra tệp cục bộ được phép và ổ đĩa có tên. macOS và Windows kiểm tra các kho mô hình đã biết. Dùng `--model-dir` để thu hẹp phạm vi.
+
+Xem mục bị bỏ qua, lỗi đọc và giới hạn trong `modelDiscovery` của `collection.json` hoặc `model-discovery.json`. Tham số khởi động không chứng minh mô hình đang suy luận. Linux chỉ kiểm tra thư mục chia sẻ được chỉ định bằng `--shared-model-dir` và không băm toàn bộ trọng số dùng chung.
+
+```sh
+koda-bom ai-bom
+# Linux
+koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
+```
 
 Kiểm tra thư mục chứa mô hình trên máy chủ đích. Khi quét toàn máy, công cụ cũng thực hiện các bước kiểm tra này trên những đường dẫn nằm trong phạm vi thu thập.
 

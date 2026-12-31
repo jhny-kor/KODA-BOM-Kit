@@ -70,12 +70,13 @@ type ProcessLink struct {
 	// Established outbound TCP connections, aggregated per remote endpoint.
 	OutboundConnections []Connection `json:"outboundConnections,omitempty"`
 	// Model paths (root-relative) or repository IDs a model server was started with.
-	ModelReferences    []string           `json:"modelReferences,omitempty"`
-	ModelRuntime       *ModelRuntime      `json:"modelRuntime,omitempty"`
-	NVIDIADevices      []NVIDIADeviceLink `json:"nvidiaDevices,omitempty"`
-	NVIDIAModelBinding string             `json:"nvidiaModelBinding,omitempty"`
-	NVIDIAProcessKey   string             `json:"nvidiaProcessKey,omitempty"`
-	NVIDIAModelRef     string             `json:"nvidiaModelRef,omitempty"`
+	ModelPathReferences []string           `json:"modelPathReferences,omitempty"`
+	ModelReferences     []string           `json:"modelReferences,omitempty"`
+	ModelRuntime        *ModelRuntime      `json:"modelRuntime,omitempty"`
+	NVIDIADevices       []NVIDIADeviceLink `json:"nvidiaDevices,omitempty"`
+	NVIDIAModelBinding  string             `json:"nvidiaModelBinding,omitempty"`
+	NVIDIAProcessKey    string             `json:"nvidiaProcessKey,omitempty"`
+	NVIDIAModelRef      string             `json:"nvidiaModelRef,omitempty"`
 	// The collection uses these witnesses to bind GPU evidence before publication.
 	StartTicks         uint64 `json:"-"`
 	IdentityObservedAt string `json:"-"`

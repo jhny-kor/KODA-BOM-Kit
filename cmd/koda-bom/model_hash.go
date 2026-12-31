@@ -32,6 +32,9 @@ func (h *modelHashFlags) bind(flags *flag.FlagSet) {
 
 func (d *domainFlags) startHashing(discovery bool) (func(), error) {
 	stop := func() {}
+	if len(d.sharedModelDirs) > 0 && d.hash.weights {
+		return stop, fmt.Errorf("--shared-model-dir supports metadata only; omit --hash-model-weights")
+	}
 	if !d.hashOptionsSet {
 		return stop, nil
 	}

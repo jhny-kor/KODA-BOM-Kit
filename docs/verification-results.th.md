@@ -15,14 +15,14 @@
   <a href="verification-results.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
 
-บันทึก KODA BOM Kit และรุ่นก่อนระบุวันที่ แฮช สภาพแวดล้อม ผลบางส่วน และส่วนที่ยังไม่ทดสอบ รุ่น 0.2.3 ทางการระบุแพ็กเกจ เช็กซัม และขอบเขต ไฟล์รุ่นใหม่ต้องมีผลทดสอบของตน
+บันทึก KODA BOM Kit และรุ่นก่อนระบุวันที่ แฮช สภาพแวดล้อม ผลบางส่วน และส่วนที่ยังไม่ทดสอบ รุ่น 0.2.4 ทางการระบุแพ็กเกจ เช็กซัม และขอบเขต ไฟล์รุ่นใหม่ต้องมีผลทดสอบของตน
 
-[รุ่นเผยแพร่ 0.2.3](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3)
+[รุ่นเผยแพร่ 0.2.4](https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4)
 
 ## 2026-11-21 — แยกและรวม
 

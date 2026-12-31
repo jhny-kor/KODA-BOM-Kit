@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -72,6 +72,20 @@ Use this schema for providers, trust boundaries, data classification and service
 `id` and `name` are required. The other illustrated fields and `version` are optional. `dependsOn` references service IDs in the same file. Data `flow` is `inbound`, `outbound`, `bi-directional` or `unknown`, relative to the service. Authentication, trust and call relationships reflect the supplied declarations.
 
 ## AI-BOM
+
+Run `koda-bom ai-bom` without a path to collect only AI evidence. Linux checks eligible local files and named volumes. macOS and Windows check known model stores. Use `--model-dir` for a narrower local scan.
+
+Check `collection.json` → `modelDiscovery` or the standalone `model-discovery.json` for skipped configurations, unreadable metadata and limits. A process declaration does not confirm inference. Linux checks mounted shares only with explicit `--shared-model-dir` and does not hash shared weights.
+
+Linux prioritizes directories with weights or indexes. Each scope has separate limits of 16,384 ordinary configuration reads and 2,048 model metadata reads. Review `diagnostics.configsSkipped`, `configsUnreadable`, `metadataFailures` and `issues`. Compare `artifacts.candidatePaths` with `metadataObservedPaths` to identify gaps in weight coverage.
+
+A repository observed only at launch is marked `verification=unverified`. Container paths require a unique match backed by local mount and file identity. Use an absolute path on an already mounted share such as NFS, CIFS or Ceph. Shared inspection requires Linux `openat2`, rejects nested mounts and links outside the selected tree and cannot be combined with `--hash-model-weights`.
+
+```sh
+koda-bom ai-bom
+# Linux
+koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
+```
 
 Inspect a model directory on the target server. Host collection applies the same inspections to admitted paths.
 

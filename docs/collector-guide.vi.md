@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -41,6 +41,10 @@ Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`statu
 Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
 
 Trên macOS và Windows, `koda-bom` tự động tìm mô hình trong kho LM Studio, Ollama và Hugging Face. Dùng `--model-dir` để chọn thư mục khác hoặc `--skip-model-discovery` để tắt tìm kiếm tự động. Tệp mô hình không chứng minh mô hình đang chạy.
+
+Chạy `koda-bom ai-bom` không cần đường dẫn để chỉ tạo AI-BOM. Linux kiểm tra tệp cục bộ được phép và ổ đĩa có tên. macOS và Windows kiểm tra các kho mô hình đã biết. Dùng `--model-dir` để thu hẹp phạm vi.
+
+Xem mục bị bỏ qua, lỗi đọc và giới hạn trong `modelDiscovery` của `collection.json` hoặc `model-discovery.json`. Tham số khởi động không chứng minh mô hình đang suy luận. Linux chỉ kiểm tra thư mục chia sẻ được chỉ định bằng `--shared-model-dir` và không băm toàn bộ trọng số dùng chung.
 
 ## 0.1.17 · Hàm băm trọng số
 
@@ -113,6 +117,7 @@ OBOM liên kết socket đang lắng nghe, tiến trình và gói đã cài. Đ�
 Trỏ công cụ thu thập AI đến thư mục chứa mô hình đã cài. Với SaaS hoặc sản xuất, cung cấp bản kê dịch vụ hoặc quy trình. Dùng `--asset-evidence` cho thiết bị Redfish, phần sụn hoặc bằng chứng mật mã đã xuất. Bảng kê lúc biên dịch chỉ liên kết với sản phẩm được quét khi SHA-256 khớp. Các hướng dẫn cuối trang mô tả định dạng đầu vào.
 
 ```sh
+./koda-bom ai-bom
 ./koda-bom ai-bom --model-dir /srv/models/Qwen --output-dir ./models
 ./koda-bom scan --build-sbom ./supplier.json --build-artifact /opt/app/product.bin --output-dir ./reports
 ```
@@ -182,7 +187,7 @@ Công cụ không ký kết quả đầu ra. Để có chữ ký tác giả, hã
 Máy biên dịch cần Go và Python 3. Phiên bản này được biên dịch bằng Go 1.26.11. Nếu dùng tệp Go khác, hãy cung cấp đường dẫn và SHA-256 đã xác minh. Biên dịch ngoại tuyến yêu cầu bộ đệm mô-đun đã nạp sẵn. Gói phát hành dành cho Linux amd64, còn mã nguồn cũng biên dịch được cho Linux ARM64. Nguồn gốc bản dựng được ghi vào `release.json`.
 
 ```sh
-VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -41,6 +41,10 @@ koda-bom
 macOS と Windows では収集範囲が限定されるため、終了コード 3 と `platform_scope` が表示されます。他の問題も確認してください。
 
 macOS と Windows でも `koda-bom` は LM Studio、Ollama、Hugging Face のモデル保存先を自動検索します。`--model-dir` で検索先を指定し、`--skip-model-discovery` で自動検索を無効にできます。ファイルだけでは推論中かどうかは分かりません。
+
+パスなしで `koda-bom ai-bom` を実行すると AI-BOM のみを生成します。Linux は対象のローカルファイルと名前付きボリューム、macOS と Windows は既知のモデル保存先を調べます。`--model-dir` で範囲を絞れます。
+
+スキップ、読み取り失敗、上限は `collection.json` の `modelDiscovery` または単独実行時の `model-discovery.json` で確認します。起動引数は推論の証明にはなりません。Linux の共有領域は `--shared-model-dir` 指定時のみ調べ、重み全体をハッシュしません。
 
 ## 0.1.17 · モデル重みのハッシュ
 
@@ -113,6 +117,7 @@ OBOM は待ち受けソケット、プロセス、インストール済みパッ
 AI モデルの配置ディレクトリを指定します。SaaS や製造工程にはサービス定義や工程のマニフェストを渡します。`--asset-evidence` は Redfish デバイス、ファームウェア、暗号資産の証跡を取り込みます。ビルド SBOM と実物の対応は SHA-256 の一致で確認します。入力形式は末尾のガイドに掲載しています。
 
 ```sh
+./koda-bom ai-bom
 ./koda-bom ai-bom --model-dir /srv/models/Qwen --output-dir ./models
 ./koda-bom scan --build-sbom ./supplier.json --build-artifact /opt/app/product.bin --output-dir ./reports
 ```
@@ -182,7 +187,7 @@ RPM のベンダーなど記録された組織は、コンポーネントの `su
 ビルドホストには Go と Python 3 が必要です。このリリースでは Go 1.26.11 を使いました。別の Go を使う場合は検証済み実行ファイルと SHA-256 を指定します。オフラインビルドには取得済みモジュールのキャッシュが必要です。配布アーカイブは Linux amd64 用で、ソースからは Linux ARM64 にもビルドできます。来歴は `release.json` に保存されます。
 
 ```sh
-VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

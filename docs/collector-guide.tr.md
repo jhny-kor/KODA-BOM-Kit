@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -41,6 +41,10 @@ Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`,
 macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsamın sınırlı olduğunu gösterir. Diğer sorunları da inceleyin.
 
 macOS ve Windows üzerinde `koda-bom` LM Studio, Ollama ve Hugging Face model dizinlerini otomatik olarak tarar. Başka bir dizin için `--model-dir`, otomatik taramayı kapatmak için `--skip-model-discovery` kullanın. Dosyalar modelin çalıştığını kanıtlamaz.
+
+Yalnız AI-BOM için `koda-bom ai-bom` komutunu yol belirtmeden çalıştırın. Linux izin verilen yerel dosyaları ve adlandırılmış birimleri, macOS ve Windows bilinen model depolarını tarar. Kapsamı `--model-dir` ile daraltın.
+
+Atlanan dosyalar, hatalar ve sınırlar için `collection.json` içindeki `modelDiscovery` alanına veya `model-discovery.json` dosyasına bakın. Başlatma seçenekleri çıkarım yapıldığını kanıtlamaz. Linux yalnız `--shared-model-dir` ile belirtilen paylaşımları inceler ve ağırlıkların tam özetini hesaplamaz.
 
 ## 0.1.17 · Model ağırlığı özetleri
 
@@ -113,6 +117,7 @@ Makinenin OBOM’u dinleyen soketleri, süreçleri ve kurulu paketleri ilişkile
 Yapay zekâ toplayıcısına kurulu modelin dizinini verin. SaaS ve üretim kayıtları için hizmet veya süreç bildirimi sağlayın. Redfish aygıtları, sistem yazılımı veya kriptografik gözlemler için `--asset-evidence` kullanın. Derleme listesi taranan ürünle SHA-256 eşleştiğinde ilişkilendirilir. Girdi biçimleri sayfa sonundaki kılavuzlardadır.
 
 ```sh
+./koda-bom ai-bom
 ./koda-bom ai-bom --model-dir /srv/models/Qwen --output-dir ./models
 ./koda-bom scan --build-sbom ./supplier.json --build-artifact /opt/app/product.bin --output-dir ./reports
 ```
@@ -182,7 +187,7 @@ Toplayıcı çıktısını imzalamaz. Yazar imzası için `SHA256SUMS` dosyasın
 Derleme makinesinde Go ve Python 3 kullanılır. Bu sürüm Go 1.26.11 ile derlenmiştir. Farklı bir Go kullanıyorsanız doğrulanmış çalıştırılabilir dosyanın yolunu ve SHA-256 değerini verin. Çevrimdışı derleme için önceden doldurulmuş bir modül önbelleği gerekir. Yayımlanan arşiv Linux amd64 içindir, kaynak kod Linux ARM64 için de derlenebilir. Derleme kökeni `release.json` dosyasına yazılır.
 
 ```sh
-VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

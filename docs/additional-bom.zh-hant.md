@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -72,6 +72,16 @@ OpenAPI也可以使用YAML。YAML只能包含一個文檔，拒絕重複鍵，�
 `id` 和 `name` 必填，其他示例字段及 `version` 可選。`dependsOn` 引用同一文件中的服務ID。`flow` 相對於服務，可為 `inbound`、`outbound`、`bi-directional`、`unknown`。認證、信任和調用關係依據輸入聲明。
 
 ## AI-BOM
+
+直接執行 `koda-bom ai-bom` 即可單獨產生 AI-BOM。Linux 檢查允許存取的本機檔案和具名磁碟區，macOS 和 Windows 檢查已知模型目錄。使用 `--model-dir` 縮小範圍。
+
+請在 `collection.json` 的 `modelDiscovery` 或單獨執行時的 `model-discovery.json` 查看略過項目、讀取失敗及上限。啟動參數無法證明模型正在推論。Linux 僅檢查 `--shared-model-dir` 指定的共用目錄，不計算共用權重的完整雜湊。
+
+```sh
+koda-bom ai-bom
+# Linux
+koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
+```
 
 指定目標服務器上的模型目錄。主機採集對允許的路徑執行相同檢查。
 

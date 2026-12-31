@@ -8,9 +8,6 @@ import (
 	"strings"
 )
 
-// Model servers whose command line names the model they load.
-var modelServers = []string{"vllm", "text-generation-launcher", "text-generation-server", "llama-server", "llama-cli", "sglang", "tritonserver", "lmdeploy"}
-
 var modelOptions = []string{"--model", "--model-id", "--model-path", "--model-repository", "--model-dir"}
 
 // Keep in step with domainbom.huggingFaceRepo.
@@ -18,54 +15,58 @@ var repositoryID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}/[A-Za-z0
 
 // parseModelReferences returns the local model paths (root-relative) or
 // Hugging Face repository IDs a model server was started with. Other
-// arguments are not kept. Ollama selects models per request and is not covered.
+// arguments are not kept. Ollama runner paths describe only the observed runner.
 func parseModelReferences(cmdline string, denied []string) []string {
-	args := strings.Split(strings.TrimRight(cmdline, "\x00"), "\x00")
-	serving := false
-	for _, a := range args {
-		base := path.Base(a)
-		for _, s := range modelServers {
-			if base == s || strings.HasPrefix(a, s+".") || a == s {
-				serving = true
-			}
-		}
+	refs, _ := modelReferenceEvidence(cmdline, denied)
+	return refs
+}
+
+func modelReferenceEvidence(cmdline string, denied []string) ([]string, []string) {
+	engine, args := serverEngine(strings.Split(strings.TrimRight(cmdline, "\x00"), "\x00"))
+	if engine == "" {
+		return nil, nil
 	}
-	if !serving || len(args) == 0 {
-		return nil
+	if engine == "ollama" && (len(args) == 0 || args[0] != "runner") {
+		return nil, nil
 	}
-	llama := strings.HasPrefix(path.Base(args[0]), "llama")
-	var refs []string
+	var refs, paths []string
 	add := func(v string) {
-		switch {
-		case strings.HasPrefix(v, "/"):
-			if p := safeRuntimePath(v); p != "" && !blocked(p, denied) {
-				v = p
-			} else {
+		absolute := strings.HasPrefix(v, "/")
+		if absolute {
+			p := safeRuntimePath(v)
+			if p == "" || blocked(p, denied) {
 				return
 			}
-		case !repositoryID.MatchString(v):
+			v = p
+		} else if engine == "ollama" || !repositoryID.MatchString(v) {
 			return
 		}
 		if !slices.Contains(refs, v) && len(refs) < 8 {
 			refs = append(refs, v)
+			if absolute {
+				paths = append(paths, v)
+			}
 		}
 	}
 	for i, a := range args {
+		if a == "--" {
+			break
+		}
 		name, value, inline := strings.Cut(a, "=")
-		if slices.Contains(modelOptions, name) || (llama && name == "-m") {
+		if slices.Contains(modelOptions, name) || (strings.HasPrefix(engine, "llama") && name == "-m") {
 			if inline {
 				add(value)
 			} else if i+1 < len(args) {
 				add(args[i+1])
 			}
 		}
-		// vllm serve <model>, sglang ... positional forms.
-		if a == "serve" && i > 0 && path.Base(args[i-1]) == "vllm" && i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+		if engine == "vllm" && i == 0 && a == "serve" && i+1 < len(args) {
 			add(args[i+1])
 		}
 	}
 	sort.Strings(refs)
-	return refs
+	sort.Strings(paths)
+	return refs, paths
 }
 
 // safeRuntimePath converts an absolute /proc path to a root-relative one.

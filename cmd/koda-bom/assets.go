@@ -238,6 +238,7 @@ func publishAssetInventory(ctx context.Context, options assetInventoryOptions, s
 		Completeness: &collectionCompleteness{Firmware: firmwareCompleteness(assets)}, Limitations: limits}
 	if operations != nil {
 		if options.separateBOMs || len(docs["aibom.cdx.json"]) > 0 {
+			report.ModelDiscovery = modelDiscoveryReports(discoveries)
 			report.Completeness.ModelArtifacts = modelArtifactCompleteness(discoveries, explicitModelHashes(docs["aibom.cdx.json"]))
 		}
 		if err := writePlatformInventory(ctx, dir, *operations, options, report, docs, start); err != nil {

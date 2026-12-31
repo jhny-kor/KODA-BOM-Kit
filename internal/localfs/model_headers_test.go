@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -74,5 +75,72 @@ func TestLargeModelAdmissionKeepsFullReadBoundAndFileBudget(t *testing.T) {
 	if f, _, err := p.OpenModelHeader(r, "alias.safetensors"); err == nil {
 		f.Close()
 		t.Fatal("replacement symlink admitted")
+	}
+}
+
+func TestDedicatedOllamaLargeBlobAdmission(t *testing.T) {
+	root := t.TempDir()
+	name := "blobs/sha256-" + strings.Repeat("a", 64)
+	if err := os.MkdirAll(filepath.Join(root, "blobs"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Create(filepath.Join(root, name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = f.Truncate(3 << 30)
+	f.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Build(context.Background(), root, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.ModelHeaderPaths) != 1 {
+		t.Fatalf("large dedicated Ollama blob missing: %+v", p.ModelHeaderPaths)
+	}
+}
+
+func TestLargeHFShardLinkAdmission(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "models--owner--model")
+	blob := "blobs/" + strings.Repeat("b", 64)
+	shard := "snapshots/revision/model-00001-of-00002.safetensors"
+	for _, name := range []string{blob, shard} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f, err := os.Create(filepath.Join(root, blob))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = f.Truncate(3 << 30)
+	f.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("../../"+blob, filepath.Join(root, shard)); err != nil {
+		t.Fatal(err)
+	}
+	p, err := Build(context.Background(), root, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.ModelHeaderPaths) != 2 || p.AdmittedFileCount() != 1 {
+		t.Fatalf("shard header admission: %+v", p.ModelHeaderPaths)
+	}
+	r, err := p.OpenRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	f, info, err := p.OpenModelHeader(r, shard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	if info.Size() != 3<<30 {
+		t.Fatal(info.Size())
 	}
 }

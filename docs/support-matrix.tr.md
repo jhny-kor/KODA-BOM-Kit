@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -34,6 +34,10 @@ Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`,
 macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsamın sınırlı olduğunu gösterir. Diğer sorunları da inceleyin.
 
 macOS ve Windows üzerinde `koda-bom` LM Studio, Ollama ve Hugging Face model dizinlerini otomatik olarak tarar. Başka bir dizin için `--model-dir`, otomatik taramayı kapatmak için `--skip-model-discovery` kullanın. Dosyalar modelin çalıştığını kanıtlamaz.
+
+Yalnız AI-BOM için `koda-bom ai-bom` komutunu yol belirtmeden çalıştırın. Linux izin verilen yerel dosyaları ve adlandırılmış birimleri, macOS ve Windows bilinen model depolarını tarar. Kapsamı `--model-dir` ile daraltın.
+
+Atlanan dosyalar, hatalar ve sınırlar için `collection.json` içindeki `modelDiscovery` alanına veya `model-discovery.json` dosyasına bakın. Başlatma seçenekleri çıkarım yapıldığını kanıtlamaz. Linux yalnız `--shared-model-dir` ile belirtilen paylaşımları inceler ve ağırlıkların tam özetini hesaplamaz.
 
 Matris tanımlanabilen kanıtları gösterir. Her çalıştırmada `collection.json` durum ve gerekçelerini inceleyin. Tamlık okunabilir metaveri, biçim ve izinlere bağlıdır. Güvenlik açığı değerlendirmesi eşleşen duyurular gerektirir.
 

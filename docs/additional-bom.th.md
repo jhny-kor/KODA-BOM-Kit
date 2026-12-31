@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -72,6 +72,16 @@ OpenAPI ใช้ YAML ได้ด้วย YAML ต้องมีเอกส
 ต้องมี `id` และ `name` ฟิลด์อื่นในตัวอย่างและ `version` เป็นตัวเลือก `dependsOn` อ้างถึง ID บริการภายในไฟล์เดียวกัน ค่า `flow` ของข้อมูลเป็น `inbound`, `outbound`, `bi-directional` หรือ `unknown` เมื่อเทียบกับบริการ การยืนยันตัวตน ความเชื่อถือ และความสัมพันธ์การเรียกสะท้อนข้อประกาศที่ส่งมา
 
 ## AI-BOM
+
+เรียก `koda-bom ai-bom` โดยไม่ระบุพาธเพื่อสร้างเฉพาะ AI-BOM ระบบ Linux ตรวจไฟล์ในเครื่องที่เข้าถึงได้และโวลุ่มที่มีชื่อ ส่วน macOS และ Windows ตรวจคลังโมเดลที่รู้จัก ใช้ `--model-dir` เพื่อจำกัดขอบเขต
+
+ดูรายการที่ข้าม ข้อผิดพลาด และขีดจำกัดที่ `modelDiscovery` ใน `collection.json` หรือ `model-discovery.json` คำสั่งเริ่มระบบไม่ยืนยันว่ามีการอนุมาน Linux ตรวจพื้นที่แชร์เมื่อระบุ `--shared-model-dir` เท่านั้นและไม่แฮชไฟล์น้ำหนักทั้งหมดบนพื้นที่แชร์
+
+```sh
+koda-bom ai-bom
+# Linux
+koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
+```
 
 ตรวจไดเรกทอรีโมเดลบนเซิร์ฟเวอร์เป้าหมาย การเก็บข้อมูลโฮสต์ใช้การตรวจแบบเดียวกันกับพาธที่รับเข้าสแกน
 

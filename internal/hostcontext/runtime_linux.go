@@ -157,7 +157,7 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 		var tlsConfig *model.TLSConfiguration
 		if data, err := readBounded(root, prefix+"/cmdline"); err == nil {
 			link.InstallHints = parseInstallHints(string(data), denied)
-			link.ModelReferences = parseModelReferences(string(data), denied)
+			link.ModelReferences, link.ModelPathReferences = modelReferenceEvidence(string(data), denied)
 			link.ModelRuntime = parseModelRuntime(string(data))
 			if link.FilesystemComparable && !link.ExecutableDeleted {
 				tlsConfig = runtimeTLSConfig(string(data), link.Executable)
@@ -191,6 +191,7 @@ func collectRuntime(ctx context.Context, root *os.Root, out *model.Context, deni
 			link.IdentityObservedAt = time.Now().UTC().Format(time.RFC3339Nano)
 		} else {
 			link.ModelRuntime = nil
+			link.ModelReferences, link.ModelPathReferences = nil, nil
 		}
 		out.ProcessLinks = append(out.ProcessLinks, link)
 	}

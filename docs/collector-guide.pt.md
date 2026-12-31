@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -41,6 +41,10 @@ Consulte o estado e os problemas em `collection.json` (`status`, `issues`). **0*
 No macOS e no Windows, o código 3 com `platform_scope` indica cobertura limitada. Verifique também os outros problemas.
 
 No macOS e no Windows, `koda-bom` busca modelos do LM Studio, Ollama e Hugging Face automaticamente. Use `--model-dir` para escolher outra pasta ou `--skip-model-discovery` para desativar a busca. Os arquivos não confirmam que o modelo está em uso.
+
+Execute `koda-bom ai-bom` sem caminho para gerar apenas a AI-BOM. O Linux verifica arquivos locais permitidos e volumes nomeados. macOS e Windows verificam repositórios conhecidos. Use `--model-dir` para restringir a busca.
+
+Consulte omissões, erros e limites em `modelDiscovery` de `collection.json` ou em `model-discovery.json`. Argumentos de inicialização não comprovam inferência. O Linux só examina compartilhamentos com `--shared-model-dir` e não calcula o hash completo dos pesos compartilhados.
 
 ## 0.1.17 · Hashes dos pesos
 
@@ -113,6 +117,7 @@ O OBOM do host relaciona sockets em escuta, processos e pacotes instalados. O en
 Indique ao coletor de IA o diretório do modelo instalado. Para SaaS ou fabricação, forneça um manifesto de serviços ou processos. Use `--asset-evidence` para dispositivos Redfish, firmware ou observações criptográficas. A lista de compilação é vinculada ao artefato examinado quando seu SHA-256 coincide. Os guias ao final da página descrevem os formatos de entrada.
 
 ```sh
+./koda-bom ai-bom
 ./koda-bom ai-bom --model-dir /srv/models/Qwen --output-dir ./models
 ./koda-bom scan --build-sbom ./supplier.json --build-artifact /opt/app/product.bin --output-dir ./reports
 ```
@@ -182,7 +187,7 @@ O coletor não assina sua saída. Para uma assinatura do autor, assine `SHA256SU
 A máquina de compilação usa Go e Python 3. Esta versão foi compilada com Go 1.26.11. Para outro executável Go, forneça o caminho e o SHA-256 verificado. Uma compilação offline requer um cache de módulos preenchido. O arquivo distribuído é para Linux amd64 e o código também compila para Linux ARM64. A procedência da compilação fica em `release.json`.
 
 ```sh
-VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

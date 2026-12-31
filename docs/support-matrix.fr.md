@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -34,6 +34,10 @@ Consultez l’état et les anomalies dans `collection.json` (`status`, `issues`)
 Sous macOS et Windows, le code 3 avec `platform_scope` indique une couverture limitée. Vérifiez aussi les autres anomalies.
 
 Sur macOS et Windows, `koda-bom` recherche automatiquement les modèles de LM Studio, Ollama et Hugging Face. Utilisez `--model-dir` pour choisir un autre dossier ou `--skip-model-discovery` pour désactiver la recherche. Les fichiers seuls ne confirment pas une inférence en cours.
+
+Exécutez `koda-bom ai-bom` sans chemin pour générer uniquement l’AI-BOM. Linux examine les fichiers locaux autorisés et les volumes nommés. macOS et Windows examinent les dépôts connus. Utilisez `--model-dir` pour limiter la recherche.
+
+Consultez les omissions, erreurs et limites dans `modelDiscovery` de `collection.json` ou dans `model-discovery.json`. Les arguments de démarrage ne prouvent pas une inférence. Linux examine uniquement les partages indiqués via `--shared-model-dir`, sans hachage intégral des poids.
 
 Cette matrice décrit les preuves identifiables. Consultez l'état et les motifs dans `collection.json`. L'exhaustivité dépend des métadonnées, formats et permissions. L'évaluation des vulnérabilités exige des avis concordants.
 

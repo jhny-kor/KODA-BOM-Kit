@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.tr.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — Üç sistem de yedi BOM ve bir birleşik BOM üretir.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><b>v0.2.3 sürümünü indir</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><b>v0.2.4 sürümünü indir</b></a> ·
   İlk yazar <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Resmî depo</a>
 </p>
 
-> **[KODA BOM Kit 0.2.3](collector-guide.tr.md)** — Taramaları karşılaştırın, NVIDIA verilerini kaydedin, sonuçları çevrimdışı imzalayın ve model ağırlıklarının özetini hesaplamaya devam edin.
+> **[KODA BOM Kit 0.2.4](collector-guide.tr.md)** — Taramaları karşılaştırın, NVIDIA verilerini kaydedin, sonuçları çevrimdışı imzalayın ve model ağırlıklarının özetini hesaplamaya devam edin.
 
 ## GitHub üzerinden kurulum
 
@@ -78,6 +78,8 @@ macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsam
 
 macOS ve Windows üzerinde `koda-bom` LM Studio, Ollama ve Hugging Face model dizinlerini otomatik olarak tarar. Başka bir dizin için `--model-dir`, otomatik taramayı kapatmak için `--skip-model-discovery` kullanın. Dosyalar modelin çalıştığını kanıtlamaz.
 
+Yalnız AI-BOM için `koda-bom ai-bom` komutunu yol belirtmeden çalıştırın. Linux izin verilen yerel dosyaları ve adlandırılmış birimleri, macOS ve Windows bilinen model depolarını tarar. Kapsamı `--model-dir` ile daraltın.
+
 ## Çevrimdışı kurulum · Linux amd64
 
 Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her ikisini hedef sunucuda boş bir dizine kopyalayıp aşağıdaki komutları orada çalıştırın. Hedef sunucuda Go kurmanız, paket indirmeniz veya güvenlik açığı veritabanı bulundurmanız gerekmez.
@@ -85,7 +87,7 @@ Linux amd64 arşivini ve ona karşılık gelen SHA-256 dosyasını indirin. Her 
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.3-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.4-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -116,7 +118,7 @@ Listeleri yeniden birleştirmek için bildirim, ilişki ve sağlama toplamı dos
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.3-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.4-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

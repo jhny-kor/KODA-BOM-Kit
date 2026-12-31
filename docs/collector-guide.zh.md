@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -41,6 +41,10 @@ koda-bom
 macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platform_scope`。请同时检查其他问题。
 
 在 macOS 和 Windows 上，`koda-bom` 自动检查 LM Studio、Ollama 和 Hugging Face 模型目录。使用 `--model-dir` 指定其他目录，或使用 `--skip-model-discovery` 关闭自动查找。仅凭文件无法判断模型是否正在推理。
+
+直接运行 `koda-bom ai-bom` 即可单独生成 AI-BOM。Linux 检查允许访问的本地文件和命名卷，macOS 和 Windows 检查已知模型目录。使用 `--model-dir` 缩小范围。
+
+请在 `collection.json` 的 `modelDiscovery` 或单独运行时的 `model-discovery.json` 中查看跳过项、读取失败和限额。启动参数不能证明模型正在推理。Linux 仅检查 `--shared-model-dir` 指定的共享目录，不计算共享权重的完整哈希。
 
 ## 0.1.17 · 模型权重哈希
 
@@ -113,6 +117,7 @@ sudo ./koda-bom scan --livepatch-evidence /path/to/canonical-livepatch.json --ou
 将 AI 采集器指向本地模型目录。SaaS 和制造流程需要提供服务或工艺清单。用 `--asset-evidence` 导入 Redfish 设备、固件或密码资产证据。仅在 SHA-256 一致时才会将构建清单与实物关联。输入格式见文末指南。
 
 ```sh
+./koda-bom ai-bom
 ./koda-bom ai-bom --model-dir /srv/models/Qwen --output-dir ./models
 ./koda-bom scan --build-sbom ./supplier.json --build-artifact /opt/app/product.bin --output-dir ./reports
 ```
@@ -182,7 +187,7 @@ KODA SBOM Tracker 每次登记只接受一个 SBOM 文件。以下上限为 Trac
 构建主机需要 Go 和 Python 3。此版本使用 Go 1.26.11。使用其他 Go 时需提供经过验证的可执行文件及其 SHA-256。离线构建需要已填充的模块缓存。发布的压缩包面向 Linux amd64，源码也支持构建 Linux ARM64。构建信息写入 `release.json`。
 
 ```sh
-VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

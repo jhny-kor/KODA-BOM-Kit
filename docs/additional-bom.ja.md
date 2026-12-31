@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -72,6 +72,16 @@ OpenAPIはYAMLでも指定できます。YAMLは1文書のみで、重複キー�
 `id` と `name` は必須です。他の例示フィールドと `version` は任意です。`dependsOn` は同じファイルのサービスIDを参照します。データの `flow` はサービスから見た `inbound`、`outbound`、`bi-directional`、`unknown` です。認証、信頼、呼び出し関係は提供された宣言に基づきます。
 
 ## AI-BOM
+
+パスなしで `koda-bom ai-bom` を実行すると AI-BOM のみを生成します。Linux は対象のローカルファイルと名前付きボリューム、macOS と Windows は既知のモデル保存先を調べます。`--model-dir` で範囲を絞れます。
+
+スキップ、読み取り失敗、上限は `collection.json` の `modelDiscovery` または単独実行時の `model-discovery.json` で確認します。起動引数は推論の証明にはなりません。Linux の共有領域は `--shared-model-dir` 指定時のみ調べ、重み全体をハッシュしません。
+
+```sh
+koda-bom ai-bom
+# Linux
+koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
+```
 
 対象サーバーのモデルディレクトリを指定します。ホスト収集でも許可されたパスに同じ検査を適用します。
 

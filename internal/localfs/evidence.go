@@ -59,6 +59,9 @@ func (p Plan) IndexedLinks() []string {
 // OpenIndexedRegular uses the preflight link interpretation, then opens the
 // canonical path component by component without trusting a new symbolic link.
 func (p Plan) OpenIndexedRegular(root *os.Root, name string) (*os.File, os.FileInfo, error) {
+	if p.sharedModels {
+		return nil, nil, errOutsidePlan
+	}
 	canonical, _, err := p.ResolveIndexedPath(name)
 	if err != nil {
 		return nil, nil, err

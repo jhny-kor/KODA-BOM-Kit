@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.2.3"
+var version = "0.2.4"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -62,6 +62,7 @@ type collectorResult struct {
 	PackageCount int    `json:"packageCount"`
 }
 type summary struct {
+	ModelDiscovery                     []discoveryReport        `json:"modelDiscovery,omitempty"`
 	Deployment                         *deployment.Evidence     `json:"deployment,omitempty"`
 	ComparisonScope                    *snapshotdiff.Scope      `json:"comparisonScope,omitempty"`
 	RuntimeContainerScope              string                   `json:"runtimeContainerScope,omitempty"`
@@ -133,7 +134,7 @@ func validAssetTag(tag string) bool {
 	return true
 }
 func usage() {
-	fmt.Fprintln(os.Stderr, "  koda-bom (no arguments)\n    Linux: scan / into "+defaultOutputDir+", emit individual and merged BOMs\n    macOS and Windows: collect platform inventory into "+defaultOutputDir+", emit individual and merged BOMs\n  koda-bom [scan options] (Linux)\n  koda-bom [platform-inventory options] (macOS or Windows)\n  koda-bom ai-bom --model-dir DIR --output-dir DIR [--cyclonedx-17]")
+	fmt.Fprintln(os.Stderr, "  koda-bom (no arguments)\n    Linux: scan / into "+defaultOutputDir+", emit individual and merged BOMs\n    macOS and Windows: collect platform inventory into "+defaultOutputDir+", emit individual and merged BOMs\n  koda-bom [scan options] (Linux)\n  koda-bom [platform-inventory options] (macOS or Windows)\n  koda-bom ai-bom [--model-dir DIR] [--output-dir DIR] [--cyclonedx-17]\n    Linux scan and ai-bom: [--shared-model-dir DIR] (mounted share metadata only)")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan [--separate-boms] [domain evidence options] --output-dir DIR\n  koda-bom bom-split --collection DIR --output-dir DIR [--cyclonedx-17]\n  koda-bom bom-merge --set DIR --output-dir DIR [--cyclonedx-17]\n  koda-bom domain-bom --output-dir DIR [--saas-evidence FILE] [--model-evidence FILE --model-artifact FILE] [--provenance FILE --provenance-artifact FILE] [--cyclonedx-17]")
 	fmt.Fprintln(os.Stderr, "  koda-bom obom --collection DIR --output-dir DIR [--cyclonedx-17] [--environment LABEL] [--deployment-id ID] [--kubernetes-evidence FILE] [--network-evidence FILE]")
 	fmt.Fprintln(os.Stderr, "  live host scan additionally accepts --environment LABEL --deployment-id ID --kubernetes-evidence FILE\n  scan accepts --build-sbom FILE with --build-artifact FILE")
@@ -230,6 +231,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 	separateBOMs := flags.Bool("separate-boms", onComplete == nil, "write individual CycloneDX documents in boms/ and a merged bom.cdx.json")
 	var domain domainFlags
 	domain.bind(flags)
+	domain.bindSharedModels(flags)
 	var buildEvidence buildEvidenceFlags
 	buildEvidence.bind(flags)
 	var deploymentOptions deploymentFlags
@@ -269,6 +271,10 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		if !explicit {
 			*separateBOMs = false
 		}
+	}
+	if len(domain.sharedModelDirs) > 0 && (!*separateBOMs || image != "" || len(excludes) > 0 || len(excludedDirs) > 0 || len(targets) > 1 || (len(targets) == 1 && filepath.Clean(targets[0]) != "/")) {
+		fmt.Fprintln(os.Stderr, "--shared-model-dir requires a host scan with separate BOMs and no custom exclusions; use ai-bom to inspect the share separately")
+		return 2
 	}
 	if format == "spdx" && (*separateBOMs || domain.set()) {
 		fmt.Fprintln(os.Stderr, "separate BOMs and domain evidence require CycloneDX output")
@@ -901,7 +907,20 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		}
 		finishPhase("containers")
 	}
-	if count := explicitModelHashes(domainDocs["aibom"]); *separateBOMs || count > 0 {
+	if len(domain.sharedModelDirs) > 0 {
+		shared, err := discoverSharedModels(ctx, domain.sharedModelDirs, out)
+		if err != nil {
+			return fail("shared-model-discovery", err)
+		}
+		for _, d := range shared {
+			if len(d.Issues) > 0 {
+				report.Status = "partial"
+				report.Issues = append(report.Issues, d.Issues...)
+			}
+		}
+		discoveries = append(discoveries, shared...)
+	}
+	if count := explicitModelHashes(domainDocs["aibom.cdx.json"]); *separateBOMs || count > 0 {
 		report.Completeness.ModelArtifacts = modelArtifactCompleteness(discoveries, count)
 	}
 	if *separateBOMs {
@@ -909,9 +928,17 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 			domainDocs = map[string][]byte{}
 		}
 		if !multiple && image == "" && target == "/" {
-			domainbom.MarkServingModels(discoveries, contextData.ProcessLinks)
+			beforeRuntime := len(discoveries)
+			discoveries = associateRuntimeModels(discoveries, contextData.ProcessLinks)
+			for _, d := range discoveries[beforeRuntime:] {
+				if len(d.Issues) > 0 {
+					report.Issues = append(report.Issues, d.Issues...)
+					report.Status = "partial"
+				}
+			}
 			domainbom.MarkNVIDIAModels(discoveries, contextData.ProcessLinks)
 		}
+		report.ModelDiscovery = modelDiscoveryReports(discoveries)
 		if err := domainbom.AddDiscoveredModels(ctx, domainDocs, discoveries, cyclonedx17); err != nil {
 			return fail("model-discovery", err)
 		}

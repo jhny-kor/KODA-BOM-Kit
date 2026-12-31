@@ -11,17 +11,24 @@ import (
 
 func modelHeaderCandidate(name, root string) bool {
 	base := strings.ToLower(path.Base(name))
+	parent := path.Base(path.Dir(name))
+	if parent == "." {
+		parent = filepath.Base(root)
+	}
 	if strings.HasPrefix(base, "._") {
 		return false
 	}
 	if strings.HasSuffix(base, ".safetensors") || strings.HasSuffix(base, ".gguf") || ModelCheckpointFile(name) {
 		return true
 	}
-	if strings.Contains("/"+name, "/models/blobs/sha256-") {
+	if strings.HasPrefix(base, "sha256-") && len(strings.TrimPrefix(base, "sha256-")) == 64 && parent == "blobs" {
+		if _, err := hex.DecodeString(strings.TrimPrefix(base, "sha256-")); err != nil {
+			return false
+		}
 		return true
 	}
 	// Hugging Face snapshot symlinks point to extensionless LFS objects.
-	if len(base) == 64 && path.Base(path.Dir(name)) == "blobs" {
+	if len(base) == 64 && parent == "blobs" {
 		if _, err := hex.DecodeString(base); err != nil {
 			return false
 		}
@@ -53,9 +60,16 @@ func ModelCheckpointFile(name string) bool {
 func (p Plan) OpenModelHeader(root *os.Root, name string) (*os.File, os.FileInfo, error) {
 	canonical, known := p.modelHeaders[name]
 	if !known {
+		if p.sharedModels {
+			return nil, nil, errOutsidePlan
+		}
 		return p.OpenIndexedRegular(root, name)
 	}
-	f, info, err := openIndexedFile(root, canonical)
+	open := openIndexedFile
+	if p.sharedModels {
+		open = openSharedModelHeader
+	}
+	f, info, err := open(root, canonical)
 	if err != nil {
 		return nil, nil, err
 	}

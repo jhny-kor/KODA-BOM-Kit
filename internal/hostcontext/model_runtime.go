@@ -9,7 +9,7 @@ import (
 	"koda.local/security-sbom-linux/internal/model"
 )
 
-var runtimeServers = []string{"vllm", "sglang", "llama-server", "text-generation-launcher", "text-generation-server", "lmdeploy"}
+var runtimeServers = []string{"vllm", "sglang", "llama-server", "text-generation-launcher", "text-generation-server", "lmdeploy", "ollama", "llama-cli", "tritonserver"}
 
 func serverEngine(args []string) (string, []string) {
 	if len(args) == 0 {
@@ -27,7 +27,7 @@ func serverEngine(args []string) (string, []string) {
 	}
 	if len(args) > 2 && args[1] == "-m" {
 		switch args[2] {
-		case "vllm.entrypoints.openai.api_server", "vllm.entrypoints.cli.main":
+		case "vllm", "vllm.entrypoints.openai.api_server", "vllm.entrypoints.cli.main":
 			return "vllm", args[3:]
 		case "sglang.launch_server":
 			return "sglang", args[3:]

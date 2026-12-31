@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -41,6 +41,10 @@ koda-bom
 macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
 
 macOS와 Windows에서도 `koda-bom`만 실행하면 LM Studio·Ollama·Hugging Face 모델 저장소를 자동 탐색합니다. `--model-dir`을 지정하면 해당 경로만 검사합니다. 자동 탐색을 끄려면 `--skip-model-discovery`를 사용하세요. 모델 파일만으로는 실제 추론 중인지 알 수 없습니다.
+
+AI-BOM만 생성하려면 경로 없이 `koda-bom ai-bom`을 실행하세요. Linux는 검사 가능한 로컬 파일과 이름 있는 볼륨을, macOS와 Windows는 알려진 모델 저장소를 확인합니다. 로컬 검사 범위를 좁히려면 `--model-dir`을 사용하세요.
+
+전체 수집에서는 `collection.json`의 `modelDiscovery`, 단독 수집에서는 `model-discovery.json`에서 건너뛴 설정, 읽기 실패, 한도 도달 여부를 확인하세요. 프로세스의 실행 옵션만으로 실제 추론 여부를 판단할 수 없습니다. Linux 공유 스토리지는 `--shared-model-dir`로 명시한 경우에만 검사하고 공유 가중치 전체 해시는 계산하지 않습니다.
 
 폐쇄망 서버에서는 [폐쇄망 반입 및 결과 확인](air-gapped.ko.md)을 참고하세요.
 
@@ -540,10 +544,10 @@ RPM 공급자 같은 기록된 조직은 구성요소의 `supplier`가 됩니다
 
 ```bash
 # 현재 소스의 Linux x86_64 배포용 압축파일 생성
-VERSION=0.2.3 ./scripts/build-release.sh
+VERSION=0.2.4 ./scripts/build-release.sh
 
 # 별도로 검증한 Go 설치본과 미리 반입한 모듈 캐시로 빌드
-VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.4 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 
 # Linux ARM64용 단일 바이너리 빌드

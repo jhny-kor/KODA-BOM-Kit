@@ -45,6 +45,10 @@ def main(binary):
                     for s in runtime.get("sockets", [])), "missing local listener ownership")
         for name in ("boms/aibom.cdx.json", "bom.cdx.json"):
             require("offline-model" in (bare / name).read_text(encoding="utf-8"), "model not discovered")
+        standalone = run(["ai-bom", "--output-dir", "standalone"], "standalone", (0,))
+        require("offline-model" in (standalone / "aibom.cdx.json").read_text(encoding="utf-8"),
+                "standalone model discovery failed")
+        require(read_document(standalone / "model-discovery.json"), "missing standalone diagnostics")
         skipped = run(["--skip-model-discovery", "--skip-service-discovery", "--output-dir", "skipped"], "skipped")
         require(not read_document(skipped / "boms/aibom.cdx.json").get("components"), "model opt-out ignored")
         require(not read_document(skipped / "boms/saasbom.cdx.json").get("services"), "service opt-out ignored")

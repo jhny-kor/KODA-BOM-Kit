@@ -109,6 +109,33 @@ def exercise(binary, platform, image):
         remerge(bare, suffixes)
         report.append({'case': 'bare live-root invocation, seven profiles, empty evidence and identical remerge'})
 
+        # A large installation can have thousands of unrelated config.json
+        # files between early embedding models and the main inference model.
+        models = work / 'models'
+        names = {'01-Qwen3-Embedding', '02-Qwen3-Reranker', 'zz-Qwen3.8-27B'}
+        for name in names:
+            folder = models / name
+            folder.mkdir(parents=True)
+            write_document(folder / 'config.json',
+                           {'model_type': 'qwen3', 'architectures': ['Qwen3ForCausalLM']})
+        for n in range(2050):
+            folder = models / f'other-{n}'
+            folder.mkdir()
+            write_document(folder / 'config.json', {'unrelated': True})
+        collected = call([], work / 'bom-output')
+        for location in ('boms/aibom.cdx.json', 'bom.cdx.json'):
+            items = read_document(collected / location).get('components', [])
+            require(names <= {c['name'] for c in items if c['type'] == 'machine-learning-model'},
+                    ('model lost after unrelated configs', location))
+        require(read_document(collected / 'collection.json').get('modelDiscovery'), 'no model diagnostics')
+        remerge(collected, ['.cdx.json'])
+        standalone = call(['ai-bom'], work / 'bom-output', expected=(0,))
+        require(names <= {c['name'] for c in read_document(standalone / 'aibom.cdx.json')['components']},
+                'path-free standalone model discovery failed')
+        require(any(r['diagnostics']['modelsObserved'] >= 3
+                    for r in read_document(standalone / 'model-discovery.json')), 'missing model counts')
+        report.append({'case': 'automatic host and standalone discovery after 2050 unrelated configs'})
+
         fixture = work / 'fixture'
         fixture.mkdir()
         write_document(fixture / 'package.json', {'name': 'tiny-default-fixture', 'version': '1.2.3'})

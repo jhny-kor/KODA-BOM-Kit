@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -34,6 +34,10 @@ Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`statu
 Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
 
 Trên macOS và Windows, `koda-bom` tự động tìm mô hình trong kho LM Studio, Ollama và Hugging Face. Dùng `--model-dir` để chọn thư mục khác hoặc `--skip-model-discovery` để tắt tìm kiếm tự động. Tệp mô hình không chứng minh mô hình đang chạy.
+
+Chạy `koda-bom ai-bom` không cần đường dẫn để chỉ tạo AI-BOM. Linux kiểm tra tệp cục bộ được phép và ổ đĩa có tên. macOS và Windows kiểm tra các kho mô hình đã biết. Dùng `--model-dir` để thu hẹp phạm vi.
+
+Xem mục bị bỏ qua, lỗi đọc và giới hạn trong `modelDiscovery` của `collection.json` hoặc `model-discovery.json`. Tham số khởi động không chứng minh mô hình đang suy luận. Linux chỉ kiểm tra thư mục chia sẻ được chỉ định bằng `--shared-model-dir` và không băm toàn bộ trọng số dùng chung.
 
 Bảng này mô tả các bằng chứng có thể nhận diện. Kiểm tra trạng thái và lý do trong `collection.json` của từng lần chạy. Độ đầy đủ phụ thuộc vào siêu dữ liệu đọc được, cách cài đặt và quyền truy cập. Đánh giá lỗ hổng cần khuyến cáo phù hợp với những gì đã quan sát.
 

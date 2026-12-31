@@ -15,7 +15,7 @@
   <a href="additional-bom.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -72,6 +72,16 @@ Use este formato para provedores, fronteiras de confiança, classificação e de
 `id` e `name` são obrigatórios. Os demais campos ilustrados e `version` são opcionais. `dependsOn` referencia serviços do mesmo arquivo. `flow` é `inbound`, `outbound`, `bi-directional` ou `unknown`, em relação ao serviço. Autenticação, confiança e chamadas refletem as declarações fornecidas.
 
 ## AI-BOM
+
+Execute `koda-bom ai-bom` sem caminho para gerar apenas a AI-BOM. O Linux verifica arquivos locais permitidos e volumes nomeados. macOS e Windows verificam repositórios conhecidos. Use `--model-dir` para restringir a busca.
+
+Consulte omissões, erros e limites em `modelDiscovery` de `collection.json` ou em `model-discovery.json`. Argumentos de inicialização não comprovam inferência. O Linux só examina compartilhamentos com `--shared-model-dir` e não calcula o hash completo dos pesos compartilhados.
+
+```sh
+koda-bom ai-bom
+# Linux
+koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
+```
 
 Informe o diretório do modelo no servidor. A coleta do host aplica as mesmas verificações aos caminhos admitidos.
 

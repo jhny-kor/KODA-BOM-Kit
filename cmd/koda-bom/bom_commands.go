@@ -26,6 +26,7 @@ import (
 )
 
 type domainFlags struct {
+	sharedModelDirs                                        stringsFlag
 	saas, models, weights, provenance, products, modelDirs stringsFlag
 	hash                                                   modelHashFlags
 	hashOptionsSet                                         bool
@@ -46,7 +47,7 @@ func (d *domainFlags) bindModels(f *flag.FlagSet) {
 }
 
 func (d domainFlags) set() bool {
-	return len(d.saas)+len(d.models)+len(d.weights)+len(d.provenance)+len(d.products)+len(d.modelDirs) > 0
+	return len(d.saas)+len(d.models)+len(d.weights)+len(d.provenance)+len(d.products)+len(d.modelDirs)+len(d.sharedModelDirs) > 0
 }
 
 func (d domainFlags) generate(ctx context.Context, dual bool) (map[string][]byte, error) {
@@ -216,7 +217,11 @@ func stampDomainBOM(document, stamp, tools []byte, phase string) ([]byte, error)
 // Each offline command publishes a new directory only after all outputs and hashes exist.
 func runBOMCommand(command string, args []string) int {
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
-	out := flags.String("output-dir", "", "parent directory for new results")
+	outputDefault := ""
+	if command == "ai-bom" {
+		outputDefault = defaultOutputDir
+	}
+	out := flags.String("output-dir", outputDefault, "parent directory for new results")
 	dual := flags.Bool("cyclonedx-17", false, cyclonedx17Help)
 	timeout := flags.Duration("timeout", 30*time.Minute, "maximum duration, 0 disables the limit")
 	var input string
@@ -231,6 +236,7 @@ func runBOMCommand(command string, args []string) int {
 		flags.StringVar(&input, "set", "", "directory containing bom-set.json and separate BOMs")
 	case "ai-bom":
 		domain.bindModels(flags)
+		domain.bindSharedModels(flags)
 		flags.Var(&domain.modelDirs, "model-dir", "inspect an installed local model directory (repeatable)")
 	case "domain-bom":
 		domain.bind(flags)
@@ -243,7 +249,7 @@ func runBOMCommand(command string, args []string) int {
 		return 2
 	}
 	evidenceCommand := command == "domain-bom" || command == "ai-bom"
-	if *out == "" || *timeout < 0 || flags.NArg() != 0 || (evidenceCommand && !domain.set()) || (!evidenceCommand && input == "") {
+	if *out == "" || *timeout < 0 || flags.NArg() != 0 || (command == "domain-bom" && !domain.set()) || (!evidenceCommand && input == "") {
 		flags.Usage()
 		return 2
 	}
@@ -252,7 +258,7 @@ func runBOMCommand(command string, args []string) int {
 	ctx, cancel := scanContext(parent, *timeout)
 	defer cancel()
 	domain.recordHashOptions(flags)
-	stopHashing, err := domain.startHashing(len(domain.modelDirs) != 0)
+	stopHashing, err := domain.startHashing(len(domain.modelDirs) != 0 || (command == "ai-bom" && !domain.set()))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, command+":", err)
 		return 2
@@ -301,10 +307,16 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 	case "domain-bom", "ai-bom":
 		var docs map[string][]byte
 		docs, err = domain.generate(ctx, dual)
-		if err == nil && len(domain.modelDirs) > 0 {
-			found, discoverErr := domain.discoverModelDirectories(ctx, staging)
+		if err == nil && (len(domain.modelDirs) > 0 || len(domain.sharedModelDirs) > 0 || (command == "ai-bom" && !domain.set())) {
+			if docs == nil {
+				docs = map[string][]byte{}
+			}
+			found, discoverErr := domain.standaloneDiscoveries(ctx, out)
 			if discoverErr != nil {
 				return "", discoverErr
+			}
+			if err = collect.WriteJSON(staging, "model-discovery.json", modelDiscoveryReports(found)); err != nil {
+				return "", err
 			}
 			err = domainbom.AddDiscoveredModels(ctx, docs, found, dual)
 			if err == nil && len(docs["aibom.cdx.json"]) == 0 {

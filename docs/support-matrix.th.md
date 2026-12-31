@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -34,6 +34,10 @@
 บน macOS และ Windows รหัส 3 พร้อม `platform_scope` หมายถึงขอบเขตการเก็บข้อมูลจำกัด โปรดตรวจสอบปัญหาอื่นด้วย
 
 บน macOS และ Windows คำสั่ง `koda-bom` จะค้นหาโมเดลใน LM Studio, Ollama และ Hugging Face โดยอัตโนมัติ ใช้ `--model-dir` เพื่อเลือกโฟลเดอร์อื่น หรือ `--skip-model-discovery` เพื่อปิดการค้นหาอัตโนมัติ ไฟล์โมเดลเพียงอย่างเดียวไม่ยืนยันว่าโมเดลกำลังทำงาน
+
+เรียก `koda-bom ai-bom` โดยไม่ระบุพาธเพื่อสร้างเฉพาะ AI-BOM ระบบ Linux ตรวจไฟล์ในเครื่องที่เข้าถึงได้และโวลุ่มที่มีชื่อ ส่วน macOS และ Windows ตรวจคลังโมเดลที่รู้จัก ใช้ `--model-dir` เพื่อจำกัดขอบเขต
+
+ดูรายการที่ข้าม ข้อผิดพลาด และขีดจำกัดที่ `modelDiscovery` ใน `collection.json` หรือ `model-discovery.json` คำสั่งเริ่มระบบไม่ยืนยันว่ามีการอนุมาน Linux ตรวจพื้นที่แชร์เมื่อระบุ `--shared-model-dir` เท่านั้นและไม่แฮชไฟล์น้ำหนักทั้งหมดบนพื้นที่แชร์
 
 ตารางนี้อธิบายหลักฐานที่สามารถระบุได้ ตรวจสถานะและเหตุผลใน `collection.json` ของแต่ละรอบ ความครบถ้วนขึ้นกับเมทาดาทาที่อ่านได้ รูปแบบการติดตั้ง และสิทธิ์ การประเมินช่องโหว่ต้องมีหลักฐานประกาศที่ตรงกัน
 

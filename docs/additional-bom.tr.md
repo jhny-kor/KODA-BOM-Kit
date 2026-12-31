@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.4"><img src="badges/release.svg" alt="v0.2.4"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -72,6 +72,16 @@ Sağlayıcı, güven sınırı, veri sınıflandırması ve hizmet bağımlılı
 `id` ve `name` zorunludur. Diğer örnek alanlar ve `version` isteğe bağlıdır. `dependsOn` aynı dosyadaki hizmet kimliğine başvurur. `flow`, hizmet açısından `inbound`, `outbound`, `bi-directional` veya `unknown` olur. Kimlik doğrulama, güven ve çağrı ilişkileri verilen beyanlara dayanır.
 
 ## AI-BOM
+
+Yalnız AI-BOM için `koda-bom ai-bom` komutunu yol belirtmeden çalıştırın. Linux izin verilen yerel dosyaları ve adlandırılmış birimleri, macOS ve Windows bilinen model depolarını tarar. Kapsamı `--model-dir` ile daraltın.
+
+Atlanan dosyalar, hatalar ve sınırlar için `collection.json` içindeki `modelDiscovery` alanına veya `model-discovery.json` dosyasına bakın. Başlatma seçenekleri çıkarım yapıldığını kanıtlamaz. Linux yalnız `--shared-model-dir` ile belirtilen paylaşımları inceler ve ağırlıkların tam özetini hesaplamaz.
+
+```sh
+koda-bom ai-bom
+# Linux
+koda-bom ai-bom --shared-model-dir /mnt/models --output-dir ./shared-results
+```
 
 Hedef sunucudaki model dizinini belirtin. Ana makine toplaması izin verilen yollara aynı incelemeyi uygular.
 
