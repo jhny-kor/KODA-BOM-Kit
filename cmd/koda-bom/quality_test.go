@@ -17,7 +17,7 @@ func TestQualityReport(t *testing.T) {
 		}
 	}
 	issue := model.Issue{Collector: "inventory", Code: "<script>permission_denied", Message: "private-canary"}
-	if err := writeQuality(dir, dir, summary{Status: "partial", Issues: []model.Issue{issue, issue}}); err != nil {
+	if err := writeQuality(dir, dir, summary{Status: "partial", qualityScope: domainScope(domainFlags{}, true, false), Issues: []model.Issue{issue, issue, {Collector: "host-context", Code: "socket_owner_unobserved", Observed: 7}}}); err != nil {
 		t.Fatal(err)
 	}
 	var q qualityReport
@@ -32,10 +32,13 @@ func TestQualityReport(t *testing.T) {
 			}
 		}
 	}
-	if len(q.Profiles) != 7 || len(q.Issues) != 1 || q.Issues[0].Count != 2 || q.Issues[0].Category != "permission" {
+	if len(q.Profiles) != 7 || len(q.Issues) != 2 || q.Issues[1].Count != 2 || q.Issues[1].Category != "permission" {
 		t.Fatal(q)
 	}
 	p := q.Profiles
+	if p[3].UnattributedSockets != 7 || p[5].Discovery != "scanned" || p[6].Input != "not_provided" || p[6].Discovery != "not_scanned" {
+		t.Fatal(p)
+	}
 	if p[0].Components != 2 || p[0].State != "partial" || p[0].Coverage != nil || p[1].State != "not_generated" || p[4].State != "no_evidence" || p[5].Services != 1 || p[6].Formulations != 1 {
 		t.Fatal(p)
 	}

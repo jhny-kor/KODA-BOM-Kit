@@ -62,6 +62,7 @@ type collectorResult struct {
 	PackageCount int    `json:"packageCount"`
 }
 type summary struct {
+	qualityScope                       domainQualityScope
 	ModelDiscovery                     []discoveryReport        `json:"modelDiscovery,omitempty"`
 	Deployment                         *deployment.Evidence     `json:"deployment,omitempty"`
 	ComparisonScope                    *snapshotdiff.Scope      `json:"comparisonScope,omitempty"`
@@ -960,6 +961,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		if err := domainbom.AddDiscoveredServices(ctx, domainDocs, serviceDiscoveries, cyclonedx17); err != nil {
 			return fail("service-discovery", err)
 		}
+		report.qualityScope = domainScope(domain, len(serviceDiscoveries) > 0, len(manufacturingDiscoveries) > 0)
 		if err := domainbom.AddDiscoveredManufacturing(ctx, domainDocs, manufacturingDiscoveries, cyclonedx17); err != nil {
 			return fail("manufacturing-discovery", err)
 		}

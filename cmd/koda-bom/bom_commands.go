@@ -308,6 +308,7 @@ func publishBOMCommand(ctx context.Context, command, input, out string, dual boo
 	}
 	defer os.RemoveAll(staging)
 	var quality summary
+	quality.qualityScope = domainScope(domain, false, false)
 	switch command {
 	case "bom-split":
 		err = splitArchivedBOMs(ctx, input, staging, dual)
@@ -404,7 +405,7 @@ func completeDomainProfiles(docs map[string][]byte, dual bool) error {
 	for _, p := range []struct{ kind, reason string }{
 		{"aibom", modelReason},
 		{"saasbom", serviceReason},
-		{"mbom", "no manufacturing or build provenance supplied"},
+		{"mbom", "no manufacturing or build provenance identified in scope"},
 	} {
 		if _, exists := docs[p.kind+".cdx.json"]; !exists {
 			if err := emptyDomainProfile(docs, p.kind, p.reason, dual); err != nil {

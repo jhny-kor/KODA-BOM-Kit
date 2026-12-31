@@ -18,13 +18,42 @@ import (
 //go:embed quality.html
 var qualityHTML string
 
+type domainQualityScope struct {
+	services, manufacturing          bool
+	serviceInput, manufacturingInput bool
+}
+
+func domainScope(d domainFlags, services, manufacturing bool) domainQualityScope {
+	return domainQualityScope{services: services, manufacturing: manufacturing, serviceInput: len(d.saas) > 0, manufacturingInput: len(d.provenance) > 0}
+}
+
+func (row *profileQuality) evidenceScope(input, scanned bool) {
+	row.Input = "not_provided"
+	if input {
+		row.Input = "provided"
+	}
+	row.Discovery = "not_scanned"
+	if scanned {
+		row.Discovery = "scanned"
+		if row.State == "no_evidence" {
+			row.Discovery = "not_found"
+		}
+		if row.IssueCount > 0 {
+			row.Discovery = "partial"
+		}
+	}
+}
+
 type profileQuality struct {
-	Kind         string `json:"kind"`
-	State        string `json:"state"`
-	Components   int    `json:"components"`
-	Services     int    `json:"services"`
-	Formulations int    `json:"formulations"`
-	IssueCount   int    `json:"issueCount"`
+	Input               string `json:"explicitInput,omitempty"`
+	Discovery           string `json:"automaticDiscovery,omitempty"`
+	UnattributedSockets int64  `json:"unattributedSockets,omitempty"`
+	Kind                string `json:"kind"`
+	State               string `json:"state"`
+	Components          int    `json:"components"`
+	Services            int    `json:"services"`
+	Formulations        int    `json:"formulations"`
+	IssueCount          int    `json:"issueCount"`
 	// A collector cannot enumerate independent ground truth for its own recall.
 	Candidates *int     `json:"candidates"`
 	Missing    *int     `json:"missing"`
@@ -131,9 +160,13 @@ func readQuality(dir, kind string) (profileQuality, error) {
 
 func writeQuality(out, profiles string, report summary) error {
 	q := qualityReport{Schema: "koda-collection-quality-v1", Version: version, Status: report.Status, ExcludedPaths: len(report.ExcludedPaths) + len(report.ExcludedDirectories), Measures: []qualityMeasure{}, Issues: []qualityIssue{}}
+	var sockets int64
 	groups := map[qualityIssue]int{}
 	counts := map[string]int{}
 	for _, i := range report.Issues {
+		if i.Code == "socket_owner_unobserved" {
+			sockets += i.Observed
+		}
 		key := issueGroup(i)
 		groups[key]++
 		counts[key.Kind]++
@@ -160,6 +193,15 @@ func writeQuality(out, profiles string, report summary) error {
 		row.IssueCount = counts[kind]
 		if row.IssueCount > 0 && row.State != "not_generated" {
 			row.State = "partial"
+		}
+		scope := report.qualityScope
+		switch kind {
+		case "saasbom":
+			row.evidenceScope(scope.serviceInput, scope.services)
+		case "mbom":
+			row.evidenceScope(scope.manufacturingInput, scope.manufacturing)
+		case "obom":
+			row.UnattributedSockets = sockets
 		}
 		q.Profiles = append(q.Profiles, row)
 	}

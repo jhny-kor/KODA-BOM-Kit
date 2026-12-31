@@ -252,6 +252,7 @@ func publishAssetInventory(ctx context.Context, options assetInventoryOptions, s
 		return "", "", err
 	}
 	if options.separateBOMs {
+		report.qualityScope = domainScope(options.domain, options.nativeDiscovery && !options.skipServiceDiscovery, false)
 		if err := splitScanBOMs(ctx, dir, options.cyclonedx17, report); err != nil {
 			return "", "", err
 		}
