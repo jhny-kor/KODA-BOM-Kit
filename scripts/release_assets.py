@@ -80,7 +80,9 @@ def verified_assets(release, binary_names, get_checksum=download_checksum):
 
 def latest_verified_assets(binary_names):
     release = json.loads(subprocess.check_output(
-        ["gh", "api", f"repos/{REPOSITORY}/releases/latest"], text=True, timeout=45,
+        ["gh", "api", f"repos/{REPOSITORY}/releases/latest", "--jq",
+         "{tag_name,draft,prerelease,html_url,assets:[.assets[] | {name,browser_download_url,digest,state}]}"],
+        encoding="utf-8", timeout=45,
     ))
     if not isinstance(release, dict):
         raise ReleaseError("Expected GitHub release metadata")

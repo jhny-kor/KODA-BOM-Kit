@@ -95,7 +95,8 @@ def community_status(tag):
 
     def exists(endpoint):
         response = subprocess.run(
-            ["gh", "api", "--include", endpoint], capture_output=True, text=True, timeout=45,
+            ["gh", "api", "--include", "--silent", endpoint],
+            capture_output=True, encoding="utf-8", timeout=45,
         )
         if response.returncode == 0:
             return True
@@ -107,8 +108,9 @@ def community_status(tag):
         return "published"
     query = f'repo:{upstream} is:pr is:open in:title "{PACKAGE}" "{version}"'
     requests = json.loads(subprocess.check_output(
-        ["gh", "api", "--method", "GET", "search/issues", "-f", f"q={query}", "-f", "per_page=100"],
-        text=True, timeout=45,
+        ["gh", "api", "--method", "GET", "search/issues", "-f", f"q={query}", "-f", "per_page=100",
+         "--jq", "{incomplete_results,total_count,items:[.items[] | {title}]}"],
+        encoding="utf-8", timeout=45,
     ))
     if requests.get("incomplete_results") is not False or requests.get("total_count", 0) > len(requests["items"]):
         raise ReleaseError("GitHub could not confirm whether a matching WinGet submission already exists")
