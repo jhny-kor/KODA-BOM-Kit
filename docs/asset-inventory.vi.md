@@ -15,7 +15,7 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -32,6 +32,8 @@ Chạy `koda-bom` trong thư mục có quyền ghi. Cả ba hệ điều hành �
 Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`status`, `issues`). **0** — hoàn tất · **3** — một phần · **2** — thất bại.
 
 Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
+
+Trên macOS và Windows, `koda-bom` tự động tìm mô hình trong kho LM Studio, Ollama và Hugging Face. Dùng `--model-dir` để chọn thư mục khác hoặc `--skip-model-discovery` để tắt tìm kiếm tự động. Tệp mô hình không chứng minh mô hình đang chạy.
 
 Sau khi cài đặt, dùng `koda-bom` thay cho `./koda-bom` trong các ví dụ. Gói ngoại tuyến có các tập lệnh hỗ trợ.
 
@@ -213,7 +215,7 @@ Mảng `risks` của báo cáo liệt kê các rủi ro mà bộ thu thập đã
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.20",
+    "targetAddress": "192.0.2.30",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

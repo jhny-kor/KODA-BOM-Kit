@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -39,6 +39,8 @@ koda-bom
 ตรวจสอบสถานะและสาเหตุที่ข้อมูลขาดใน `collection.json` (`status`, `issues`). **0** — สำเร็จ · **3** — ได้ผลบางส่วน · **2** — ล้มเหลว.
 
 บน macOS และ Windows รหัส 3 พร้อม `platform_scope` หมายถึงขอบเขตการเก็บข้อมูลจำกัด โปรดตรวจสอบปัญหาอื่นด้วย
+
+บน macOS และ Windows คำสั่ง `koda-bom` จะค้นหาโมเดลใน LM Studio, Ollama และ Hugging Face โดยอัตโนมัติ ใช้ `--model-dir` เพื่อเลือกโฟลเดอร์อื่น หรือ `--skip-model-discovery` เพื่อปิดการค้นหาอัตโนมัติ ไฟล์โมเดลเพียงอย่างเดียวไม่ยืนยันว่าโมเดลกำลังทำงาน
 
 ## 0.1.17 · แฮชน้ำหนักโมเดล
 
@@ -180,7 +182,7 @@ KODA SBOM Tracker รับไฟล์ SBOM หนึ่งไฟล์ต่�
 เครื่องบิลด์ต้องมี Go และ Python 3 รุ่นนี้บิลด์ด้วย Go 1.26.11 หากใช้ไฟล์ปฏิบัติการ Go อื่น ให้ระบุพาธและค่า SHA-256 ที่ตรวจสอบแล้ว การบิลด์แบบออฟไลน์ต้องมีแคชโมดูลพร้อมใช้ ไฟล์เผยแพร่จัดทำสำหรับ Linux amd64 และซอร์สโค้ดยังบิลด์สำหรับ Linux ARM64 ได้ ข้อมูลที่มาของการบิลด์อยู่ใน `release.json`
 
 ```sh
-VERSION=0.2.2 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

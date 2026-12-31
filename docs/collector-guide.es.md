@@ -15,7 +15,7 @@
   <a href="collector-guide.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -39,6 +39,8 @@ Tras instalar, usa `koda-bom` en lugar de `./koda-bom` en los ejemplos. El paque
 Consulta el estado y las incidencias en `collection.json` (`status`, `issues`). **0** — completo · **3** — parcial · **2** — fallo.
 
 En macOS y Windows, el código 3 con `platform_scope` indica una cobertura limitada. Revisa también las demás incidencias.
+
+En macOS y Windows, `koda-bom` busca modelos de LM Studio, Ollama y Hugging Face automáticamente. Usa `--model-dir` para elegir otra carpeta o `--skip-model-discovery` para desactivar la búsqueda. Los archivos no confirman que el modelo esté en uso.
 
 ## 0.1.17 · Hashes de pesos
 
@@ -180,7 +182,7 @@ El recopilador no firma su salida. Para una firma del autor, firma `SHA256SUMS` 
 La compilación de la distribución usa Go y Python 3. Esta versión se compiló con Go 1.26.11. Si usas otro ejecutable de Go, facilita su ruta y el SHA-256 verificado. Una compilación sin conexión necesita una caché de módulos completa. El archivo distribuido es para Linux amd64 y el código también se compila para Linux ARM64. La procedencia de la compilación se guarda en `release.json`.
 
 ```sh
-VERSION=0.2.2 GOPROXY=off ./scripts/build-release.sh \
+VERSION=0.2.3 GOPROXY=off ./scripts/build-release.sh \
   --go /path/to/go1.26.11/bin/go --go-sha256 "$trusted_go_sha256"
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o koda-bom ./cmd/koda-bom
 ```

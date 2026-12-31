@@ -15,7 +15,7 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -32,6 +32,8 @@
 查看狀態和缺漏原因的檔案 `collection.json` (`status`, `issues`). **0** — 完成 · **3** — 部分收集 · **2** — 失敗.
 
 macOS 和 Windows 的清查範圍有限，因此會顯示結束代碼 3 和 `platform_scope`。請一併檢查其他問題。
+
+在 macOS 和 Windows 上，`koda-bom` 會自動檢查 LM Studio、Ollama 和 Hugging Face 模型目錄。使用 `--model-dir` 指定其他目錄，或以 `--skip-model-discovery` 關閉自動搜尋。僅憑檔案無法確認模型是否正在推論。
 
 安裝後請將範例中的 `./koda-bom` 換成 `koda-bom`。離線壓縮檔包含輔助指令碼。
 
@@ -213,7 +215,7 @@ X.509、公開密鑰、算法生成 `cryptographic-asset`。候選簽發者關�
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.20",
+    "targetAddress": "192.0.2.30",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

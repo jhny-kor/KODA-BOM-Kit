@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -33,6 +33,8 @@
 
 macOS と Windows では収集範囲が限定されるため、終了コード 3 と `platform_scope` が表示されます。他の問題も確認してください。
 
+macOS と Windows でも `koda-bom` は LM Studio、Ollama、Hugging Face のモデル保存先を自動検索します。`--model-dir` で検索先を指定し、`--skip-model-discovery` で自動検索を無効にできます。ファイルだけでは推論中かどうかは分かりません。
+
 識別できる証拠を示します。各回の状態と理由を `collection.json` で確認してください。収集範囲は読めるメタデータ、インストール形式、権限に依存します。脆弱性評価には勧告との照合が必要です。
 
 ## OS 別の収集範囲
@@ -41,17 +43,19 @@ macOS と Windows では収集範囲が限定されるため、終了コード 3
 
 | BOM | Linux | macOS | Windows |
 |---|---|---|---|
-| SBOM | パッケージとライブラリ | アプリ · system_profiler | 登録アプリと修正プログラム |
-| HBOM | DMI · PCI · USB · NVMe | システムとファームウェア · Apple / Boot ROM / OS Loader | システムとファームウェア · CIM/BIOS |
-| CBOM | X.509 · SSH · TLS · JKS | 証明書 · System / System Roots | 証明書 · LocalMachine (Root, CA) |
-| OBOM | /proc · systemd · TCP/UDP | プロセスとサービス · launchctl | プロセスとサービス · Windows Services |
-| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · 入力ファイルが必要 | `--model-dir` · 入力ファイルが必要 |
-| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | 入力ファイルが必要 | 入力ファイルが必要 |
+| SBOM | パッケージとライブラリ | アプリ · system_profiler · Homebrew · pkg · package.json | 登録アプリと修正プログラム · Appx · EXE · package.json |
+| HBOM | DMI · PCI · USB · NVMe | システムとファームウェア · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | システムとファームウェア · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
+| CBOM | X.509 · SSH · TLS · JKS | 証明書 · System / System Roots | 証明書 · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | プロセスとサービス · launchctl · PID · TCP/UDP | プロセスとサービス · Windows Services · PID · TCP/UDP |
+| AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
 | MBOM | 入力ファイルが必要 | 入力ファイルが必要 | 入力ファイルが必要 |
 
 **macOS · Windows**
 
 ```sh
+koda-bom
+koda-bom --skip-model-discovery --skip-service-discovery
 koda-bom --model-dir ./models
 koda-bom --saas-evidence openapi.json
 koda-bom --provenance provenance.json --provenance-artifact app.zip

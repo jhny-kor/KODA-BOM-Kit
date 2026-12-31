@@ -15,7 +15,7 @@
   <strong>Türkçe</strong>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -33,6 +33,8 @@ Durum ve eksiklerin nedeni için şu dosyaya bakın `collection.json` (`status`,
 
 macOS ve Windows üzerinde `platform_scope` ile birlikte görülen 3 kodu kapsamın sınırlı olduğunu gösterir. Diğer sorunları da inceleyin.
 
+macOS ve Windows üzerinde `koda-bom` LM Studio, Ollama ve Hugging Face model dizinlerini otomatik olarak tarar. Başka bir dizin için `--model-dir`, otomatik taramayı kapatmak için `--skip-model-discovery` kullanın. Dosyalar modelin çalıştığını kanıtlamaz.
+
 Matris tanımlanabilen kanıtları gösterir. Her çalıştırmada `collection.json` durum ve gerekçelerini inceleyin. Tamlık okunabilir metaveri, biçim ve izinlere bağlıdır. Güvenlik açığı değerlendirmesi eşleşen duyurular gerektirir.
 
 ## İşletim sistemine göre kapsam
@@ -41,17 +43,19 @@ Boş BOM kanıt toplanamadığını gösterir. Varlık mevcut olabilir. macOS ve
 
 | BOM | Linux | macOS | Windows |
 |---|---|---|---|
-| SBOM | Paketler ve kitaplıklar | Uygulamalar · system_profiler | Kayıtlı uygulamalar ve düzeltmeler |
-| HBOM | DMI · PCI · USB · NVMe | Sistem ve donanım yazılımı · Apple / Boot ROM / OS Loader | Sistem ve donanım yazılımı · CIM/BIOS |
-| CBOM | X.509 · SSH · TLS · JKS | Sertifikalar · System / System Roots | Sertifikalar · LocalMachine (Root, CA) |
-| OBOM | /proc · systemd · TCP/UDP | Süreçler ve hizmetler · launchctl | Süreçler ve hizmetler · Windows Services |
-| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Dosya gerekli | `--model-dir` · Dosya gerekli |
-| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Dosya gerekli | Dosya gerekli |
+| SBOM | Paketler ve kitaplıklar | Uygulamalar · system_profiler · Homebrew · pkg · package.json | Kayıtlı uygulamalar ve düzeltmeler · Appx · EXE · package.json |
+| HBOM | DMI · PCI · USB · NVMe | Sistem ve donanım yazılımı · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | Sistem ve donanım yazılımı · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
+| CBOM | X.509 · SSH · TLS · JKS | Sertifikalar · System / System Roots | Sertifikalar · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Süreçler ve hizmetler · launchctl · PID · TCP/UDP | Süreçler ve hizmetler · Windows Services · PID · TCP/UDP |
+| AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
 | MBOM | Dosya gerekli | Dosya gerekli | Dosya gerekli |
 
 **macOS · Windows**
 
 ```sh
+koda-bom
+koda-bom --skip-model-discovery --skip-service-discovery
 koda-bom --model-dir ./models
 koda-bom --saas-evidence openapi.json
 koda-bom --provenance provenance.json --provenance-artifact app.zip

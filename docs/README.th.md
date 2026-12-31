@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.th.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — ทั้งสามระบบสร้าง BOM เจ็ดประเภทและฉบับรวม</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>ดาวน์โหลด v0.2.2</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><b>ดาวน์โหลด v0.2.3</b></a> ·
   ผู้เขียนต้นฉบับ <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">คลังโค้ดทางการ</a>
 </p>
 
-> **[KODA BOM Kit 0.2.2](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
+> **[KODA BOM Kit 0.2.3](collector-guide.th.md)** — เปรียบเทียบผลการเก็บข้อมูล บันทึกข้อมูล NVIDIA ลงนามแบบออฟไลน์ และแฮชน้ำหนักโมเดลต่อจากเดิม
 
 ## ติดตั้งจาก GitHub
 
@@ -76,6 +76,8 @@ koda-bom
 
 บน macOS และ Windows รหัส 3 พร้อม `platform_scope` หมายถึงขอบเขตการเก็บข้อมูลจำกัด โปรดตรวจสอบปัญหาอื่นด้วย
 
+บน macOS และ Windows คำสั่ง `koda-bom` จะค้นหาโมเดลใน LM Studio, Ollama และ Hugging Face โดยอัตโนมัติ ใช้ `--model-dir` เพื่อเลือกโฟลเดอร์อื่น หรือ `--skip-model-discovery` เพื่อปิดการค้นหาอัตโนมัติ ไฟล์โมเดลเพียงอย่างเดียวไม่ยืนยันว่าโมเดลกำลังทำงาน
+
 ## ติดตั้งแบบออฟไลน์ · Linux amd64
 
 ดาวน์โหลดไฟล์บีบอัดสำหรับ Linux amd64 และไฟล์ SHA-256 ที่ตรงกัน คัดลอกทั้งสองไฟล์ไปยังไดเรกทอรีว่างบนเซิร์ฟเวอร์เป้าหมาย แล้วเรียกใช้คำสั่งด้านล่าง เซิร์ฟเวอร์ไม่จำเป็นต้องติดตั้ง Go ดาวน์โหลดแพ็กเกจ หรือติดตั้งฐานข้อมูลช่องโหว่
@@ -83,7 +85,7 @@ koda-bom
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.3-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -114,7 +116,7 @@ koda-bom
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.3-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

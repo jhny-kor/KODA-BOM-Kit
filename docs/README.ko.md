@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.ko.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — 세 운영체제 모두 BOM 7종과 병합본을 생성합니다.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>v0.2.2 다운로드</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><b>v0.2.3 다운로드</b></a> ·
   원저자 <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">공식 저장소</a>
 </p>
 
-> **[KODA BOM Kit 0.2.2](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
+> **[KODA BOM Kit 0.2.3](collector-guide.ko.md)** — 수집 결과 비교, NVIDIA 관측, 오프라인 서명, 모델 가중치 해시 계산 재개 방법을 확인하세요.
 
 ## GitHub에서 설치
 
@@ -76,6 +76,8 @@ koda-bom
 
 macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
 
+macOS와 Windows에서도 `koda-bom`만 실행하면 LM Studio·Ollama·Hugging Face 모델 저장소를 자동 탐색합니다. `--model-dir`을 지정하면 해당 경로만 검사합니다. 자동 탐색을 끄려면 `--skip-model-discovery`를 사용하세요. 모델 파일만으로는 실제 추론 중인지 알 수 없습니다.
+
 ## 폐쇄망 설치 · Linux amd64
 
 Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려받아 대상 서버의 빈 디렉터리로 옮긴 뒤 아래 명령을 실행하세요. 대상 서버에 Go나 취약점 데이터베이스를 설치하거나 패키지를 내려받을 필요가 없습니다.
@@ -83,7 +85,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.3-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -114,7 +116,7 @@ Linux amd64용 압축파일과 이름이 일치하는 SHA-256 파일을 내려�
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.3-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

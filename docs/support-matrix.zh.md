@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -33,6 +33,8 @@
 
 macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platform_scope`。请同时检查其他问题。
 
+在 macOS 和 Windows 上，`koda-bom` 自动检查 LM Studio、Ollama 和 Hugging Face 模型目录。使用 `--model-dir` 指定其他目录，或使用 `--skip-model-discovery` 关闭自动查找。仅凭文件无法判断模型是否正在推理。
+
 本表描述可识别的证据。每次运行请查看 `collection.json` 的状态与原因。完整性取决于可读元数据、安装形式及权限。漏洞判断需要匹配公告证据。
 
 ## 各操作系统的采集范围
@@ -41,17 +43,19 @@ macOS 和 Windows 的清单范围有限，因此会显示退出码 3 和 `platfo
 
 | BOM | Linux | macOS | Windows |
 |---|---|---|---|
-| SBOM | 软件包与库 | 应用 · system_profiler | 注册表应用与补丁 |
-| HBOM | DMI · PCI · USB · NVMe | 系统与固件 · Apple / Boot ROM / OS Loader | 系统与固件 · CIM/BIOS |
-| CBOM | X.509 · SSH · TLS · JKS | 证书 · System / System Roots | 证书 · LocalMachine (Root, CA) |
-| OBOM | /proc · systemd · TCP/UDP | 进程与服务 · launchctl | 进程与服务 · Windows Services |
-| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · 需要输入文件 | `--model-dir` · 需要输入文件 |
-| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | 需要输入文件 | 需要输入文件 |
+| SBOM | 软件包与库 | 应用 · system_profiler · Homebrew · pkg · package.json | 注册表应用与补丁 · Appx · EXE · package.json |
+| HBOM | DMI · PCI · USB · NVMe | 系统与固件 · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | 系统与固件 · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
+| CBOM | X.509 · SSH · TLS · JKS | 证书 · System / System Roots | 证书 · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | 进程与服务 · launchctl · PID · TCP/UDP | 进程与服务 · Windows Services · PID · TCP/UDP |
+| AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
 | MBOM | 需要输入文件 | 需要输入文件 | 需要输入文件 |
 
 **macOS · Windows**
 
 ```sh
+koda-bom
+koda-bom --skip-model-discovery --skip-service-discovery
 koda-bom --model-dir ./models
 koda-bom --saas-evidence openapi.json
 koda-bom --provenance provenance.json --provenance-artifact app.zip

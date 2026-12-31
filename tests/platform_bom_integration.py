@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Verify native macOS and Windows runs without retaining host inventory."""
+import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -16,14 +18,36 @@ def main(binary):
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
 
+        home = work / "profile"
+        store = home / ".lmstudio" / "models" / "example" / "offline-model"
+        store.mkdir(parents=True)
+        (store / "config.json").write_text(
+            '{"model_type":"qwen3","architectures":["Qwen3ForCausalLM"],"max_position_embeddings":4096}')
+        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+        for key in ("HF_HOME", "HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "TRANSFORMERS_CACHE",
+                    "LM_STUDIO_MODELS", "LMSTUDIO_MODELS", "OLLAMA_MODELS", "XDG_CACHE_HOME"):
+            env.pop(key, None)
+
         def run(args, target, expected=(0, 3)):
-            result = subprocess.run([binary, *args], cwd=work, capture_output=True, timeout=240)
+            result = subprocess.run([binary, *args], cwd=work, env=env, capture_output=True, timeout=240)
             require(result.returncode in expected, ("unexpected exit", target, result.returncode))
             folders = list((work / target).glob("*"))
             require(len(folders) == 1, ("expected a single run", target))
             return folders[0]
 
-        bare = run([], "bom-output")
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            bare = run([], "bom-output")
+        runtime = read_document(bare / "platform-inventory.json")
+        require(any(s["pid"] == os.getpid() and s["port"] == port and s["bindScope"] == "loopback"
+                    for s in runtime.get("sockets", [])), "missing local listener ownership")
+        for name in ("boms/aibom.cdx.json", "bom.cdx.json"):
+            require("offline-model" in (bare / name).read_text(encoding="utf-8"), "model not discovered")
+        skipped = run(["--skip-model-discovery", "--skip-service-discovery", "--output-dir", "skipped"], "skipped")
+        require(not read_document(skipped / "boms/aibom.cdx.json").get("components"), "model opt-out ignored")
+        require(not read_document(skipped / "boms/saasbom.cdx.json").get("services"), "service opt-out ignored")
         for name in ("assets.json", "collection.json", "sbom.spdx.json", "sbom.cdx.json"):
             require((bare / name).is_file(), name)
         f = create_fixtures(work)
@@ -56,9 +80,9 @@ def main(binary):
                     validate_schema(doc, SCHEMAS / schema)
                     require(CANARY not in path.read_text(encoding="utf-8"), "private fixture leaked")
                     populated = any(doc.get(k) for k in ("components", "services", "formulation"))
-                    if kind in ("aibom", "saasbom", "mbom"):
+                    if kind == "mbom":
                         require(populated == dual, ("unexpected evidence", kind))
-                    else:
+                    elif kind != "saasbom" or dual:
                         require(populated, ("empty profile", kind))
                     if kind == "obom":
                         require(doc.get("services") and doc.get("components"), "missing services or processes")

@@ -15,7 +15,7 @@
   <a href="asset-inventory.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -32,6 +32,8 @@
 상태와 누락 사유는 다음 파일에서 확인하세요 `collection.json` (`status`, `issues`). **0** — 완료 · **3** — 부분 수집 · **2** — 실패.
 
 macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
+
+macOS와 Windows에서도 `koda-bom`만 실행하면 LM Studio·Ollama·Hugging Face 모델 저장소를 자동 탐색합니다. `--model-dir`을 지정하면 해당 경로만 검사합니다. 자동 탐색을 끄려면 `--skip-model-discovery`를 사용하세요. 모델 파일만으로는 실제 추론 중인지 알 수 없습니다.
 
 설치 후에는 예시의 `./koda-bom` 대신 `koda-bom`을 사용하세요. 보조 스크립트는 폐쇄망 압축파일에 포함됩니다.
 
@@ -218,7 +220,7 @@ Linux 물리 서버와 Windows 운영 장비에서는 장비 권고 및 각 제�
     "scope": "host",
     "protocol": "tcp",
     "bindAddress": "0.0.0.0",
-    "targetAddress": "192.0.2.20",
+    "targetAddress": "192.0.2.30",
     "port": 443,
     "vantage": "branch-office",
     "observedAt": "2026-11-21T09:30:00+09:00",

@@ -36,7 +36,7 @@ import (
 	"koda.local/security-sbom-linux/internal/staticjs"
 )
 
-var version = "0.2.2"
+var version = "0.2.3"
 var revision = "uncommitted"
 var builtAt = "unknown"
 
@@ -142,7 +142,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "  koda-bom reconcile --artifact FILE.war|FILE.ear --supplier-sbom FILE.json --output-dir DIR [--format both|cyclonedx|spdx] [--cyclonedx-17] [--timeout 30m|0]")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --target DIRECTORY --target DIRECTORY --output-dir DIR [--exclude-dir ABSOLUTE_DIRECTORY]...")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --output-dir DIR [--asset-evidence FILE]...\n  koda-bom asset-import --asset-evidence FILE [--asset-evidence FILE]... --output-dir DIR\n  koda-bom assess --sbom FILE [--advisories FILE] [--context FILE] [--kev FILE] --output FILE\n  koda-bom nis-sbom --sbom FILE.cdx.json --organization NAME --output FILE.csv [--product NAME] [--product-version VERSION] [--author NAME] [--sequence 1] [--spdx FILE.spdx.json]")
-	fmt.Fprintln(os.Stderr, "  koda-bom platform-inventory [--output-dir DIR] [--format both|cyclonedx|spdx] [--cyclonedx-17]\n    [--separate-boms=false] [--asset-evidence FILE] [domain evidence options] (macOS or Windows)")
+	fmt.Fprintln(os.Stderr, "  koda-bom platform-inventory [--output-dir DIR] [--format both|cyclonedx|spdx] [--cyclonedx-17]\n    [--separate-boms=false] [--asset-evidence FILE] [domain evidence options] (macOS or Windows)\n    [--model-dir DIR | --skip-model-discovery] [--skip-service-discovery]")
 	fmt.Fprintln(os.Stderr, "  koda-bom diff --before DIR --after DIR --output-dir DIR")
 	fmt.Fprintln(os.Stderr, "  koda-bom sign --input DIR --private-key FILE\n  koda-bom verify --input DIR --public-key FILE")
 	fmt.Fprintln(os.Stderr, "  koda-bom scan --nvidia-observation FILE (Linux live-host scan)")
@@ -918,7 +918,7 @@ func runScan(parent context.Context, args []string, onComplete scanCompletion) i
 		if err := domainbom.AddDiscoveredServices(ctx, domainDocs, serviceDiscoveries, cyclonedx17); err != nil {
 			return fail("service-discovery", err)
 		}
-		if err := completeDomainProfiles(domainDocs, cyclonedx17, false); err != nil {
+		if err := completeDomainProfiles(domainDocs, cyclonedx17); err != nil {
 			return fail("domain-bom", err)
 		}
 	}

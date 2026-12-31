@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"net/netip"
 	"slices"
 	"strconv"
 	"strings"
@@ -34,6 +35,68 @@ type RuntimeEvidence struct {
 	ServiceSource string              `json:"serviceSource,omitempty"`
 	Processes     []model.ProcessLink `json:"processes,omitempty"`
 	Services      []model.Service     `json:"services,omitempty"`
+	SocketSource  string              `json:"socketSource,omitempty"`
+	Sockets       []NativeSocket      `json:"sockets,omitempty"`
+	ServicePIDs   map[string]int      `json:"servicePids,omitempty"`
+}
+
+// NativeSocket retains only local bind scope and port, never remote or local addresses.
+// Multiple bindings with the same PID, protocol, port and scope collapse to one observation.
+type NativeSocket struct {
+	PID       int    `json:"pid"`
+	Protocol  string `json:"protocol"`
+	Port      int    `json:"port"`
+	BindScope string `json:"bindScope"`
+}
+
+type nativeSocket struct {
+	PID      int    `json:"pid"`
+	Protocol string `json:"protocol"`
+	Port     int    `json:"port"`
+	Address  string `json:"address"`
+}
+
+func socketObservations(rows []nativeSocket) ([]NativeSocket, bool) {
+	partial := len(rows) > maxNativeRuntimeRecords
+	if partial {
+		rows = rows[:maxNativeRuntimeRecords]
+	}
+	out := make([]NativeSocket, 0, len(rows))
+	seen := map[NativeSocket]bool{}
+	for _, row := range rows {
+		address, err := netip.ParseAddr(row.Address)
+		scope := "specific-interface"
+		if row.Address == "*" || (err == nil && address.IsUnspecified()) {
+			scope = "wildcard"
+		} else if err == nil && address.IsLoopback() {
+			scope = "loopback"
+		} else if err != nil {
+			partial = true
+			continue
+		}
+		if row.PID <= 0 || row.Port <= 0 || row.Port > 65535 || (row.Protocol != "tcp" && row.Protocol != "udp") {
+			partial = true
+			continue
+		}
+		value := NativeSocket{PID: row.PID, Protocol: row.Protocol, Port: row.Port, BindScope: scope}
+		if !seen[value] {
+			out = append(out, value)
+			seen[value] = true
+		}
+	}
+	slices.SortFunc(out, func(a, b NativeSocket) int {
+		if a.PID != b.PID {
+			return a.PID - b.PID
+		}
+		if a.Protocol != b.Protocol {
+			return strings.Compare(a.Protocol, b.Protocol)
+		}
+		if a.Port != b.Port {
+			return a.Port - b.Port
+		}
+		return strings.Compare(a.BindScope, b.BindScope)
+	})
+	return out, partial
 }
 
 type nativeProcess struct {
@@ -42,6 +105,7 @@ type nativeProcess struct {
 }
 
 type nativeService struct {
+	PID   int    `json:"pid"`
 	Name  string `json:"name"`
 	State string `json:"state"`
 }

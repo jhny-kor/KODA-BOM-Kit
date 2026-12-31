@@ -366,13 +366,9 @@ func splitArchivedBOMs(ctx context.Context, input, staging string, dual bool) er
 
 // Absence of inventory evidence leaves coverage unknown. Each domain receives a
 // real, explicitly scoped CycloneDX document, even on hosts with no such evidence.
-func completeDomainProfiles(docs map[string][]byte, dual, native bool) error {
+func completeDomainProfiles(docs map[string][]byte, dual bool) error {
 	modelReason := "no model identified in admitted scan paths or supplied evidence"
 	serviceReason := "no service inventory, OpenAPI evidence or proxy backend declaration found"
-	if native {
-		modelReason = "no model evidence supplied"
-		serviceReason = "no SaaS service inventory or OpenAPI evidence supplied"
-	}
 	for _, p := range []struct{ kind, reason string }{
 		{"aibom", modelReason},
 		{"saasbom", serviceReason},

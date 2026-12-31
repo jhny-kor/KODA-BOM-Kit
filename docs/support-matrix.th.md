@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -33,6 +33,8 @@
 
 บน macOS และ Windows รหัส 3 พร้อม `platform_scope` หมายถึงขอบเขตการเก็บข้อมูลจำกัด โปรดตรวจสอบปัญหาอื่นด้วย
 
+บน macOS และ Windows คำสั่ง `koda-bom` จะค้นหาโมเดลใน LM Studio, Ollama และ Hugging Face โดยอัตโนมัติ ใช้ `--model-dir` เพื่อเลือกโฟลเดอร์อื่น หรือ `--skip-model-discovery` เพื่อปิดการค้นหาอัตโนมัติ ไฟล์โมเดลเพียงอย่างเดียวไม่ยืนยันว่าโมเดลกำลังทำงาน
+
 ตารางนี้อธิบายหลักฐานที่สามารถระบุได้ ตรวจสถานะและเหตุผลใน `collection.json` ของแต่ละรอบ ความครบถ้วนขึ้นกับเมทาดาทาที่อ่านได้ รูปแบบการติดตั้ง และสิทธิ์ การประเมินช่องโหว่ต้องมีหลักฐานประกาศที่ตรงกัน
 
 ## ขอบเขตตามระบบปฏิบัติการ
@@ -41,17 +43,19 @@ BOM ว่างหมายถึงไม่พบหลักฐานที�
 
 | BOM | Linux | macOS | Windows |
 |---|---|---|---|
-| SBOM | แพ็กเกจและไลบรารี | แอป · system_profiler | แอปในรีจิสทรีและแพตช์ |
-| HBOM | DMI · PCI · USB · NVMe | ระบบและเฟิร์มแวร์ · Apple / Boot ROM / OS Loader | ระบบและเฟิร์มแวร์ · CIM/BIOS |
-| CBOM | X.509 · SSH · TLS · JKS | ใบรับรอง · System / System Roots | ใบรับรอง · LocalMachine (Root, CA) |
-| OBOM | /proc · systemd · TCP/UDP | กระบวนการและบริการ · launchctl | กระบวนการและบริการ · Windows Services |
-| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · ต้องระบุไฟล์ | `--model-dir` · ต้องระบุไฟล์ |
-| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | ต้องระบุไฟล์ | ต้องระบุไฟล์ |
+| SBOM | แพ็กเกจและไลบรารี | แอป · system_profiler · Homebrew · pkg · package.json | แอปในรีจิสทรีและแพตช์ · Appx · EXE · package.json |
+| HBOM | DMI · PCI · USB · NVMe | ระบบและเฟิร์มแวร์ · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | ระบบและเฟิร์มแวร์ · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
+| CBOM | X.509 · SSH · TLS · JKS | ใบรับรอง · System / System Roots | ใบรับรอง · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | กระบวนการและบริการ · launchctl · PID · TCP/UDP | กระบวนการและบริการ · Windows Services · PID · TCP/UDP |
+| AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
 | MBOM | ต้องระบุไฟล์ | ต้องระบุไฟล์ | ต้องระบุไฟล์ |
 
 **macOS · Windows**
 
 ```sh
+koda-bom
+koda-bom --skip-model-discovery --skip-service-discovery
 koda-bom --model-dir ./models
 koda-bom --saas-evidence openapi.json
 koda-bom --provenance provenance.json --provenance-artifact app.zip

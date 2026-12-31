@@ -2,6 +2,7 @@ package domainbom
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net"
 	"net/url"
@@ -65,6 +66,21 @@ func proxyConsumer(p string) string {
 
 // DiscoverServices reads proxy and load balancer configuration admitted by plan.
 func DiscoverServices(ctx context.Context, plan localfs.Plan, scope string) (ServiceDiscovery, error) {
+	return discoverServices(ctx, plan, scope, "")
+}
+
+// DiscoverProxyDirectory accepts a plan rooted at a single native server's
+// configuration directory, rather than at a Linux filesystem root.
+func DiscoverProxyDirectory(ctx context.Context, plan localfs.Plan, scope, consumer string) (ServiceDiscovery, error) {
+	switch consumer {
+	case "apache", "nginx", "haproxy":
+		return discoverServices(ctx, plan, scope, consumer)
+	default:
+		return ServiceDiscovery{}, fmt.Errorf("unsupported proxy provider")
+	}
+}
+
+func discoverServices(ctx context.Context, plan localfs.Plan, scope, provider string) (ServiceDiscovery, error) {
 	root, err := plan.OpenRoot()
 	if err != nil {
 		return ServiceDiscovery{}, err
@@ -74,12 +90,20 @@ func DiscoverServices(ctx context.Context, plan localfs.Plan, scope string) (Ser
 	candidates := append(append([]string{}, plan.Paths...), plan.IndexedLinks()...)
 	sort.Strings(candidates)
 	linked := plan.LinkTargets()
+	prefix := ""
+	if provider != "" {
+		folder := provider
+		if provider == "apache" {
+			folder = "httpd"
+		}
+		prefix = "etc/" + folder + "/"
+	}
 	files, enablementReported := 0, false
 	for _, p := range candidates {
 		if err := ctx.Err(); err != nil {
 			return ServiceDiscovery{}, err
 		}
-		consumer := proxyConsumer(p)
+		consumer := proxyConsumer(prefix + p)
 		if consumer == "" {
 			continue
 		}

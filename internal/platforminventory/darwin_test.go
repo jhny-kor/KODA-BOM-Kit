@@ -25,7 +25,7 @@ func TestNativeMac(t *testing.T) {
 	if !hardware || !osFound || !firmware {
 		t.Fatalf("missing native categories across %d assets", len(a))
 	}
-	t.Logf("native assets %d, coverage issues %d", len(a), len(i))
+	t.Logf("native assets %d, coverage issues %d: %v", len(a), len(i), i)
 }
 
 func TestNativeMacRuntimeParsers(t *testing.T) {

@@ -78,11 +78,23 @@ func parseMac(raw []byte) ([]model.Asset, error) {
 				out = append(out, fw)
 			}
 		}
-		if chip := value(r, "chip_type"); chip != "" {
+		chip := value(r, "chip_type")
+		if chip == "" {
+			chip = value(r, "cpu_type")
+		}
+		if chip != "" {
 			cpu := asset("device", chip, "", "system-profiler", "cpu")
-			cpu.Vendor = "Apple"
+			if strings.HasPrefix(chip, "Apple") {
+				cpu.Vendor = "Apple"
+			}
 			cpu.ParentID = a.ID
 			out = append(out, cpu)
+		}
+		if memory := value(r, "physical_memory"); memory != "" {
+			ram := asset("device", "System memory", "", "system-profiler", "system-memory")
+			ram.ParentID = a.ID
+			ram.Properties["capacity"] = memory
+			out = append(out, ram)
 		}
 	}
 	for _, r := range doc["SPSoftwareDataType"] {
@@ -106,6 +118,11 @@ func parseMac(raw []byte) ([]model.Asset, error) {
 		a.Properties["obtainedFrom"] = value(r, "obtained_from")
 		out = append(out, a)
 	}
+	devices, err := macDevices(doc)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, devices...)
 	if len(out) == 0 {
 		return nil, errors.New("empty system_profiler inventory")
 	}
@@ -123,17 +140,17 @@ func parseWindows(raw []byte) ([]model.Asset, error) {
 	out := []model.Asset{}
 	for _, r := range rows {
 		kind := value(r, "kind")
-		if kind != "device" && kind != "firmware" && kind != "operating-system" && kind != "application" {
+		if kind != "device" && kind != "firmware" && kind != "operating-system" && kind != "application" && kind != "device-driver" && kind != "library" {
 			return nil, errors.New("invalid Windows component kind")
 		}
 		name := value(r, "name")
 		if name == "" {
 			continue
 		}
-		a := asset(kind, name, value(r, "version"), "windows-cim-registry", value(r, "identity"))
+		a := asset(kind, name, value(r, "version"), "windows-cim-registry", value(r, "identity")+"\x00"+name+"\x00"+value(r, "version"))
 		a.Vendor = value(r, "vendor")
 		a.Model = value(r, "model")
-		for _, key := range []string{"build", "architecture", "hotfixId", "installedOn"} {
+		for _, key := range []string{"build", "architecture", "hotfixId", "installedOn", "category", "capacity", "speed", "memoryType", "interfaceType", "driverVersion", "driverDate"} {
 			if v := value(r, key); v != "" {
 				a.Properties[key] = v
 			}

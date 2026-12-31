@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -33,6 +33,8 @@ Check status and issues in `collection.json` (`status`, `issues`). **0** — com
 
 On macOS and Windows, code 3 with `platform_scope` means the inventory covers only part of the system. Review other issues separately.
 
+On macOS and Windows, `koda-bom` automatically checks LM Studio, Ollama and Hugging Face model stores. Use `--model-dir` to select a different directory or `--skip-model-discovery` to disable automatic discovery. Model files alone cannot confirm active inference.
+
 This matrix describes identifiable evidence. Review the status and reasons in `collection.json` for each run. Completeness depends on readable metadata, installation format and permissions. Vulnerability assessment requires matching advisory evidence.
 
 ## Coverage by operating system
@@ -41,22 +43,25 @@ An empty BOM means no evidence was collected. It does not prove absence. Embedde
 
 | BOM | Linux | macOS | Windows |
 |---|---|---|---|
-| SBOM | Packages and libraries | Applications · system_profiler | Registry apps and hotfixes |
-| HBOM | DMI · PCI · USB · NVMe | System and firmware · Apple / Boot ROM / OS Loader | System and firmware · CIM/BIOS |
-| CBOM | X.509 · SSH · TLS · JKS | Certificates · System / System Roots | Certificates · LocalMachine (Root, CA) |
-| OBOM | /proc · systemd · TCP/UDP | Processes and services · launchctl | Processes and services · Windows Services |
-| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Supplied files only | `--model-dir` · Supplied files only |
-| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Supplied files only | Supplied files only |
+| SBOM | Packages and libraries | Applications · system_profiler · Homebrew · pkg · package.json | Registry apps and hotfixes · Appx · EXE · package.json |
+| HBOM | DMI · PCI · USB · NVMe | System and firmware · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | System and firmware · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
+| CBOM | X.509 · SSH · TLS · JKS | Certificates · System / System Roots | Certificates · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Processes and services · launchctl · PID · TCP/UDP | Processes and services · Windows Services · PID · TCP/UDP |
+| AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
 | MBOM | Supplied files only | Supplied files only | Supplied files only |
 
 - **Linux** host scans depend on namespaces, drivers and read permissions. Directory and image scans do not inherit the running host’s devices or processes.
-- **macOS** reports jobs visible to `launchctl list` in the current domain. **Windows** can miss portable applications and some updates. A service state alone cannot establish a process association.
-- Both native collectors record SHA-256 fingerprints, algorithms and validity dates from system certificates. They exclude private keys and user stores and do not check revocation or trust. The OBOM omits process arguments and socket connections.
-- Each command creates a new run. Combine options to include several sources in one run. Substitute your own files and keep output outside the model directory. `--model-dir` inspects files and cannot confirm live GPU usage or inference settings. Build provenance must match the supplied artifact.
+- **macOS** associates visible launchd jobs and sockets with observed PIDs and checks system keychains. **Windows** correlates services and local ports by PID and checks computer and current-user Root and CA stores. Neither collector verifies trust or revocation, or exports private keys, process arguments or raw socket IP addresses.
+- Model stores include `~/.lmstudio/models`, `~/.cache/lm-studio/models`, `~/.ollama/models`, `~/.cache/huggingface/hub` and `~/Models`. The collector also checks LM Studio’s configured download folder and overrides including `OLLAMA_MODELS`, `HF_HOME` and `HF_HUB_CACHE`. Use `--hash-model-weights` to request full weight hashes.
+- SaaSBOM records declared proxy backends in standard configuration locations. It cannot establish active use or subscription status. Disable this lookup with `--skip-service-discovery` or add OpenAPI evidence with `--saas-evidence`.
+- App coverage depends on installed metadata and unpacked manifests. Custom portable installations, encrypted stores and short-lived processes may be missed. MBOM requires manufacturing records or build provenance matching the artifact’s SHA-256.
 
 **macOS · Windows**
 
 ```sh
+koda-bom
+koda-bom --skip-model-discovery --skip-service-discovery
 koda-bom --model-dir ./models
 koda-bom --saas-evidence openapi.json
 koda-bom --provenance provenance.json --provenance-artifact app.zip

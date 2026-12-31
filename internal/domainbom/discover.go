@@ -93,7 +93,7 @@ func DiscoverModelsWithHashes(ctx context.Context, plan localfs.Plan, scope stri
 		if path.Base(p) == "config.json" && s.admitted[p] {
 			s.huggingFace(p)
 		}
-		if (strings.Contains(p, "/models/manifests/") || strings.HasPrefix(p, "models/manifests/")) && s.admitted[p] {
+		if (strings.Contains(p, "/models/manifests/") || strings.HasPrefix(p, "models/manifests/") || strings.HasPrefix(p, "manifests/")) && s.admitted[p] {
 			s.ollama(p)
 		}
 	}
@@ -500,6 +500,11 @@ func (s *modelScanner) ollama(p string) {
 		return
 	}
 	base := strings.SplitN("/"+p, "/models/manifests/", 2)
+	blobRoot := "models/blobs"
+	if strings.HasPrefix(p, "manifests/") {
+		base = []string{"", strings.TrimPrefix(p, "manifests/")}
+		blobRoot = "blobs"
+	}
 	if len(base) != 2 {
 		return
 	}
@@ -519,7 +524,7 @@ func (s *modelScanner) ollama(p string) {
 			continue
 		}
 		props = append(props, prop("manifest:model-layer-sha256", sha))
-		blob := strings.TrimPrefix(path.Join(base[0], "models/blobs/sha256-"+sha), "/")
+		blob := strings.TrimPrefix(path.Join(base[0], blobRoot, "sha256-"+sha), "/")
 		if !s.admitted[blob] {
 			s.artifacts[blob] = false
 			props = append(props, prop("manifest:model-layer-state", "outside-admitted-files"))

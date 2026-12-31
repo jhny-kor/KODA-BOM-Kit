@@ -45,7 +45,7 @@ func TestPlatformInventoryModelDirectoryEvidence(t *testing.T) {
 		cyclonedx17: true, separateBOMs: true,
 		domain: domainFlags{modelDirs: stringsFlag{modelDir}},
 	}
-	docs, discoveries, err := options.collectDomainProfiles(t.Context(), t.TempDir())
+	docs, discoveries, _, err := options.collectDomainProfiles(t.Context(), t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}

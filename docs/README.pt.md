@@ -15,7 +15,7 @@
   <a href="README.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
   <a href="support-matrix.pt.md"><img src="badges/linux.svg" alt="Linux amd64"></a>
 </p>
@@ -24,12 +24,12 @@
 <p align="center"><strong>Linux · macOS · Windows — Os três sistemas geram sete BOMs e uma versão consolidada.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><b>Baixar v0.2.2</b></a> ·
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><b>Baixar v0.2.3</b></a> ·
   Autor original <a href="https://github.com/jhny-kor">jhny-kor</a> ·
   <a href="https://github.com/jhny-kor/KODA-BOM-Kit">Repositório oficial</a>
 </p>
 
-> **[KODA BOM Kit 0.2.2](collector-guide.pt.md)** — Compare coletas, registre dados da NVIDIA, assine resultados offline e retome o cálculo de hashes dos pesos do modelo.
+> **[KODA BOM Kit 0.2.3](collector-guide.pt.md)** — Compare coletas, registre dados da NVIDIA, assine resultados offline e retome o cálculo de hashes dos pesos do modelo.
 
 ## Instalar pelo GitHub
 
@@ -76,6 +76,8 @@ Consulte o estado e os problemas em `collection.json` (`status`, `issues`). **0*
 
 No macOS e no Windows, o código 3 com `platform_scope` indica cobertura limitada. Verifique também os outros problemas.
 
+No macOS e no Windows, `koda-bom` busca modelos do LM Studio, Ollama e Hugging Face automaticamente. Use `--model-dir` para escolher outra pasta ou `--skip-model-discovery` para desativar a busca. Os arquivos não confirmam que o modelo está em uso.
+
 ## Instalação offline · Linux amd64
 
 Baixe o pacote para Linux amd64 e o arquivo SHA-256 correspondente. Transfira ambos para um diretório vazio do servidor de destino e execute os comandos abaixo. O servidor não precisa de Go, de baixar pacotes nem de uma base de dados de vulnerabilidades.
@@ -83,7 +85,7 @@ Baixe o pacote para Linux amd64 e o arquivo SHA-256 correspondente. Transfira am
 ```sh
 (
   set -eu
-  set -- koda-bom-linux-amd64-0.2.2-*.tar.gz
+  set -- koda-bom-linux-amd64-0.2.3-*.tar.gz
   test "$#" -eq 1 && test -f "$1" || exit 1
   sha256sum -c "$1.sha256"
   tar -xzf "$1"
@@ -114,7 +116,7 @@ Para consolidar as listas novamente, copie todo o diretório `boms/`, incluindo 
 
 ```sh
 (
-  cd koda-bom-linux-amd64-0.2.2-*/ || exit 1
+  cd koda-bom-linux-amd64-0.2.3-*/ || exit 1
   run_dir='/path/printed/by/koda-bom'
   ./koda-bom bom-merge --set "$run_dir/boms" --output-dir ./merged
 )

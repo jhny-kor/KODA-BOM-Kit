@@ -80,10 +80,11 @@ func importAssetEvidence(args []string) int {
 }
 
 type assetInventoryOptions struct {
-	inputs                    stringsFlag
-	output, format            string
-	cyclonedx17, separateBOMs bool
-	domain                    domainFlags
+	inputs                                                    stringsFlag
+	output, format                                            string
+	cyclonedx17, separateBOMs                                 bool
+	domain                                                    domainFlags
+	nativeDiscovery, skipModelDiscovery, skipServiceDiscovery bool
 }
 
 func exportInventory(args []string, native bool) int {
@@ -103,6 +104,8 @@ func exportInventory(args []string, native bool) int {
 	if native {
 		flags.BoolVar(&options.separateBOMs, "separate-boms", true, "write individual CycloneDX documents in boms/ and a merged bom.cdx.json")
 		options.domain.bind(flags)
+		flags.BoolVar(&options.skipModelDiscovery, "skip-model-discovery", false, "skip automatic local model store discovery")
+		flags.BoolVar(&options.skipServiceDiscovery, "skip-service-discovery", false, "skip automatic local service discovery")
 		flags.Var(&options.domain.modelDirs, "model-dir", "inspect an explicitly supplied local model directory (repeatable)")
 	}
 	bindAuthor(flags)
@@ -130,7 +133,7 @@ func exportInventory(args []string, native bool) int {
 				return 2
 			}
 		}
-		stopHashing, err := options.domain.startHashing(len(options.domain.modelDirs) > 0)
+		stopHashing, err := options.domain.startHashing(len(options.domain.modelDirs) > 0 || (!options.skipModelDiscovery && options.format != "spdx"))
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "model hashing:", err)
 			return 2
@@ -160,6 +163,7 @@ func exportAssetEvidence(ctx context.Context, options assetInventoryOptions, nat
 	if err != nil {
 		return "", "", err
 	}
+	options.nativeDiscovery = native
 	var operations *platforminventory.RuntimeEvidence
 	if native {
 		observed, limitations, err := platforminventory.Collect(ctx)
@@ -194,10 +198,11 @@ func publishAssetInventory(ctx context.Context, options assetInventoryOptions, s
 	if err != nil {
 		return "", "", err
 	}
-	docs, discoveries, err := options.collectDomainProfiles(ctx, out)
+	docs, discoveries, serviceIssues, err := options.collectDomainProfiles(ctx, out)
 	if err != nil {
 		return "", "", err
 	}
+	issues = append(issues, serviceIssues...)
 	for _, found := range discoveries {
 		issues = append(issues, found.Issues...)
 	}
@@ -267,34 +272,41 @@ func publishAssetInventory(ctx context.Context, options assetInventoryOptions, s
 	return dir, status, nil
 }
 
-func (options assetInventoryOptions) collectDomainProfiles(ctx context.Context, out string) (map[string][]byte, []domainbom.ModelDiscovery, error) {
+func (options assetInventoryOptions) collectDomainProfiles(ctx context.Context, out string) (map[string][]byte, []domainbom.ModelDiscovery, []model.Issue, error) {
 	docs, err := options.domain.generate(ctx, options.cyclonedx17)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	discoveries, err := options.domain.discoverModelDirectories(ctx, out)
+	discoveries, err := options.discoverNativeModelDirectories(ctx, out)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
+	}
+	if docs == nil {
+		docs = map[string][]byte{}
+	}
+	var serviceIssues []model.Issue
+	if options.nativeDiscovery && !options.skipServiceDiscovery && options.format != "spdx" {
+		serviceIssues, err = discoverNativeServices(ctx, docs, options.cyclonedx17)
+		if err != nil {
+			return nil, nil, nil, err
+		}
 	}
 	if len(discoveries) > 0 {
 		if err := domainbom.AddDiscoveredModels(ctx, docs, discoveries, options.cyclonedx17); err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		if len(docs["aibom.cdx.json"]) == 0 {
-			if err := emptyDomainProfile(docs, "aibom", "no model identified in supplied model directories", options.cyclonedx17); err != nil {
-				return nil, nil, err
+			if err := emptyDomainProfile(docs, "aibom", "no model identified in inspected model directories", options.cyclonedx17); err != nil {
+				return nil, nil, nil, err
 			}
 		}
 	}
 	if options.separateBOMs {
-		if docs == nil {
-			docs = map[string][]byte{}
-		}
-		if err := completeDomainProfiles(docs, options.cyclonedx17, true); err != nil {
-			return nil, nil, err
+		if err := completeDomainProfiles(docs, options.cyclonedx17); err != nil {
+			return nil, nil, nil, err
 		}
 	}
-	return docs, discoveries, nil
+	return docs, discoveries, serviceIssues, nil
 }
 
 func writePlatformInventory(ctx context.Context, dir string, operations platforminventory.RuntimeEvidence, options assetInventoryOptions, report summary, docs map[string][]byte, start time.Time) error {

@@ -380,3 +380,18 @@ func TestMarkServingModelsSkipsContainerCopies(t *testing.T) {
 		}
 	}
 }
+
+func TestOllamaDiscoveryAtDedicatedStoreRoot(t *testing.T) {
+	root := t.TempDir()
+	digest := strings.Repeat("a", 64)
+	modelFixture(t, root, "manifests/registry.ollama.ai/library/qwen/latest", `{"layers":[{"mediaType":"application/vnd.ollama.image.model","digest":"sha256:`+digest+`"}]}`)
+	data, err := os.ReadFile(fixture("model.safetensors"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	modelFixture(t, root, "blobs/sha256-"+digest, string(data))
+	found, err := DiscoverModels(t.Context(), testPlan(t, root, nil), "store")
+	if err != nil || len(found.Components) != 2 || len(found.Dependencies) != 1 {
+		t.Fatalf("dedicated Ollama store: %+v %v", found, err)
+	}
+}

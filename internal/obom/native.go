@@ -33,10 +33,11 @@ func WriteNative(ctx context.Context, outputDir string, evidence platforminvento
 	}}
 	properties := []property{
 		prop("platform", evidence.Platform), prop("source-status", status), prop("runtime-evidence-sha256", digest),
-		prop("coverage", "local processes and services visible to the native providers at collection time"),
-		prop("relationship-scope", "host membership observed; ownership between services, processes and network endpoints is unknown"),
+		prop("coverage", "local processes, services and sockets visible to the native providers at collection time"),
+		prop("relationship-scope", "host membership and native PID associations observed at collection time; PID reuse and process exits between snapshots are possible"),
 		prop("process-observation-status", nativeObservationStatus(evidence.ProcessSource, len(evidence.Processes))),
 		prop("service-observation-status", nativeObservationStatus(evidence.ServiceSource, len(evidence.Services))),
+		prop("socket-observation-status", nativeObservationStatus(evidence.SocketSource, len(evidence.Sockets))),
 	}
 	for _, p := range evidence.Processes {
 		if err := ctx.Err(); err != nil {
@@ -77,6 +78,38 @@ func WriteNative(ctx context.Context, outputDir string, evidence platforminvento
 			prop("scope", host), prop("state", state), prop("source", evidence.ServiceSource),
 		}}
 		g.edge(host, ref)
+		if pid := evidence.ServicePIDs[s.Unit]; pid > 0 {
+			observed := g.services[ref]
+			observed.Properties = append(observed.Properties, prop("observed-pid", strconv.Itoa(pid)))
+			g.services[ref] = observed
+			processRef := reference(host, "native-process", strconv.Itoa(pid))
+			if _, exists := g.components[processRef]; exists {
+				g.edge(ref, processRef)
+			}
+		}
+	}
+	for _, socket := range evidence.Sockets {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if evidence.SocketSource == "" || socket.PID <= 0 || socket.Port <= 0 || socket.Port > 65535 || (socket.Protocol != "tcp" && socket.Protocol != "udp") {
+			return fmt.Errorf("native socket evidence requires valid PID, protocol, port and source")
+		}
+		switch socket.BindScope {
+		case "loopback", "wildcard", "specific-interface":
+		default:
+			return fmt.Errorf("native socket evidence requires a valid bind scope")
+		}
+		pid, port := strconv.Itoa(socket.PID), strconv.Itoa(socket.Port)
+		ref := reference(host, "native-socket", pid, socket.Protocol, port, socket.BindScope)
+		g.services[ref] = service{Ref: ref, Name: socket.Protocol + " port " + port, Properties: []property{
+			prop("scope", host), prop("observed-pid", pid), prop("protocol", socket.Protocol), prop("port", port), prop("bind-scope", socket.BindScope), prop("source", evidence.SocketSource), prop("address-disclosure", "scope-only"),
+		}}
+		g.edge(host, ref)
+		processRef := reference(host, "native-process", pid)
+		if _, exists := g.components[processRef]; exists {
+			g.edge(processRef, ref)
+		}
 	}
 	root, err := os.OpenRoot(outputDir)
 	if err != nil {

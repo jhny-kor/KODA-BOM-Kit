@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -33,6 +33,8 @@
 
 macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`와 종료 코드 3이 표시됩니다. 다른 누락 사유도 함께 확인하세요.
 
+macOS와 Windows에서도 `koda-bom`만 실행하면 LM Studio·Ollama·Hugging Face 모델 저장소를 자동 탐색합니다. `--model-dir`을 지정하면 해당 경로만 검사합니다. 자동 탐색을 끄려면 `--skip-model-discovery`를 사용하세요. 모델 파일만으로는 실제 추론 중인지 알 수 없습니다.
+
 이 목록은 식별 가능한 자료 종류를 설명합니다. 모든 버전의 모든 제품에 대한 완전 수집이나 취약점 판정을 보장하는 목록이 아닙니다. 실행 결과 `collection.json`의 상태와 근거를 함께 확인하세요.
 
 ## 운영체제별 수집 범위
@@ -41,22 +43,25 @@ macOS와 Windows에서는 기본 수집 범위가 제한되어 `platform_scope`�
 
 | BOM | Linux | macOS | Windows |
 |---|---|---|---|
-| SBOM | 패키지·라이브러리 | 설치 앱 · system_profiler | 레지스트리 등록 앱·핫픽스 |
-| HBOM | DMI · PCI · USB · NVMe | 시스템·펌웨어 · Apple / Boot ROM / OS Loader | 시스템·펌웨어 · CIM/BIOS |
-| CBOM | X.509 · SSH · TLS · JKS | 인증서 · System / System Roots | 인증서 · LocalMachine (Root, CA) |
-| OBOM | /proc · systemd · TCP/UDP | 프로세스·서비스 · launchctl | 프로세스·서비스 · Windows Services |
-| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · 입력 파일 필요 | `--model-dir` · 입력 파일 필요 |
-| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | 입력 파일 필요 | 입력 파일 필요 |
+| SBOM | 패키지·라이브러리 | 설치 앱 · system_profiler · Homebrew · pkg · package.json | 레지스트리 등록 앱·핫픽스 · Appx · EXE · package.json |
+| HBOM | DMI · PCI · USB · NVMe | 시스템·펌웨어 · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | 시스템·펌웨어 · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
+| CBOM | X.509 · SSH · TLS · JKS | 인증서 · System / System Roots | 인증서 · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | 프로세스·서비스 · launchctl · PID · TCP/UDP | 프로세스·서비스 · Windows Services · PID · TCP/UDP |
+| AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
 | MBOM | 입력 파일 필요 | 입력 파일 필요 | 입력 파일 필요 |
 
 - **Linux**에서 호스트 루트(`/`)를 검사할 때도 컨테이너 네임스페이스, 장치 드라이버, 파일 읽기 권한에 따라 관측 범위가 달라집니다. 디렉터리·이미지 검사에는 실행 중인 호스트의 장치나 프로세스를 임의로 연결하지 않습니다.
-- **macOS**에서는 현재 세션에서 `launchctl list`로 보이는 작업만 확인합니다. **Windows**에서는 등록되지 않은 포터블 앱과 일부 업데이트가 빠질 수 있습니다. 서비스 상태만으로 어떤 프로세스가 해당 서비스를 실행하는지 추정하지 않습니다.
-- 두 운영체제의 CBOM에는 시스템 인증서의 SHA-256 지문, 알고리즘, 유효기간을 기록합니다. 개인 키와 사용자 인증서 저장소는 수집하지 않으며 인증서의 신뢰·폐기 여부를 판정하지 않습니다. OBOM에 프로세스 실행 인자나 소켓 연결은 포함하지 않습니다.
-- 각 명령은 새 결과 폴더를 만듭니다. 필요한 옵션을 한 명령에 함께 지정하세요. 아래 예시의 경로는 실제 자료로 바꾸고 모델 디렉터리 밖에 결과를 저장하세요. `--model-dir`은 로컬 파일을 검사하므로 모델의 현재 GPU 사용량이나 실제 추론 설정은 확인할 수 없습니다. 제조·빌드 이력은 출처 증명 자료와 대상 파일이 일치해야 반영됩니다.
+- **macOS**는 현재 세션의 launchd 작업과 접근 가능한 소켓을 연결합니다. 시스템 키체인의 공개 인증서만 조회합니다. **Windows**는 서비스 PID와 로컬 포트를 연결하고 컴퓨터 및 현재 사용자의 Root·CA 저장소를 확인합니다. 인증서 신뢰·폐기 상태를 검증하지 않으며 개인 키, 프로세스 인자, 소켓의 원본 IP 주소를 저장하지 않습니다.
+- 기본 모델 경로에는 `~/.lmstudio/models`, `~/.cache/lm-studio/models`, `~/.ollama/models`, `~/.cache/huggingface/hub`, `~/Models`가 포함됩니다. LM Studio의 저장 위치 설정과 `OLLAMA_MODELS`, `HF_HOME`, `HF_HUB_CACHE`도 확인합니다. 전체 가중치 해시는 `--hash-model-weights`로 요청할 때 계산합니다.
+- SaaSBOM은 표준 경로의 프록시 설정에 선언된 백엔드를 기록합니다. 실제 접속 여부나 SaaS 계약을 확인하지 않습니다. `--skip-service-discovery`로 설정 탐색을 끌 수 있습니다. 별도 OpenAPI 파일은 `--saas-evidence`로 추가하세요.
+- 앱 내부는 접근 가능한 설치 메타데이터와 일부 풀린 패키지에 한정됩니다. 임의 경로의 포터블 앱, 암호화된 저장소, 짧게 실행된 프로세스는 누락될 수 있습니다. MBOM은 제조 기록 또는 대상 파일의 SHA-256과 일치하는 빌드 출처 증명이 필요합니다.
 
 **macOS · Windows**
 
 ```sh
+koda-bom
+koda-bom --skip-model-discovery --skip-service-discovery
 koda-bom --model-dir ./models
 koda-bom --saas-evidence openapi.json
 koda-bom --provenance provenance.json --provenance-artifact app.zip

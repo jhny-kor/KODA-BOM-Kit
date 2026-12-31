@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -33,6 +33,8 @@ Xem trạng thái và lý do thiếu dữ liệu trong `collection.json` (`statu
 
 Trên macOS và Windows, mã 3 kèm `platform_scope` cho biết phạm vi thu thập có giới hạn. Hãy kiểm tra cả các vấn đề khác.
 
+Trên macOS và Windows, `koda-bom` tự động tìm mô hình trong kho LM Studio, Ollama và Hugging Face. Dùng `--model-dir` để chọn thư mục khác hoặc `--skip-model-discovery` để tắt tìm kiếm tự động. Tệp mô hình không chứng minh mô hình đang chạy.
+
 Bảng này mô tả các bằng chứng có thể nhận diện. Kiểm tra trạng thái và lý do trong `collection.json` của từng lần chạy. Độ đầy đủ phụ thuộc vào siêu dữ liệu đọc được, cách cài đặt và quyền truy cập. Đánh giá lỗ hổng cần khuyến cáo phù hợp với những gì đã quan sát.
 
 ## Phạm vi theo hệ điều hành
@@ -41,17 +43,19 @@ BOM trống cho biết chưa thu được bằng chứng. Tài sản vẫn có t
 
 | BOM | Linux | macOS | Windows |
 |---|---|---|---|
-| SBOM | Gói và thư viện | Ứng dụng · system_profiler | Ứng dụng trong Registry và bản vá |
-| HBOM | DMI · PCI · USB · NVMe | Hệ thống và phần sụn · Apple / Boot ROM / OS Loader | Hệ thống và phần sụn · CIM/BIOS |
-| CBOM | X.509 · SSH · TLS · JKS | Chứng chỉ · System / System Roots | Chứng chỉ · LocalMachine (Root, CA) |
-| OBOM | /proc · systemd · TCP/UDP | Tiến trình và dịch vụ · launchctl | Tiến trình và dịch vụ · Windows Services |
-| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Cần tệp đầu vào | `--model-dir` · Cần tệp đầu vào |
-| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Cần tệp đầu vào | Cần tệp đầu vào |
+| SBOM | Gói và thư viện | Ứng dụng · system_profiler · Homebrew · pkg · package.json | Ứng dụng trong Registry và bản vá · Appx · EXE · package.json |
+| HBOM | DMI · PCI · USB · NVMe | Hệ thống và phần sụn · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | Hệ thống và phần sụn · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
+| CBOM | X.509 · SSH · TLS · JKS | Chứng chỉ · System / System Roots | Chứng chỉ · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Tiến trình và dịch vụ · launchctl · PID · TCP/UDP | Tiến trình và dịch vụ · Windows Services · PID · TCP/UDP |
+| AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
 | MBOM | Cần tệp đầu vào | Cần tệp đầu vào | Cần tệp đầu vào |
 
 **macOS · Windows**
 
 ```sh
+koda-bom
+koda-bom --skip-model-discovery --skip-service-discovery
 koda-bom --model-dir ./models
 koda-bom --saas-evidence openapi.json
 koda-bom --provenance provenance.json --provenance-artifact app.zip

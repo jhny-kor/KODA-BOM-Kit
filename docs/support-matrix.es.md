@@ -15,7 +15,7 @@
   <a href="support-matrix.tr.md"><img src="badges/tr.svg" alt="Türkçe"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.2"><img src="badges/release.svg" alt="v0.2.2"></a>
+  <a href="https://github.com/jhny-kor/KODA-BOM-Kit/releases/tag/v0.2.3"><img src="badges/release.svg" alt="v0.2.3"></a>
   <a href="../LICENSE"><img src="badges/license.svg" alt="Apache-2.0"></a>
 </p>
 <!-- /koda-doc-nav -->
@@ -33,6 +33,8 @@ Consulta el estado y las incidencias en `collection.json` (`status`, `issues`). 
 
 En macOS y Windows, el código 3 con `platform_scope` indica una cobertura limitada. Revisa también las demás incidencias.
 
+En macOS y Windows, `koda-bom` busca modelos de LM Studio, Ollama y Hugging Face automáticamente. Usa `--model-dir` para elegir otra carpeta o `--skip-model-discovery` para desactivar la búsqueda. Los archivos no confirman que el modelo esté en uso.
+
 La matriz describe evidencias identificables. Consulte estados y motivos en `collection.json`. La exhaustividad depende de metadatos legibles, formato y permisos. La evaluación de vulnerabilidades necesita avisos coincidentes.
 
 ## Cobertura por sistema operativo
@@ -41,17 +43,19 @@ Una BOM vacía indica falta de evidencia. El activo podría existir. En macOS y 
 
 | BOM | Linux | macOS | Windows |
 |---|---|---|---|
-| SBOM | Paquetes y bibliotecas | Aplicaciones · system_profiler | Aplicaciones del registro y parches |
-| HBOM | DMI · PCI · USB · NVMe | Sistema y firmware · Apple / Boot ROM / OS Loader | Sistema y firmware · CIM/BIOS |
-| CBOM | X.509 · SSH · TLS · JKS | Certificados · System / System Roots | Certificados · LocalMachine (Root, CA) |
-| OBOM | /proc · systemd · TCP/UDP | Procesos y servicios · launchctl | Procesos y servicios · Windows Services |
-| AI-BOM | GGUF · safetensors · ONNX | `--model-dir` · Requiere archivos | `--model-dir` · Requiere archivos |
-| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | Requiere archivos | Requiere archivos |
+| SBOM | Paquetes y bibliotecas | Aplicaciones · system_profiler · Homebrew · pkg · package.json | Aplicaciones del registro y parches · Appx · EXE · package.json |
+| HBOM | DMI · PCI · USB · NVMe | Sistema y firmware · Apple / Boot ROM / OS Loader · GPU · RAM · NVMe · USB · PCI | Sistema y firmware · CIM/BIOS · CPU · GPU · RAM · PnP · Win32_PnPSignedDriver |
+| CBOM | X.509 · SSH · TLS · JKS | Certificados · System / System Roots | Certificados · LocalMachine (Root, CA) · CurrentUser (Root, CA) |
+| OBOM | /proc · systemd · TCP/UDP | Procesos y servicios · launchctl · PID · TCP/UDP | Procesos y servicios · Windows Services · PID · TCP/UDP |
+| AI-BOM | GGUF · safetensors · ONNX | LM Studio · Ollama · Hugging Face | LM Studio · Ollama · Hugging Face |
+| SaaSBOM | nginx · Apache · HAProxy · OpenAPI | nginx · Apache · HAProxy | IIS Rewrite · nginx · Apache |
 | MBOM | Requiere archivos | Requiere archivos | Requiere archivos |
 
 **macOS · Windows**
 
 ```sh
+koda-bom
+koda-bom --skip-model-discovery --skip-service-discovery
 koda-bom --model-dir ./models
 koda-bom --saas-evidence openapi.json
 koda-bom --provenance provenance.json --provenance-artifact app.zip
